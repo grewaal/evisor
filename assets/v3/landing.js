@@ -156,7 +156,7 @@
   /* ------------------------------------------------------------------
      Links: signup URLs carry plan, billing and any utm_* from this visit
      ------------------------------------------------------------------ */
-  var REGISTER = LINKS.register || 'https://my.evisor.app/register';
+  var REGISTER = LINKS.register || 'http://localhost:17891/register';
   var billing = (C.defaultBilling === 'monthly') ? 'monthly' : 'annual';
   var utm = [];
   params.forEach(function (v, k) { if (/^utm_/i.test(k) && v) utm.push([k, v]); });
@@ -169,7 +169,7 @@
   }
   function syncCtaLinks() {
     $$('a[data-cta]').forEach(function (a) {
-      if (a.getAttribute('href').indexOf('my.evisor.app/register') === -1) return;
+      if (!a.getAttribute('href').startsWith(REGISTER)) return;
       a.href = registerUrl(a.getAttribute('data-plan') || null);
     });
   }

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Evisor — Find, price and sign new bookkeeping clients</title>
   <meta name="description" content="Evisor helps bookkeepers find real local businesses worth a conversation, work out what to charge from their own rates, and get engagement letters signed on the client’s phone. Free plan, no card.">
@@ -25,9 +26,9 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/v3/landing.css?v=20261021c">
-  <script src="/assets/v3/config.js?v=20261021c" defer></script>
-  <script src="/assets/v3/landing.js?v=20261021c" defer></script>
+  <link rel="stylesheet" href="/assets/v3/landing.css?v=20261125-preview">
+  <script src="/assets/v3/config.js?v=20261125-preview" defer></script>
+  <script src="/assets/v3/landing.js?v=20261125-preview" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -51,7 +52,7 @@
         "@type": "FAQPage",
         "@id": "https://evisor.app/#faq",
         "mainEntity": [
-          { "@type": "Question", "name": "What do I get on the free plan?", "acceptedAnswer": { "@type": "Answer", "text": "A names-masked preview of businesses near you in covered areas, the pricing calculator with your floor check, 3 clients, 3 proposals, and 3 engagement letters with e-signature and co-signers. No card and no time limit. Revealing a business's name and contact details starts on Starter." } },
+          { "@type": "Question", "name": "What do I get on the free plan?", "acceptedAnswer": { "@type": "Answer", "text": "Free includes 3 active clients, 3 combined document sends per month, 1 seat, a masked Find Clients preview in covered areas, and 0 lead unlocks. There is no card requirement or time limit." } },
           { "@type": "Question", "name": "Isn't this just another lead list?", "acceptedAnswer": { "@type": "Answer", "text": "A list hands you names. Evisor shows why each business is on your list, which contact routes are on record, what isn't known and which details are old or conflicting. It is built on open business-listing data from the Overture Maps Foundation. There are no pay-per-lead credits and no bidding against other bookkeepers for a quote request." } },
           { "@type": "Question", "name": "Which areas does Find Clients cover?", "acceptedAnswer": { "@type": "Answer", "text": "Today Find Clients covers Colorado, New York and Oregon, and is opening state by state. Everything else in Evisor — pricing, proposals, engagement letters, e-signature, onboarding and renewals — works wherever you are." } },
           { "@type": "Question", "name": "Does Evisor contact businesses for me?", "acceptedAnswer": { "@type": "Answer", "text": "No, never. You decide who to contact, what to say and how. You are the sender, so following the rules where you work is up to you." } },
@@ -117,8 +118,8 @@
       <a href="#faq" data-nav-link>FAQ</a>
     </nav>
     <div class="nav-actions">
-      <a class="nav-signin" href="https://my.evisor.app/login" data-link="signIn">Sign in</a>
-      <a class="btn btn-primary btn-sm" href="https://my.evisor.app/register" data-cta="nav">Start free</a>
+      <a class="nav-signin" href="http://localhost:17891/login" data-link="signIn">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="http://localhost:17891/register" data-cta="nav">Start free</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
         <span class="sr-only">Menu</span>
         <span class="nav-toggle-lines" aria-hidden="true"><span></span><span></span></span>
@@ -134,8 +135,8 @@
       <a href="#faq" data-menu-link>FAQ</a>
     </nav>
     <div class="mobile-menu-ctas">
-      <a class="btn btn-primary btn-block" href="https://my.evisor.app/register" data-cta="mobile_menu">Start free</a>
-      <a class="btn btn-secondary btn-block" href="https://my.evisor.app/login" data-link="signIn">Sign in</a>
+      <a class="btn btn-primary btn-block" href="http://localhost:17891/register" data-cta="mobile_menu">Start free</a>
+      <a class="btn btn-secondary btn-block" href="http://localhost:17891/login" data-link="signIn">Sign in</a>
     </div>
   </div>
 </header>
@@ -154,7 +155,7 @@
     <div class="hero-copy">
       <p class="lead hero-sub" data-hero-sub>Evisor gives you real local businesses that fit, a fee checked against your own floor, and engagement letters clients sign on their phone.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://my.evisor.app/register" data-cta="hero_primary">Start free</a>
+        <a class="btn btn-primary" href="http://localhost:17891/register" data-cta="hero_primary">Start free</a>
         <a class="btn btn-ghost" href="#find" data-cta="hero_secondary" data-hero-more>See it in action</a>
       </div>
       <p class="hero-note">Free plan with no time limit. No card. Sign up with Google or email.</p>
@@ -365,7 +366,7 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
         <table class="vs">
           <thead><tr><th scope="col"><span class="sr-only">Question</span></th><th scope="col">Lead sites</th><th scope="col" class="vs-ev">Evisor</th></tr></thead>
           <tbody>
-            <tr><th scope="row">How you pay</th><td data-label="Lead sites">Per lead, even when it goes nowhere</td><td class="vs-ev" data-label="Evisor">Reveals come with your plan, from about 25¢ each on Starter</td></tr>
+            <tr><th scope="row">How you pay</th><td data-label="Lead sites">Per lead, even when it goes nowhere</td><td class="vs-ev" data-label="Evisor">Monthly lead unlocks are included on Solo, Growth and Firm</td></tr>
             <tr><th scope="row">Who else gets it</th><td data-label="Lead sites">Often several firms, racing to reply</td><td class="vs-ev" data-label="Evisor">Nobody’s bidding. These businesses haven’t asked for quotes.</td></tr>
             <tr><th scope="row">What you see first</th><td data-label="Lead sites">A name and a request</td><td class="vs-ev" data-label="Evisor">Why it fits, the contact routes on record, and what’s unknown</td></tr>
             <tr><th scope="row">If a promised route isn’t delivered</th><td data-label="Lead sites">Depends on the site’s refund rules</td><td class="vs-ev" data-label="Evisor">The unlock comes back</td></tr>
@@ -392,7 +393,7 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
         <div class="free-block">
           <h3 class="h4">Look before you pay.</h3>
           <p>On the free plan you can browse the businesses near you with names masked. Reviewing never uses an unlock; revealing one is always a separate choice.</p>
-          <a class="btn btn-primary" href="https://my.evisor.app/register" data-cta="find_free">Start free</a>
+          <a class="btn btn-primary" href="http://localhost:17891/register" data-cta="find_free">Start free</a>
         </div>
       </div>
     </div>
@@ -467,7 +468,7 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
       <li class="is-key"><b>Never quote blind.</b>Price below your floor and Evisor stops to check with you first.</li>
     </ul>
     <div class="section-cta">
-      <a class="btn btn-primary" href="https://my.evisor.app/register" data-cta="quote">Start free</a>
+      <a class="btn btn-primary" href="http://localhost:17891/register" data-cta="quote">Start free</a>
       <p class="micro">The fee breakdown and floor check are on every plan, including Free.</p>
     </div>
   </div>
@@ -512,7 +513,7 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
       </div>
 
       <ul class="sign-points">
-        <li><span class="sp-i" aria-hidden="true"><svg><use href="#i-doc"/></svg></span><div><h3 class="h4">They accept, then they sign</h3><p>The proposal is accepted with their name. On Practice, the engagement letter fills itself from it.</p></div></li>
+        <li><span class="sp-i" aria-hidden="true"><svg><use href="#i-doc"/></svg></span><div><h3 class="h4">They accept, then they sign</h3><p>The proposal is accepted with their name. On Growth, the engagement letter fills itself from it.</p></div></li>
         <li><span class="sp-i" aria-hidden="true"><svg><use href="#i-bell"/></svg></span><div><h3 class="h4">Evisor does the chasing</h3><p>Not signed after two days? A reminder goes out, then one more. No “just following up” emails from you.</p></div></li>
         <li><span class="sp-i" aria-hidden="true"><svg><use href="#i-people"/></svg></span><div><h3 class="h4">Both partners can sign</h3><p>Co-signers on every plan, so a couple or two business partners sign the same letter.</p></div></li>
         <li><span class="sp-i" aria-hidden="true"><svg><use href="#i-eye"/></svg></span><div><h3 class="h4">Know when they’ve looked</h3><p>On paid plans, get notified when a client opens your proposal or letter.</p></div></li>
@@ -545,7 +546,7 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
     </div>
     <div class="legal-foot">
       <p class="small">A simple electronic signature, recognized under laws including the US ESIGN Act, the UK Electronic Communications Act 2000 and the EU eIDAS Regulation. Not for documents that legally require a notarized or witnessed signature.</p>
-      <p class="trust-links"><a href="https://my.evisor.app/trust" data-link="trust">Trust</a><a href="https://my.evisor.app/dpa" data-link="dpa">Data processing agreement</a><a href="https://my.evisor.app/subprocessors" data-link="subprocessors">Subprocessors</a><a href="https://my.evisor.app/electronic-signature-disclosure" data-link="esignDisclosure">E-signature disclosure</a></p>
+      <p class="trust-links"><a href="http://localhost:17891/trust" data-link="trust">Trust</a><a href="http://localhost:17891/dpa" data-link="dpa">Data processing agreement</a><a href="http://localhost:17891/subprocessors" data-link="subprocessors">Subprocessors</a><a href="http://localhost:17891/electronic-signature-disclosure" data-link="esignDisclosure">E-signature disclosure</a></p>
     </div>
   </div>
 </section>
@@ -589,7 +590,7 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
       </article>
       <article class="after-panel">
         <div>
-          <h3 class="h3">Raise fees across your book in one pass.<span class="plan-chip">Practice</span></h3>
+          <h3 class="h3">Raise fees across your book in one pass.<span class="plan-chip">Growth</span></h3>
           <p>Twelve months after signing, each letter comes up for review. Choose a fee change, preview it, and prepare every renewal as a draft you check before it goes.</p>
         </div>
         <p class="sr-only">Illustration of the renewals screen, with two letters selected for a 5% fee increase, prepared as drafts.</p>
@@ -742,11 +743,11 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
       <!-- Rendered from assets/v3/config.js. Static fallback for no-JS readers: -->
       <noscript>
         <div class="plans-fallback">
-          <p><strong>Free</strong> — $0. 3 clients, 3 proposals and 3 letters, e-signature, Find Clients preview.</p>
-          <p><strong>Starter</strong> — $19/mo billed annually ($228/yr), or $25 monthly. 75 reveals a month, 10 clients, your branding.</p>
-          <p><strong>Practice</strong> — $69/mo billed annually ($828/yr), or $79 monthly. Up to 250 reveals a month, 40 clients, renewals.</p>
-          <p><strong>Firm</strong> — $113/mo billed annually ($1,356/yr), or $149 monthly. 3 seats, unlimited clients and documents.</p>
-          <p><a href="https://my.evisor.app/choose-plan">Compare plans in the app</a></p>
+          <p><strong>Free</strong> — $0. 3 active clients, 3 combined proposal and engagement-letter sends per month, 0 lead unlocks per month, 1 included seat.</p>
+          <p><strong>Solo</strong> — $39/month or $29/month billed annually ($348/year). 10 active clients, 20 combined proposal and engagement-letter sends per month, 10 lead unlocks per month, 1 included seat.</p>
+          <p><strong>Growth</strong> — $89/month or $69/month billed annually ($828/year). 40 active clients, 60 combined proposal and engagement-letter sends per month, 40 lead unlocks per month, 1 included seat.</p>
+          <p><strong>Firm</strong> — $179/month or $139/month billed annually ($1,668/year). Unlimited active clients, 150 combined proposal and engagement-letter sends per month, 100 lead unlocks per month shared across the organization, 3 included seats.</p>
+          <p><a href="http://localhost:17891/choose-plan">Compare plans in the app</a></p>
         </div>
       </noscript>
     </div>
@@ -767,16 +768,16 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
         </div>
         <div class="roi-bars" aria-hidden="true">
           <p class="roi-bar"><span>One client, a year</span><i><b data-roi-bar-client></b></i><span data-roi-v-client>$4,800</span></p>
-          <p class="roi-bar is-cost"><span>Practice, a year</span><i><b data-roi-bar-cost style="--w:17%"></b></i><span data-roi-v-cost>$828</span></p>
+          <p class="roi-bar is-cost"><span>Growth, a year</span><i><b data-roi-bar-cost style="--w:17%"></b></i><span data-roi-v-cost>$828</span></p>
         </div>
-        <p class="roi-out" id="roi-out" data-roi-out>$400 a month is <b class="tnum">$4,800</b> a year. Practice, billed annually, is <b class="tnum">$828</b> a year. <span class="roi-x">One client covers it <b class="tnum">5.8×</b> over.</span></p>
+        <p class="roi-out" id="roi-out" data-roi-out>$400 a month is <b class="tnum">$4,800</b> a year. Growth, billed annually, is <b class="tnum">$828</b> a year. <span class="roi-x">One client covers it <b class="tnum">5.8×</b> over.</span></p>
       </div>
     </div>
 
     <div class="plan-notes">
-      <p><svg aria-hidden="true"><use href="#i-check"/></svg>Prices in US dollars. Sales tax or VAT, where it applies, is added at checkout.</p>
+      <p><svg aria-hidden="true"><use href="#i-check"/></svg>Prices in US dollars. Paid plans have no free trial. Sales tax or VAT, where it applies, is added at checkout.</p>
       <p><svg aria-hidden="true"><use href="#i-check"/></svg>Monthly allowances count new proposals and letters, including drafts and new renewal documents. Editing or sending an existing document doesn’t count.</p>
-      <p><svg aria-hidden="true"><use href="#i-check"/></svg>Cancel any time; your plan runs to the end of the period you’ve paid for. Fees generally aren’t refunded once a period starts, which is why Free has no time limit: try what matters before you pay. <a href="https://my.evisor.app/refund-policy" data-link="refunds">Refund policy</a></p>
+      <p><svg aria-hidden="true"><use href="#i-check"/></svg>Cancel any time; your plan runs to the end of the period you’ve paid for. Fees generally aren’t refunded once a period starts, which is why Free has no time limit: try what matters before you pay. <a href="http://localhost:17891/refund-policy" data-link="refunds">Refund policy</a></p>
     </div>
 
     <div class="build lp-ink" data-build>
@@ -795,7 +796,7 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
       </div>
       <div class="build-price">
         <p class="build-amt tnum"><span data-build-price>$1,500</span><small>one payment</small></p>
-        <p class="small" data-build-includes>Includes 12 months of Practice ($828 of it). Nothing to pay on top.</p>
+        <p class="small" data-build-includes>Includes 12 months of Growth ($828 of it). Nothing to pay on top.</p>
         <a class="btn btn-primary" href="#contact" data-prefill="build" data-cta="practice_build">Apply for Practice Build</a>
         <p class="micro" data-build-capacity>We take four practices a month.</p>
       </div>
@@ -811,7 +812,7 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
       <p class="body">Still unsure about something? <a href="#contact">Ask a person</a>. A real one reads every message.</p>
     </div>
     <div class="faq-list">
-      <details class="faq" data-faq-id="free"><summary><span>What do I get on the free plan?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Everything you need to set up and paper a real client: a names-masked preview of businesses near you (in covered states), the pricing calculator with your floor check, 3 clients, 3 proposals, and 3 engagement letters with e-signature and co-signers. No card, no time limit. Revealing a business’s name and contact details starts on Starter.</p></div></details>
+      <details class="faq" data-faq-id="free"><summary><span>What do I get on the free plan?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Free includes 3 active clients, 3 combined document sends per month, 1 seat, a masked Find Clients preview in covered areas, and 0 lead unlocks. There is no card requirement or time limit.</p></div></details>
       <details class="faq" data-faq-id="clients"><summary><span>Will these businesses actually become clients?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>We won’t quote a close rate. We can’t measure one honestly yet, and an invented number is worse than none. What we stand behind: the businesses are real listings in your area, each one shows why it’s there and what isn’t known, and when one says “send me something”, you can have a priced, branded proposal in front of them the same day. Finding clients still takes conversations. Evisor makes sure you start the right ones, and don’t lose one to a slow quote.</p></div></details>
       <details class="faq" data-faq-id="list"><summary><span>Isn’t this just another lead list?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>A list hands you names. Evisor shows why each business is in front of you, which contact routes are on record, what isn’t known, and which details are old or conflicting. It won’t recycle duplicates or quietly widen your search to fill a quiet area. Find Clients is built on open business-listing data from the Overture Maps Foundation; what you’re paying for is the matching, the case for each business, the unlock that comes back if a promised route isn’t delivered, and everything after the yes. Other Evisor users near you may see the same businesses, but nobody is bidding on a quote request. You start the conversation, on your terms.</p></div></details>
       <details class="faq" data-faq-id="coverage"><summary><span>Which areas does Find Clients cover?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Today: <span data-coverage-list>Colorado, New York and Oregon</span>. We’re opening state by state. Everything else in Evisor (pricing, proposals, engagement letters, e-signature, onboarding and renewals) isn’t limited to these states. If your state isn’t live yet, start free and use <em>Notify me when this place is live</em> in Find Clients to join the coverage update list.</p></div></details>
@@ -821,8 +822,8 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
       <details class="faq" data-faq-id="existing"><summary><span>I already have clients and use QuickBooks or Xero. Does it fit?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Yes. Evisor sits alongside your bookkeeping software; the books stay where they are. Import your client list from a spreadsheet (name, email, business), paper everyone properly with engagement letters, and on Practice each letter comes up for renewal so you can review your whole book in one pass.</p></div></details>
       <details class="faq" data-faq-id="esign"><summary><span>Are signatures captured in Evisor legally valid?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Evisor captures a simple electronic signature, recognized under laws including the US ESIGN Act, the UK Electronic Communications Act 2000 and the EU eIDAS Regulation. Each one is recorded with the disclosure shown, a fingerprint of the document, the IP address and the time. Some documents legally need a notarized or witnessed signature; don’t rely on any e-signature tool alone for those.</p></div></details>
       <details class="faq" data-faq-id="client_app"><summary><span>Do my clients need an account or an app?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>No. They open a link on any device, read, then accept or sign. On a phone they can draw, upload or photograph a signature.</p></div></details>
-      <details class="faq" data-faq-id="cancel"><summary><span>Can I cancel? Do you offer refunds?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Cancel any time; your plan stays active until the end of the period you’ve paid for. Fees generally aren’t refunded once a billing period starts, which is why the free plan has no time limit: try the parts that matter to you before you pay. Full details are in the <a href="https://my.evisor.app/refund-policy" data-link="refunds">refund policy</a>.</p></div></details>
-      <details class="faq" data-faq-id="practice_vs_starter"><summary><span>How is Practice different from Starter?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Starter is for winning your first clients: 75 reveals a month, your branding, payment links and up to 10 clients. Practice is for running the book: 250 reveals a month, 40 clients, the letter that fills itself from an accepted proposal, scheduled follow-ups, renewals and quick charges. Prices are in US dollars everywhere; sales tax or VAT, where it applies, is shown at checkout before you pay.</p></div></details>
+      <details class="faq" data-faq-id="cancel"><summary><span>Can I cancel? Do you offer refunds?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Cancel any time; your plan stays active until the end of the period you’ve paid for. Fees generally aren’t refunded once a billing period starts, which is why the free plan has no time limit: try the parts that matter to you before you pay. Full details are in the <a href="http://localhost:17891/refund-policy" data-link="refunds">refund policy</a>.</p></div></details>
+      <details class="faq" data-faq-id="practice_vs_starter"><summary><span>How is Growth different from Solo?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Solo includes 10 active clients, 20 combined sends and 10 lead unlocks per month. Growth includes 40 active clients, 60 combined sends and 40 lead unlocks per month.</p></div></details>
     </div>
   </div>
 </section>
@@ -839,7 +840,7 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
       <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>An engagement letter out for signature, with the reminder already set.</span></li>
     </ul>
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://my.evisor.app/register" data-cta="final_primary">Start free</a>
+      <a class="btn btn-primary" href="http://localhost:17891/register" data-cta="final_primary">Start free</a>
       <a class="btn btn-secondary" href="#pricing" data-cta="final_pricing">See pricing</a>
     </div>
     <p class="micro final-note">Free plan with no time limit. Google or email.</p>
@@ -889,17 +890,17 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
         <a href="#sign">Signing</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
-        <a href="https://my.evisor.app/register" data-cta="footer">Start free</a>
+        <a href="http://localhost:17891/register" data-cta="footer">Start free</a>
       </nav>
       <nav aria-label="Legal" class="footer-col">
         <p class="footer-h">Legal &amp; trust</p>
-        <a href="https://my.evisor.app/privacy" data-link="privacy">Privacy Policy</a>
-        <a href="https://my.evisor.app/terms" data-link="terms">Terms of Service</a>
-        <a href="https://my.evisor.app/cookie-policy" data-link="cookies">Cookie Policy</a>
+        <a href="http://localhost:17891/privacy" data-link="privacy">Privacy Policy</a>
+        <a href="http://localhost:17891/terms" data-link="terms">Terms of Service</a>
+        <a href="http://localhost:17891/cookie-policy" data-link="cookies">Cookie Policy</a>
         <button type="button" class="footer-btn" data-cookie-settings>Cookie settings</button>
-        <a href="https://my.evisor.app/refund-policy" data-link="refunds">Refund Policy</a>
-        <a href="https://my.evisor.app/acceptable-use" data-link="acceptableUse">Acceptable Use</a>
-        <a href="https://my.evisor.app/trust" data-link="trust">Trust</a>
+        <a href="http://localhost:17891/refund-policy" data-link="refunds">Refund Policy</a>
+        <a href="http://localhost:17891/acceptable-use" data-link="acceptableUse">Acceptable Use</a>
+        <a href="http://localhost:17891/trust" data-link="trust">Trust</a>
       </nav>
     </div>
     <div class="footer-base">
@@ -912,11 +913,11 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
 <!-- Floating CTA on phones: appears after Note 1, steps aside near pricing, the final CTA and contact. -->
 <div class="dock" data-dock aria-hidden="true">
   <p class="dock-txt"><b data-dock-txt>Find your next clients.</b> <span>Free plan.</span></p>
-  <a class="btn btn-primary btn-sm" href="https://my.evisor.app/register" data-cta="dock" tabindex="-1">Start free</a>
+  <a class="btn btn-primary btn-sm" href="http://localhost:17891/register" data-cta="dock" tabindex="-1">Start free</a>
 </div>
 
 <div id="cookie-consent" role="dialog" aria-modal="false" aria-labelledby="cc-title" aria-describedby="cc-desc" hidden>
-  <p><strong id="cc-title">Analytics cookies</strong><span id="cc-desc">We use Google Analytics to understand how visitors use this site. It only loads if you accept. Necessary cookies for the site to work are always on. See our <a href="https://my.evisor.app/cookie-policy" target="_blank" rel="noopener noreferrer">Cookie Policy</a>.</span></p>
+  <p><strong id="cc-title">Analytics cookies</strong><span id="cc-desc">We use Google Analytics to understand how visitors use this site. It only loads if you accept. Necessary cookies for the site to work are always on. See our <a href="http://localhost:17891/cookie-policy" target="_blank" rel="noopener noreferrer">Cookie Policy</a>.</span></p>
   <div class="cc-actions"><button type="button" class="cc-reject" data-choice="denied">Reject analytics</button><button type="button" class="cc-accept" data-choice="granted">Accept analytics</button></div>
 </div>
 <script>/* show the consent banner at first paint when no choice is stored; landing.js wires the buttons */(function(){var v=null;try{v=localStorage.getItem('evisor_analytics_consent')}catch(e){}if(v!=='granted'&&v!=='denied'){document.getElementById('cookie-consent').hidden=false;document.documentElement.classList.add('cc-open')}})();</script>

@@ -13,112 +13,168 @@ window.EVISOR_CONFIG = {
   PROOF_PLACEHOLDER: false,
 
   links: {
-    app: 'https://my.evisor.app',
-    register: 'https://my.evisor.app/register',
-    signIn: 'https://my.evisor.app/login',
-    choosePlan: 'https://my.evisor.app/choose-plan',
-    trust: 'https://my.evisor.app/trust',
-    dpa: 'https://my.evisor.app/dpa',
-    subprocessors: 'https://my.evisor.app/subprocessors',
-    esignDisclosure: 'https://my.evisor.app/electronic-signature-disclosure',
-    privacy: 'https://my.evisor.app/privacy',
-    terms: 'https://my.evisor.app/terms',
-    cookies: 'https://my.evisor.app/cookie-policy',
-    refunds: 'https://my.evisor.app/refund-policy',
-    acceptableUse: 'https://my.evisor.app/acceptable-use',
+    app: 'http://localhost:17891',
+    register: 'http://localhost:17891/register',
+    signIn: 'http://localhost:17891/login',
+    choosePlan: 'http://localhost:17891/choose-plan',
+    trust: 'http://localhost:17891/trust',
+    dpa: 'http://localhost:17891/dpa',
+    subprocessors: 'http://localhost:17891/subprocessors',
+    esignDisclosure: 'http://localhost:17891/electronic-signature-disclosure',
+    privacy: 'http://localhost:17891/privacy',
+    terms: 'http://localhost:17891/terms',
+    cookies: 'http://localhost:17891/cookie-policy',
+    refunds: 'http://localhost:17891/refund-policy',
+    acceptableUse: 'http://localhost:17891/acceptable-use',
     email: 'hello@evisor.app',
     contactEndpoint: 'https://formsubmit.co/ajax/hello@evisor.app'
   },
 
-  /* Prices in USD, exactly as on the live site (founder decision, 21 Oct 2026).
-     NOTE: the app's plans.json (revision 2026_08) and checkout charge Practice
-     at $59 monthly / $45 per month billed annually ($540). To match the app,
-     change practice.price to { monthly: 59, annualMonthly: 45, annualTotal: 540 }. */
   currency: { code: 'USD', symbol: '$' },
-  annualSavingLabel: 'Save 24%',
+  annualSavingLabel: 'Save 22–26%',
   defaultBilling: 'annual',
 
   plans: [
     {
-      key: 'free',
-      name: 'Free',
-      tagline: 'Send your first signed document — free',
-      price: { monthly: 0, annualMonthly: 0, annualTotal: 0 },
-      priceNote: 'No card. No time limit.',
-      cta: 'Start free',
-      ctaPlanParam: null,
-      features: [
-        { text: '<strong>Find Clients preview</strong> — businesses near you, names masked (covered areas)' },
-        { text: 'Pricing calculator with your floor check' },
-        { text: '3 clients' },
-        { text: '3 proposals and 3 engagement letters' },
-        { text: 'E-signature on letters, with co-signers' },
-        { text: 'Revealing businesses starts on Starter', off: true }
+      "key": "free",
+      "name": "Free",
+      "tagline": "Send your first signed document — free",
+      "price": {
+        "monthly": 0,
+        "annualMonthly": 0,
+        "annualTotal": 0
+      },
+      "cta": "Start free",
+      "ctaPlanParam": null,
+      "features": [
+        {
+          "text": "3 active clients"
+        },
+        {
+          "text": "3 combined proposal and engagement-letter sends per month"
+        },
+        {
+          "text": "0 lead unlocks per month"
+        },
+        {
+          "text": "1 included seat"
+        },
+        {
+          "text": "Find Clients masked preview in covered areas"
+        }
       ],
-      footnote: 'Client documents carry a small “Prepared with Evisor” line.'
+      "footnote": "No card needed. No time limit."
     },
     {
-      key: 'starter',
-      name: 'Starter',
-      tagline: 'Look professional and get paid',
-      price: { monthly: 25, annualMonthly: 19, annualTotal: 228 },
-      cta: 'Start with Starter',
-      ctaPlanParam: 'starter',
-      features: [
-        { text: '<strong>75 business reveals a month</strong> in Find Clients' },
-        { text: '10 clients' },
-        { text: '30 proposals + 30 letters a month' },
-        { text: 'Your branding — Evisor footer removed' },
-        { text: 'Know when clients open documents' },
-        { text: 'Payment links on documents, 0% to Evisor' },
-        { text: 'Client-ready quote PDF, and “Use in proposal” from any estimate' }
+      "key": "starter",
+      "name": "Solo",
+      "tagline": "Core professional tools for solo practitioners",
+      "price": {
+        "monthly": 39,
+        "annualMonthly": 29,
+        "annualTotal": 348
+      },
+      "cta": "Choose Solo",
+      "ctaPlanParam": "starter",
+      "features": [
+        {
+          "text": "10 active clients"
+        },
+        {
+          "text": "20 combined proposal and engagement-letter sends per month"
+        },
+        {
+          "text": "10 lead unlocks per month"
+        },
+        {
+          "text": "1 included seat"
+        }
       ],
-      footnote: 'Everything in Free, under your own name.'
+      "footnote": "No free trial."
     },
     {
-      key: 'practice',
-      name: 'Practice',
-      tagline: 'Find them, price them, sign them',
-      price: { monthly: 79, annualMonthly: 69, annualTotal: 828 },
-      recommended: true,
-      badge: 'Recommended',
-      cta: 'Start with Practice',
-      ctaPlanParam: 'practice',
-      features: [
-        { text: '<strong>250 reveals a month</strong> in Find Clients' },
-        { text: '40 clients' },
-        { text: '120 proposals + 120 letters a month' },
-        { text: '<strong>The letter fills itself</strong> from the accepted proposal' },
-        { text: 'Renewals & book review — fee changes in one pass' },
-        { text: 'Scheduled follow-ups and quick charges' },
-        { text: 'Premium templates and practice analytics' },
-        { text: 'Defend-the-price notes and lead CSV export' }
+      "key": "practice",
+      "name": "Growth",
+      "tagline": "Recommended for growing practices",
+      "price": {
+        "monthly": 89,
+        "annualMonthly": 69,
+        "annualTotal": 828
+      },
+      "cta": "Choose Growth",
+      "ctaPlanParam": "practice",
+      "features": [
+        {
+          "text": "40 active clients"
+        },
+        {
+          "text": "60 combined proposal and engagement-letter sends per month"
+        },
+        {
+          "text": "40 lead unlocks per month"
+        },
+        {
+          "text": "1 included seat"
+        },
+        {
+          "text": "Premium templates"
+        },
+        {
+          "text": "Automated follow-ups"
+        },
+        {
+          "text": "Renewals"
+        }
       ],
-      footnote: 'Everything in Starter, for running the whole book.'
+      "footnote": "No free trial."
     },
     {
-      key: 'firm',
-      name: 'Firm',
-      tagline: 'Three seats, one shared client book',
-      price: { monthly: 149, annualMonthly: 113, annualTotal: 1356 },
-      cta: 'Start with Firm',
-      ctaPlanParam: 'firm',
-      features: [
-        { text: '<strong>3 team seats</strong> included' },
-        { text: 'Unlimited clients and documents' },
-        { text: '300 reveals per seat a month, shared' },
-        { text: 'One shared client book' },
-        { text: 'Roles, and optional approval before members send' },
-        { text: 'Firm dashboard and shared templates' },
-        { text: 'Lock branding and price floors firm-wide' }
+      "key": "firm",
+      "name": "Firm",
+      "tagline": "For teams and multi-person firms",
+      "price": {
+        "monthly": 179,
+        "annualMonthly": 139,
+        "annualTotal": 1668
+      },
+      "cta": "Choose Firm",
+      "ctaPlanParam": "firm",
+      "features": [
+        {
+          "text": "Unlimited active clients"
+        },
+        {
+          "text": "150 combined proposal and engagement-letter sends per month"
+        },
+        {
+          "text": "100 lead unlocks per month shared across the organization"
+        },
+        {
+          "text": "3 included seats"
+        },
+        {
+          "text": "Premium templates"
+        },
+        {
+          "text": "Automated follow-ups"
+        },
+        {
+          "text": "Renewals"
+        },
+        {
+          "text": "Firm dashboard"
+        },
+        {
+          "text": "Shared firm templates"
+        }
       ],
-      footnote: 'More than 3 seats? <a href="#contact" data-prefill="firm">Talk to us</a>.'
+      "footnote": "No free trial."
     }
   ],
 
   /* Done-with-you service, as offered on the live site. Set enabled:false to hide. */
   practiceBuild: {
-    enabled: true,
+    enabled: false,
     price: 1500,
     includesPlan: 'practice',
     includesMonths: 12,
