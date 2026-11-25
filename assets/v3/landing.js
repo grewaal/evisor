@@ -76,7 +76,7 @@
   var gaLoaded = false;
 
   function loadGA() {
-    if (gaLoaded) return;
+    if (C.PRIVATE_PREVIEW || gaLoaded) return;
     gaLoaded = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
@@ -757,6 +757,10 @@
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (C.PRIVATE_PREVIEW) {
+        status.textContent = 'The contact form is disabled in this private preview.';
+        return;
+      }
       var fields = { name: $('#cf-name'), email: $('#cf-email'), message: $('#cf-message') };
       var bad = null;
       Object.keys(fields).forEach(function (k) {

@@ -11,6 +11,7 @@ window.EVISOR_CONFIG = {
      MUST stay false in production until real, permissioned proof is in `proof`.
      Preview without editing: add ?proof=placeholder to the URL. */
   PROOF_PLACEHOLDER: false,
+  PRIVATE_PREVIEW: true,
 
   links: {
     app: 'http://localhost:17891',

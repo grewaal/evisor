@@ -26,42 +26,142 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/v3/landing.css?v=20261125-preview">
-  <script src="/assets/v3/config.js?v=20261125-preview" defer></script>
-  <script src="/assets/v3/landing.js?v=20261125-preview" defer></script>
+  <link rel="stylesheet" href="/assets/v3/landing.css?v=20261125-preview2">
+  <script src="/assets/v3/config.js?v=20261125-preview2" defer></script>
+  <script src="/assets/v3/landing.js?v=20261125-preview2" defer></script>
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": "https://evisor.app/#org",
-        "name": "Evisor",
-        "url": "https://evisor.app/",
-        "logo": "https://evisor.app/apple-touch-icon.png",
-        "email": "hello@evisor.app"
-      },
-      {
-        "@type": "WebSite",
-        "@id": "https://evisor.app/#site",
-        "url": "https://evisor.app/",
-        "name": "Evisor",
-        "publisher": { "@id": "https://evisor.app/#org" }
-      },
-      {
-        "@type": "FAQPage",
-        "@id": "https://evisor.app/#faq",
-        "mainEntity": [
-          { "@type": "Question", "name": "What do I get on the free plan?", "acceptedAnswer": { "@type": "Answer", "text": "Free includes 3 active clients, 3 combined document sends per month, 1 seat, a masked Find Clients preview in covered areas, and 0 lead unlocks. There is no card requirement or time limit." } },
-          { "@type": "Question", "name": "Isn't this just another lead list?", "acceptedAnswer": { "@type": "Answer", "text": "A list hands you names. Evisor shows why each business is on your list, which contact routes are on record, what isn't known and which details are old or conflicting. It is built on open business-listing data from the Overture Maps Foundation. There are no pay-per-lead credits and no bidding against other bookkeepers for a quote request." } },
-          { "@type": "Question", "name": "Which areas does Find Clients cover?", "acceptedAnswer": { "@type": "Answer", "text": "Today Find Clients covers Colorado, New York and Oregon, and is opening state by state. Everything else in Evisor — pricing, proposals, engagement letters, e-signature, onboarding and renewals — works wherever you are." } },
-          { "@type": "Question", "name": "Does Evisor contact businesses for me?", "acceptedAnswer": { "@type": "Answer", "text": "No, never. You decide who to contact, what to say and how. You are the sender, so following the rules where you work is up to you." } },
-          { "@type": "Question", "name": "Are signatures captured in Evisor legally valid?", "acceptedAnswer": { "@type": "Answer", "text": "Evisor captures a simple electronic signature, recognized under laws including the US ESIGN Act, the UK Electronic Communications Act 2000 and the EU eIDAS Regulation. Documents that legally need a notarized or witnessed signature should not rely on any e-signature tool alone." } },
-          { "@type": "Question", "name": "Can I cancel?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, any time. Your plan stays active until the end of the period you have paid for. Fees generally are not refunded once a billing period starts, which is why the free plan has no time limit." } }
-        ]
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://evisor.app/#org",
+      "name": "Evisor",
+      "url": "https://evisor.app/",
+      "logo": "https://evisor.app/apple-touch-icon.png",
+      "email": "hello@evisor.app"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://evisor.app/#site",
+      "url": "https://evisor.app/",
+      "name": "Evisor",
+      "publisher": {
+        "@id": "https://evisor.app/#org"
       }
-    ]
-  }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://evisor.app/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What do I get on the free plan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Free includes 3 active clients, 3 combined document sends per month, 1 seat, a masked Find Clients preview in covered areas, and 0 lead unlocks. There is no card requirement or time limit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Isn't this just another lead list?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A list hands you names. Evisor shows why each business is on your list, which contact routes are on record, what isn't known and which details are old or conflicting. It is built on open business-listing data from the Overture Maps Foundation. There are no pay-per-lead credits and no bidding against other bookkeepers for a quote request."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which areas does Find Clients cover?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Today Find Clients covers Colorado, New York and Oregon, and is opening state by state. Everything else in Evisor — pricing, proposals, engagement letters, e-signature, onboarding and renewals — works wherever you are."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Evisor contact businesses for me?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, never. You decide who to contact, what to say and how. You are the sender, so following the rules where you work is up to you."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are signatures captured in Evisor legally valid?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Evisor captures a simple electronic signature, recognized under laws including the US ESIGN Act, the UK Electronic Communications Act 2000 and the EU eIDAS Regulation. Documents that legally need a notarized or witnessed signature should not rely on any e-signature tool alone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I cancel?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, any time. Your plan stays active until the end of the period you have paid for. Fees generally are not refunded once a billing period starts, which is why the free plan has no time limit."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Evisor",
+      "applicationCategory": "BusinessApplication",
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Free (monthly)",
+          "price": 0,
+          "priceCurrency": "USD",
+          "url": "http://localhost:17891/choose-plan"
+        },
+        {
+          "@type": "Offer",
+          "name": "Solo (monthly)",
+          "price": 39,
+          "priceCurrency": "USD",
+          "url": "http://localhost:17891/choose-plan"
+        },
+        {
+          "@type": "Offer",
+          "name": "Solo (yearly)",
+          "price": 348,
+          "priceCurrency": "USD",
+          "url": "http://localhost:17891/choose-plan"
+        },
+        {
+          "@type": "Offer",
+          "name": "Growth (monthly)",
+          "price": 89,
+          "priceCurrency": "USD",
+          "url": "http://localhost:17891/choose-plan"
+        },
+        {
+          "@type": "Offer",
+          "name": "Growth (yearly)",
+          "price": 828,
+          "priceCurrency": "USD",
+          "url": "http://localhost:17891/choose-plan"
+        },
+        {
+          "@type": "Offer",
+          "name": "Firm (monthly)",
+          "price": 179,
+          "priceCurrency": "USD",
+          "url": "http://localhost:17891/choose-plan"
+        },
+        {
+          "@type": "Offer",
+          "name": "Firm (yearly)",
+          "price": 1668,
+          "priceCurrency": "USD",
+          "url": "http://localhost:17891/choose-plan"
+        }
+      ]
+    }
+  ]
+}
   </script>
 </head>
 <body>
@@ -776,7 +876,7 @@ d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-
 
     <div class="plan-notes">
       <p><svg aria-hidden="true"><use href="#i-check"/></svg>Prices in US dollars. Paid plans have no free trial. Sales tax or VAT, where it applies, is added at checkout.</p>
-      <p><svg aria-hidden="true"><use href="#i-check"/></svg>Monthly allowances count new proposals and letters, including drafts and new renewal documents. Editing or sending an existing document doesn’t count.</p>
+      <p><svg aria-hidden="true"><use href="#i-check"/></svg>Proposals and engagement letters share one monthly send allowance. Creating or editing a draft does not use a send.</p>
       <p><svg aria-hidden="true"><use href="#i-check"/></svg>Cancel any time; your plan runs to the end of the period you’ve paid for. Fees generally aren’t refunded once a period starts, which is why Free has no time limit: try what matters before you pay. <a href="http://localhost:17891/refund-policy" data-link="refunds">Refund policy</a></p>
     </div>
 

@@ -5,7 +5,9 @@
     "visible card data",
     "noscript pricing and capacity",
     "Free FAQ JSON-LD",
-    "preview signup URL"
+    "preview signup URL",
+    "SoftwareApplication JSON-LD pricing",
+    "Combined dispatch allowance wording"
   ],
   "plans": [
     {
@@ -67,6 +69,57 @@
         "100 lead unlocks per month shared across the organization",
         "3 included seats"
       ]
+    }
+  ],
+  "structured_offers": [
+    {
+      "@type": "Offer",
+      "name": "Free (monthly)",
+      "price": 0,
+      "priceCurrency": "USD",
+      "url": "http://localhost:17891/choose-plan"
+    },
+    {
+      "@type": "Offer",
+      "name": "Solo (monthly)",
+      "price": 39,
+      "priceCurrency": "USD",
+      "url": "http://localhost:17891/choose-plan"
+    },
+    {
+      "@type": "Offer",
+      "name": "Solo (yearly)",
+      "price": 348,
+      "priceCurrency": "USD",
+      "url": "http://localhost:17891/choose-plan"
+    },
+    {
+      "@type": "Offer",
+      "name": "Growth (monthly)",
+      "price": 89,
+      "priceCurrency": "USD",
+      "url": "http://localhost:17891/choose-plan"
+    },
+    {
+      "@type": "Offer",
+      "name": "Growth (yearly)",
+      "price": 828,
+      "priceCurrency": "USD",
+      "url": "http://localhost:17891/choose-plan"
+    },
+    {
+      "@type": "Offer",
+      "name": "Firm (monthly)",
+      "price": 179,
+      "priceCurrency": "USD",
+      "url": "http://localhost:17891/choose-plan"
+    },
+    {
+      "@type": "Offer",
+      "name": "Firm (yearly)",
+      "price": 1668,
+      "priceCurrency": "USD",
+      "url": "http://localhost:17891/choose-plan"
     }
   ]
 }
