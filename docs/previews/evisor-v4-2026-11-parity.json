@@ -1,0 +1,72 @@
+{
+  "source": "555a4914bca4e345d83c69a8aa716c09a26d6652",
+  "revision": "2026_11",
+  "scope": [
+    "visible card data",
+    "noscript pricing and capacity",
+    "Free FAQ JSON-LD",
+    "preview signup URL"
+  ],
+  "plans": [
+    {
+      "key": "free",
+      "name": "Free",
+      "price": {
+        "monthly": 0,
+        "annualMonthly": 0,
+        "annualTotal": 0
+      },
+      "claims": [
+        "3 active clients",
+        "3 combined proposal and engagement-letter sends per month",
+        "0 lead unlocks per month",
+        "1 included seat"
+      ]
+    },
+    {
+      "key": "starter",
+      "name": "Solo",
+      "price": {
+        "monthly": 39,
+        "annualMonthly": 29,
+        "annualTotal": 348
+      },
+      "claims": [
+        "10 active clients",
+        "20 combined proposal and engagement-letter sends per month",
+        "10 lead unlocks per month",
+        "1 included seat"
+      ]
+    },
+    {
+      "key": "practice",
+      "name": "Growth",
+      "price": {
+        "monthly": 89,
+        "annualMonthly": 69,
+        "annualTotal": 828
+      },
+      "claims": [
+        "40 active clients",
+        "60 combined proposal and engagement-letter sends per month",
+        "40 lead unlocks per month",
+        "1 included seat"
+      ]
+    },
+    {
+      "key": "firm",
+      "name": "Firm",
+      "price": {
+        "monthly": 179,
+        "annualMonthly": 139,
+        "annualTotal": 1668
+      },
+      "claims": [
+        "Unlimited active clients",
+        "150 combined proposal and engagement-letter sends per month",
+        "100 lead unlocks per month shared across the organization",
+        "3 included seats"
+      ]
+    }
+  ]
+}
