@@ -31,6 +31,19 @@ with sync_playwright() as p:
         page.locator('[data-roi-input]').scroll_into_view_if_needed()
         page.locator('[data-roi-input]').evaluate("(el)=>{el.value='800';el.dispatchEvent(new Event('input',{bubbles:true}))}")
         assert '$9,600' in page.locator('[data-roi-out]').text_content()
+        page.locator('[data-v4-onb-next]').click()
+        assert '3 of 5' in page.locator('[data-onb-count]').text_content()
+        page.locator('[data-v4-onb-next]').click()
+        page.locator('[data-v4-onb-next]').click()
+        assert page.locator('[data-v4-onb-next]').is_disabled()
+        assert '5 of 5' in page.locator('[data-onb-count]').text_content()
+        page.locator('[data-v4-onb-reset]').click()
+        assert '2 of 5' in page.locator('[data-onb-count]').text_content()
+        page.locator('[data-v4-ren-rate]').scroll_into_view_if_needed()
+        page.locator('[data-v4-ren-rate]').evaluate("(el)=>{el.value='10';el.dispatchEvent(new Event('input',{bubbles:true}))}")
+        assert page.locator('[data-v4-ren-result]').text_content().strip()=='$2,184'
+        assert page.locator('[data-ren="1180"]').text_content().strip()=='$1,298/mo'
+        assert page.locator('[data-v4-ren-mock-rate]').text_content().strip()=='10%'
         page.locator('[data-swatch="#1f4e79"]').click()
         assert page.locator('[data-brand-page]').evaluate("(el)=>el.style.getPropertyValue('--firm')")=='#1f4e79'
         page.locator('[data-v4-persona-pick="2"]').click()
@@ -61,7 +74,7 @@ with sync_playwright() as p:
             page.keyboard.press('Escape')
             assert page.locator('[data-menu]').is_hidden()
         assert not errors, errors
-        print(f'PASS {width}x{height} {reduced}: core init, pricing, calculators, brand colors, persona, tour, coverage, signing, CTA, nav, no overflow')
+        print(f'PASS {width}x{height} {reduced}: core init, pricing, calculators, onboarding, renewal slider, brand colors, persona, tour, coverage, signing, CTA, nav, no overflow')
         page.close()
     browser.close()
 server.shutdown()
