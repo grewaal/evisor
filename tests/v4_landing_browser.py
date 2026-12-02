@@ -2,12 +2,16 @@
 from playwright.sync_api import sync_playwright, expect
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
+import os
+from pathlib import Path
+Path('qa-screens').mkdir(exist_ok=True)
+engine=os.getenv('ENGINE','chromium')
 server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
 Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/v4/'
 with sync_playwright() as p:
-    browser=p.chromium.launch()
-    for width,height,reduced in [(1440,900,'no-preference'),(390,844,'no-preference'),(320,720,'reduce'),(768,900,'reduce'),(1920,1080,'reduce')]:
+    browser=p.chromium.launch() if engine=='chromium' else None
+    for width,height,reduced in ([(1440,900,'no-preference'),(390,844,'no-preference'),(320,720,'reduce'),(768,900,'reduce'),(1920,1080,'reduce')] if engine=='chromium' else []):
         page=browser.new_page(viewport={'width':width,'height':height},reduced_motion=reduced)
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
@@ -16,11 +20,30 @@ with sync_playwright() as p:
         page.goto(base+'?utm_source=qa',wait_until='domcontentloaded')
         page.wait_for_function("window.__evLandingReady === true && document.documentElement.dataset.v4Experience === 'ready'")
         assert page.locator('.plan').count()==4
+        page.screenshot(path=f'qa-screens/{width}-hero.png', animations='allow')
+        chain=page.locator('[data-chain]')
+        if reduced=='no-preference':
+            chain.scroll_into_view_if_needed()
+            page.mouse.move(0,0)
+            page.wait_for_function("document.querySelector('[data-chain]').classList.contains('hero-loop-running')")
+            if width==1440:
+                page.wait_for_function("Number(document.querySelector('[data-chain]').dataset.cycles||0)>=2",timeout=26000)
+                page.screenshot(path='qa-screens/1440-hero-loop.png')
+            page.locator('[data-chain-pause]').click()
+            assert page.locator('[data-chain-pause]').get_attribute('aria-pressed')=='true'
+            assert not chain.evaluate("e=>e.classList.contains('hero-loop-running')")
+            page.locator('[data-v4-replay]').click()
+            assert page.locator('[data-chain-pause]').get_attribute('aria-pressed')=='false'
+        else:
+            assert page.locator('[data-chain-controls]').is_hidden()
+            assert not chain.evaluate("e=>e.classList.contains('hero-loop')")
+        assert page.title()==page.locator('meta[property="og:title"]').get_attribute('content')
         print('Initial pricing:',repr(page.locator('#plan-starter [data-amt]').text_content()),repr(page.locator('#plan-starter [data-billed]').text_content()),page.evaluate("window.EVISOR_CONFIG.defaultBilling"),page.evaluate("window.EVISOR_CONFIG.currency"),flush=True)
         assert page.locator('#plan-starter [data-amt]').text_content().strip()=='$25', page.locator('#plan-starter').text_content()
         page.locator('[data-billing-opt=annual]').click()
         assert page.locator('#plan-starter [data-amt]').text_content().strip()=='$19'
         assert page.locator('#plan-firm [data-amt]').text_content().strip()=='$113'
+        assert '$228 billed yearly' in page.locator('#plan-starter [data-billed]').text_content()
         page.locator('[data-billing-opt=monthly]').click()
         assert page.locator('#plan-practice [data-amt]').text_content().strip()=='$59'
         page.locator('[data-gc-clients]').scroll_into_view_if_needed()
@@ -61,9 +84,14 @@ with sync_playwright() as p:
         page.locator('[data-coverage-select]').select_option('US-NY')
         assert 'New York' in page.locator('[data-coverage-result]').text_content()
         assert 'paid plan' in page.locator('[data-coverage-result]').text_content()
+        assert 'Find clients worth working with' in page.locator('[data-hero-h1]').text_content()
         page.locator('[data-coverage-select]').select_option('GB')
         assert 'Coverage not confirmed' in page.locator('[data-coverage-result]').text_content()
-        assert page.locator('[data-coverage-result] a').get_attribute('href')=='#fee-calculator'
+        assert page.locator('[data-coverage-result] a').first.get_attribute('href')=='#fee-calculator'
+        assert 'Know what to charge' in page.locator('[data-hero-h1]').text_content()
+        assert 'mailto:hello@evisor.app?' in page.locator('.coverage-update').get_attribute('href')
+        page.locator('[data-coverage-select]').select_option('')
+        assert 'Charge for the work you do' in page.locator('[data-hero-h1]').text_content()
         page.locator('[data-sign-pad]').click()
         page.wait_for_function("document.querySelector('[data-sign-done]').classList.contains('is-on')")
         page.locator('[data-sign-replay]').click()
@@ -71,7 +99,7 @@ with sync_playwright() as p:
         assert page.locator('#plan-starter [data-cta]').get_attribute('href')=='https://my.evisor.app/register?plan=starter&billing=monthly&utm_source=qa'
         assert page.locator('#plan-free [data-cta]').get_attribute('href')=='https://my.evisor.app/register?utm_source=qa'
         assert page.locator('[data-cta="hero_primary"]').get_attribute('href')=='https://my.evisor.app/register?utm_source=qa'
-        assert 'current configured plan prices' in page.locator('.edition-notice').text_content()
+        assert 'Colorado, New York and Oregon' in page.locator('.edition-notice').text_content()
         assert 'Request V4 access' not in page.locator('body').inner_text()
         assert 'Evisor V4' not in page.title()
         assert page.locator('[data-fee-total]').text_content()=='$552'
@@ -101,16 +129,20 @@ with sync_playwright() as p:
             assert page.locator('[data-menu]').is_visible()
             page.keyboard.press('Escape')
             assert page.locator('[data-menu]').is_hidden()
+        page.locator('.plan-matrix summary').click()
+        assert '900 shared' in page.locator('.plan-matrix').inner_text()
+        assert page.locator('.plan-matrix').get_attribute('open') is not None
+        page.screenshot(path=f'qa-screens/{width}-plans.png')
         assert not errors, errors
         assert page.locator('[data-nav] .reading-progress').count()==1
         assert page.locator('#coverage').evaluate("e=>e.closest('.hero')!==null")
         assert page.locator('#straight .alternative-grid article').count()==4
         print(f'PASS {width}x{height} {reduced}: core init, pricing, calculators, onboarding, renewal slider, brand colors, persona, tour, coverage, signing, signup routes, practice planner, nav, no overflow')
         page.close()
-    browser.close()
+    if browser: browser.close()
     # Cross-engine smoke: use the same exact candidate in WebKit (Safari engine).
-    browser=p.webkit.launch()
-    for width,height in [(390,844),(1440,900)]:
+    browser=p.webkit.launch() if engine=='webkit' else None
+    for width,height in ([(390,844),(1440,900)] if engine=='webkit' else []):
         page=browser.new_page(viewport={'width':width,'height':height},reduced_motion='reduce')
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
@@ -132,7 +164,8 @@ with sync_playwright() as p:
         expect(page.locator('[data-v4-panel="3"]')).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
         assert not errors, errors
+        page.screenshot(path=f'qa-screens/webkit-{width}-tour.png')
         print(f'PASS WebKit {width}x{height}: initialization, billing, planner, tour, no overflow')
         page.close()
-    browser.close()
+    if browser: browser.close()
 server.shutdown()

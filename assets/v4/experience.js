@@ -27,7 +27,32 @@ if(reduced.addEventListener)reduced.addEventListener('change',function(){if(play
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){inView=e[0].isIntersecting;schedule()},{threshold:.35}).observe(root);
 show(0,false);
 });
-feature('chain replay',function(){var chain=$('[data-chain]'),btn=$('[data-v4-replay]');if(!chain||!btn||reduced.matches)return;btn.hidden=false;var timer;btn.addEventListener('click',function(){clearTimeout(timer);chain.classList.remove('is-play');chain.classList.add('is-armed');void chain.offsetWidth;requestAnimationFrame(function(){chain.classList.add('is-play')});event('v4_chain_replay',{});timer=setTimeout(function(){chain.classList.remove('is-armed')},3400)})});
+feature('hero loop',function(){
+var chain=$('[data-chain]'),controls=$('[data-chain-controls]'),pause=$('[data-chain-pause]'),replay=$('[data-v4-replay]');if(!chain||!controls||!pause||!replay)return;
+var visible=false,manual=false,focused=false,hover=false,started=false,frame=0,fee=$('[data-count]',chain),card=$('.chain-card',chain),feeMax=fee?Number(fee.dataset.count):1180,format=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}),animation=null;
+function draw(){frame=0;if(!chain.classList.contains('hero-loop-running'))return;if(!animation&&card&&card.getAnimations)animation=card.getAnimations().find(function(a){return a.animationName==='hero-flow-focus-1'});if(animation&&typeof animation.currentTime==='number'&&fee){var t=(animation.currentTime%10000)/10000;var k=Math.max(0,Math.min(1,(t-.24)/.15));var value=t<.24?feeMax:Math.round(feeMax*(1-Math.pow(1-k,3))/10)*10;var label=format.format(value);if(fee.textContent!==label)fee.textContent=label;}frame=requestAnimationFrame(draw);}
+function sync(){controls.hidden=reduced.matches;if(reduced.matches)started=false;else if(visible)started=true;chain.classList.toggle('hero-loop',started);var playing=started&&visible&&!d.hidden&&!manual&&!focused&&!hover&&!reduced.matches;chain.classList.toggle('hero-loop-running',playing);controls.classList.toggle('hero-loop-running',playing);controls.classList.toggle('hero-loop',started);pause.textContent=manual?'Play animation':'Pause animation';pause.setAttribute('aria-pressed',String(manual));if(playing&&!frame)frame=requestAnimationFrame(draw);if(!playing&&frame){cancelAnimationFrame(frame);frame=0}if(reduced.matches){animation=null;if(fee)fee.textContent=format.format(feeMax);}}
+function restart(){chain.classList.remove('hero-loop');controls.classList.remove('hero-loop');void chain.offsetWidth;void controls.offsetWidth;animation=null;manual=false;if(fee)fee.textContent=format.format(feeMax);sync();}
+pause.addEventListener('click',function(){manual=!manual;sync()});replay.addEventListener('click',function(){restart();event('hero_replay',{})});
+chain.addEventListener('focusin',function(){focused=true;sync()});chain.addEventListener('focusout',function(e){if(!chain.contains(e.relatedTarget)){focused=false;sync()}});
+chain.addEventListener('mouseenter',function(){hover=true;sync()});chain.addEventListener('mouseleave',function(){hover=false;sync()});
+d.addEventListener('visibilitychange',sync);if(reduced.addEventListener)reduced.addEventListener('change',sync);
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){visible=e[0].isIntersecting;sync()},{threshold:.18}).observe(chain);else visible=true;
+chain.addEventListener('animationiteration',function(e){if(e.animationName==='hero-flow-focus-1'){chain.dataset.cycles=String(Number(chain.dataset.cycles||0)+1)}});
+sync();
+});
+feature('market messaging',function(){
+var title=$('[data-hero-h1]'),sub=$('[data-hero-sub]'),more=$('[data-hero-more]'),kicker=$('[data-hero-kicker]'),select=$('[data-coverage-select]');if(!title||!sub||!select)return;
+var initial={title:title.innerHTML,sub:sub.textContent,kicker:kicker.textContent,more:more.getAttribute('href'),moreText:more.textContent};var selected=Array.from((window.EVISOR_CONFIG.coverage||{}).live||[]);
+function update(code,covered){if(!code){title.innerHTML=initial.title;sub.textContent=initial.sub;kicker.textContent=initial.kicker;more.setAttribute('href',initial.more);more.textContent=initial.moreText;delete d.documentElement.dataset.marketMode;return}
+title.replaceChildren();var lines=covered?['Find clients worth working with.','Charge with confidence.']:['Know what to charge.','Make every agreement count.'];
+lines.forEach(function(t,i){var span=d.createElement('span');span.className=i?'ln hero-em':'ln';span.textContent=t;title.appendChild(span);});
+kicker.textContent=covered?'Find, set fees and sign clients — built for bookkeepers':'Fee and engagement software for bookkeepers';
+sub.textContent=covered?'Find potential clients worth approaching, set a fee around the actual work, and send agreements clients can sign from their phone.':'Set fees around the actual work, send professional agreements, and review renewals. You can do all of this without business discovery.';
+more.setAttribute('href',covered?'#journey':'#fee-calculator');more.textContent=covered?'Watch the workflow ↓':'Try the fee calculator ↓';d.documentElement.dataset.marketMode=covered?'covered':'fee-first';
+}
+d.addEventListener('evisor:market',function(e){update(e.detail.code,e.detail.covered)});if(select.value)update(select.value,selected.some(function(v){return v.code===select.value}));
+});
 feature('pricing fallback',function(){var plans=$('[data-plans]');if(!plans||plans.querySelector('.plan'))return;var config=window.EVISOR_CONFIG;if(!config||!config.plans)return;var list=d.createElement('div');list.className='plans-fallback';config.plans.forEach(function(p){var item=d.createElement('p');item.textContent=p.name+' — $'+p.price.monthly+'/mo'+(p.price.monthly?' or $'+p.price.annualTotal+'/year':'')+'. '+p.features.slice(0,3).map(function(f){return f.text.replace(/<[^>]*>/g,'')}).join('; ');list.append(item)});plans.append(list)});
 feature('onboarding example',function(){
 var list=$('[data-onb-list]'),bar=$('[data-onb-bar]'),count=$('[data-onb-count]'),nextText=$('[data-onb-next]'),status=$('[data-v4-onb-status]'),next=$('[data-v4-onb-next]'),reset=$('[data-v4-onb-reset]');

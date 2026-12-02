@@ -1,4 +1,4 @@
-/* Customer-facing offer. Activate next revision only after billing/entitlement parity. */
+/* Customer-facing offer; revision 2026_08. */
 window.EVISOR_CONFIG = {
   "PROOF_PLACEHOLDER": false,
   "links": {
@@ -58,7 +58,7 @@ window.EVISOR_CONFIG = {
           "off": true
         }
       ],
-      "footnote": "No card. No time limit. Client documents carry Evisor branding."
+      "footnote": "Client documents carry Evisor branding."
     },
     {
       "key": "starter",
@@ -73,13 +73,13 @@ window.EVISOR_CONFIG = {
       "ctaPlanParam": "starter",
       "features": [
         {
-          "text": "<strong>75 business profiles / month</strong>"
+          "text": "<strong>75 business profiles / month</strong> · covered markets"
         },
         {
           "text": "10 active clients"
         },
         {
-          "text": "30 monthly sends (see in-app limits)"
+          "text": "30 proposals + 30 engagement letters / month"
         },
         {
           "text": "Your branding, tracking and payment links"
@@ -105,13 +105,13 @@ window.EVISOR_CONFIG = {
       "ctaPlanParam": "practice",
       "features": [
         {
-          "text": "<strong>250 business profiles / month</strong>"
+          "text": "<strong>250 business profiles / month</strong> · covered markets"
         },
         {
           "text": "40 active clients"
         },
         {
-          "text": "120 monthly sends (see in-app limits)"
+          "text": "120 proposals + 120 engagement letters / month"
         },
         {
           "text": "Accepted proposal to engagement letter"
@@ -144,7 +144,10 @@ window.EVISOR_CONFIG = {
           "text": "Unlimited active clients"
         },
         {
-          "text": "300 business profiles per member/month, pooled"
+          "text": "Unlimited proposals and engagement letters"
+        },
+        {
+          "text": "900 shared business profiles / month · covered markets (3 members)"
         },
         {
           "text": "Shared client records and templates"

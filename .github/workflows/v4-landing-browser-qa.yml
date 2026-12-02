@@ -6,13 +6,28 @@ permissions:
   contents: read
 jobs:
   browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 10
+    env:
+      ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install playwright==1.51.0
-      - run: python -m playwright install --with-deps chromium webkit
-      - run: python tests/v4_landing_browser.py
+      - if: matrix.engine == 'chromium'
+        run: python -m playwright install chromium
+      - if: matrix.engine == 'webkit'
+        run: python -m playwright install --with-deps webkit
+      - run: python -u tests/v4_landing_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: landing-${{ matrix.engine }}-screens
+          path: qa-screens/
+          if-no-files-found: ignore
