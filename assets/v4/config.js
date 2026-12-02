@@ -1,11 +1,11 @@
-/* Evisor V4 marketing preview; approved new-customer contract 2026_11. */
+/* Evisor marketing edition, internal offer staging. */
 window.EVISOR_CONFIG = {
   "PROOF_PLACEHOLDER": false,
   "links": {
     "app": "https://my.evisor.app",
-    "register": "#contact",
+    "register": "https://my.evisor.app/register",
     "signIn": "https://my.evisor.app/login",
-    "choosePlan": "#pricing",
+    "choosePlan": "/#pricing",
     "trust": "https://my.evisor.app/trust",
     "dpa": "https://my.evisor.app/dpa",
     "subprocessors": "https://my.evisor.app/subprocessors",
@@ -28,14 +28,14 @@ window.EVISOR_CONFIG = {
     {
       "key": "free",
       "name": "Free",
-      "tagline": "Build the foundations, at your own pace.",
+      "tagline": "Make a confident start.",
       "price": {
         "monthly": 0,
         "annualMonthly": 0,
         "annualTotal": 0
       },
       "priceNote": "No card. No time limit.",
-      "cta": "Request V4 access",
+      "cta": "Start free today",
       "ctaPlanParam": "free",
       "features": [
         {
@@ -63,13 +63,13 @@ window.EVISOR_CONFIG = {
     {
       "key": "starter",
       "name": "Solo",
-      "tagline": "Turn your first conversations into a professional practice.",
+      "tagline": "Build a practice that looks established.",
       "price": {
         "monthly": 39,
         "annualMonthly": 29,
         "annualTotal": 348
       },
-      "cta": "Request Solo access",
+      "cta": "Compare current plans",
       "ctaPlanParam": "starter",
       "features": [
         {
@@ -96,7 +96,7 @@ window.EVISOR_CONFIG = {
     {
       "key": "practice",
       "name": "Growth",
-      "tagline": "Win new work and grow the value of your existing client book.",
+      "tagline": "Grow the value of your client book.",
       "price": {
         "monthly": 89,
         "annualMonthly": 69,
@@ -104,7 +104,7 @@ window.EVISOR_CONFIG = {
       },
       "recommended": true,
       "badge": "For growing practices",
-      "cta": "Request Growth access",
+      "cta": "Compare current plans",
       "ctaPlanParam": "practice",
       "features": [
         {
@@ -134,13 +134,13 @@ window.EVISOR_CONFIG = {
     {
       "key": "firm",
       "name": "Firm",
-      "tagline": "Give the whole team one professional client workflow.",
+      "tagline": "Give your team one professional standard.",
       "price": {
         "monthly": 179,
         "annualMonthly": 139,
         "annualTotal": 1668
       },
-      "cta": "Request Firm access",
+      "cta": "Compare current plans",
       "ctaPlanParam": "firm",
       "features": [
         {
@@ -172,8 +172,21 @@ window.EVISOR_CONFIG = {
     "enabled": false
   },
   "coverage": {
-    "live": [],
-    "sourceNote": "Market availability pending V4 qualification."
+    "live": [
+      {
+        "code": "US-CO",
+        "name": "Colorado"
+      },
+      {
+        "code": "US-NY",
+        "name": "New York"
+      },
+      {
+        "code": "US-OR",
+        "name": "Oregon"
+      }
+    ],
+    "sourceNote": "Current published coverage, not a live inventory check."
   },
   "proof": {
     "founder": {

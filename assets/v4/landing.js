@@ -157,19 +157,18 @@
   /* ------------------------------------------------------------------
      Links: signup URLs carry plan, billing and any utm_* from this visit
      ------------------------------------------------------------------ */
-  var REGISTER = '#contact';
+  var REGISTER = LINKS.register || 'https://my.evisor.app/register';
   var billing = (C.defaultBilling === 'monthly') ? 'monthly' : 'annual';
   var utm = [];
   params.forEach(function (v, k) { if (/^utm_/i.test(k) && v) utm.push([k, v]); });
 
-  function registerUrl(plan) { return '#contact'; }
-  function syncCtaLinks() { $$('a[data-plan]').forEach(function(a){ a.href = '#contact'; }); }
+  function registerUrl(plan) { var u=new URL(REGISTER,location.href); utm.forEach(function(pair){u.searchParams.set(pair[0],pair[1])}); return u.href; }
+  function syncCtaLinks() { $$('a[data-signup]').forEach(function(a){a.href=registerUrl(null)}); $$('a[data-plan]').forEach(function(a){a.href=a.getAttribute('data-plan')==='free'?registerUrl(null):'/#pricing'}); }
   $$('a[data-link]').forEach(function (a) { var k = a.getAttribute('data-link'); if (LINKS[k]) a.href = LINKS[k]; });
 
   doc.addEventListener('click', function (e) {
     var a = e.target.closest('a[data-cta]');
     if (!a) return;
-    if (a.getAttribute('href') === '#contact') { var msg = doc.getElementById('cf-message'), key = a.getAttribute('data-plan'), selected = key && plan(key); if (msg && (!msg.value.trim() || msg.value === msg.dataset.evSuggested)) { var market = doc.getElementById('coverage-area'); msg.value = (selected ? 'I am interested in Evisor V4 ' + selected.name + ' (' + billing + '). ' : 'I am interested in Evisor V4. ') + (market && market.value ? 'Market: ' + market.options[market.selectedIndex].textContent + '. ' : '') + 'Please send release information. My practice: '; msg.dataset.evSuggested = msg.value; } }
     track('cta_click', { cta_id: a.getAttribute('data-cta'), plan: a.getAttribute('data-plan') || '', billing: a.getAttribute('data-plan') ? billing : '', link_url: a.href });
   });
 
@@ -505,7 +504,7 @@
       var live = liveCodes.indexOf(code) !== -1;
       var where = code === 'OTHER' ? 'your area' : (code === 'GB' ? 'the UK' : name);
       out.className = 'coverage-result';
-      out.innerHTML = '<p class="cov-status">Selected market: ' + where + '</p><p>We’ll include your selected market when you request V4 release information. Availability is not confirmed by this preview.</p><a class="btn btn-primary" href="#contact" data-cta="coverage_interest">Ask about this market</a>'; track('coverage_check', { area: code, status: 'unconfirmed_preview' });
+      out.innerHTML = '<p class="cov-status">'+ (liveCodes.indexOf(code)>=0?'Published current coverage: ':'Coverage not confirmed: ') + where + '</p><p>Check the current product for actual local business availability.</p><a class="btn btn-primary" href="'+registerUrl(null)+'" data-cta="coverage_interest">Explore Evisor</a>'; track('coverage_check', { area: code, status: liveCodes.indexOf(code)>=0?'published':'unconfirmed' });
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); show(); });
     select.addEventListener('change', show);
@@ -701,7 +700,7 @@
     // Appears once the visitor is past Note 1 (they have seen the product),
     // and steps aside wherever the page already shows its own CTA.
     var state = { past: false, pricing: false, final: false, contact: false, footer: false };
-    var DOCK = { find: 'Explore V4.', quote: 'Price with confidence.', sign: 'Get it signed on their phone.', after: 'Raise fees in one pass.' };
+    var DOCK = { find: 'Build your practice.', quote: 'Price with confidence.', sign: 'Get it signed on their phone.', after: 'Raise fees in one pass.' };
     var txt = $('[data-dock-txt]', el);
     if (txt && DOCK[focus]) txt.textContent = DOCK[focus];
     var update = function () {
@@ -768,7 +767,7 @@
       }).catch(function () {
         status.className = 'form-status is-err'; status.textContent = 'That didn’t send. Please email ' + (LINKS.email || 'hello@evisor.app') + '.';
         track('contact_submit', { topic: topic, status: 'error' });
-      }).then(function () { btn.disabled = false; btn.textContent = 'Request information'; });
+      }).then(function () { btn.disabled = false; btn.textContent = 'Send message'; });
     });
   })();
 
