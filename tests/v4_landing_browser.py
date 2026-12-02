@@ -67,11 +67,18 @@ with sync_playwright() as p:
         assert page.locator('#plan-practice [data-amt]').text_content().strip()=='$59'
         assert '$12,000' in page.locator('#gc-result').text_content()
         page.locator('[data-lab-underquote]').click()
+        assert page.evaluate('location.hash')=='#practice'
+        expect(page.locator('#practice-title')).to_be_in_viewport(timeout=6000)
         assert page.locator('#lab-adjust').input_value()=='25'
         assert page.locator('[data-lab-delta]').text_content()=='+$12,000'
         page.locator('[data-lab-reset]').click()
         assert page.locator('[data-lab-delta]').text_content()=='+$16,800'
         assert page.locator('#founder-title').count()==1
+        assert 'About Evisor' in page.locator('#founder').text_content()
+        assert 'Independently operated by an individual' in page.locator('.footer-base').text_content()
+        assert '5.3×' in page.locator('.roi-headline').inner_text()
+        assert '$2,880' in page.locator('.roi-headline').inner_text()
+        assert page.locator('.roi-headline').is_visible()
         assert page.locator('#founder a[href="mailto:hello@evisor.app"]').count()==1
         assert 'Archive completed records' in page.locator('#plan-free').text_content()
         page.locator('#founder').scroll_into_view_if_needed()
@@ -189,6 +196,16 @@ with sync_playwright() as p:
         print(f'PASS {width}x{height} {reduced}: core init, pricing, calculators, onboarding, renewal slider, brand colors, persona, tour, coverage, signing, signup routes, practice planner, nav, no overflow')
         page.close()
     if browser:
+        page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+        page.route('**/*',lambda r:r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())
+        page.goto(base+'?area=US-TX',wait_until='domcontentloaded')
+        page.wait_for_function("window.__evLandingReady === true && document.documentElement.dataset.v4Experience === 'ready'")
+        assert page.locator('[data-coverage-select]').input_value()=='US-TX'
+        assert 'Charge for the work you do' in page.locator('[data-hero-h1]').text_content()
+        assert 'Price. Sign. Renew.' in page.locator('[data-dock-txt]').text_content()
+        assert page.locator('[data-coverage-capture]').is_visible()
+        print('PASS uncovered-state deep link: fee-first hero, coverage request, aligned sticky CTA')
+        page.close()
         page=browser.new_page(viewport={'width':390,'height':844},java_script_enabled=False)
         page.route('**/*',lambda r:r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())
         page.goto(base,wait_until='domcontentloaded')
