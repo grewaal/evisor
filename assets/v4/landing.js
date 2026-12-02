@@ -162,8 +162,8 @@
   var utm = [];
   params.forEach(function (v, k) { if (/^utm_/i.test(k) && v) utm.push([k, v]); });
 
-  function registerUrl(plan) { var u=new URL(REGISTER,location.href); utm.forEach(function(pair){u.searchParams.set(pair[0],pair[1])}); return u.href; }
-  function syncCtaLinks() { $$('a[data-signup]').forEach(function(a){a.href=registerUrl(null)}); $$('a[data-plan]').forEach(function(a){a.href=a.getAttribute('data-plan')==='free'?registerUrl(null):'/#pricing'}); }
+  function registerUrl(plan) { var u=new URL(REGISTER,location.href); if(plan&&plan!=='free'){u.searchParams.set('plan',plan);u.searchParams.set('billing',billing)} utm.forEach(function(pair){u.searchParams.set(pair[0],pair[1])}); return u.href; }
+  function syncCtaLinks() { $$('a[data-signup]').forEach(function(a){a.href=registerUrl(null)}); $$('a[data-plan]').forEach(function(a){a.href=registerUrl(a.getAttribute('data-plan'))}); }
   $$('a[data-link]').forEach(function (a) { var k = a.getAttribute('data-link'); if (LINKS[k]) a.href = LINKS[k]; });
 
   doc.addEventListener('click', function (e) {
@@ -426,7 +426,7 @@
           ? r.contact.map(function (c) { return '<p class="mk-kv">' + icon(c[0]) + c[1] + '</p>'; }).join('')
           : '<p>No contact route was delivered for this business.</p>';
       } else {
-        els.note.textContent = 'Uses 1 unlock. If a promised contact route fails its evidence check, that unlock is returned.';
+        els.note.textContent = 'Uses one business-profile allowance. Verify the contact route before outreach.';
         els.reachH.textContent = 'How to reach them';
         els.reach.innerHTML = r.routes
           ? '<p>Reported routes: ' + r.routes + '. The values are shown after you reveal.</p>'
@@ -700,7 +700,7 @@
     // Appears once the visitor is past Note 1 (they have seen the product),
     // and steps aside wherever the page already shows its own CTA.
     var state = { past: false, pricing: false, final: false, contact: false, footer: false };
-    var DOCK = { find: 'Build your practice.', quote: 'Price with confidence.', sign: 'Get it signed on their phone.', after: 'Raise fees in one pass.' };
+    var DOCK = { find: 'Try the fee tools free.', quote: 'Price with confidence.', sign: 'Get it signed on their phone.', after: 'Raise fees in one pass.' };
     var txt = $('[data-dock-txt]', el);
     if (txt && DOCK[focus]) txt.textContent = DOCK[focus];
     var update = function () {

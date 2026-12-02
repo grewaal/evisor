@@ -1,0 +1,137 @@
+{
+  "revision": "2026_11",
+  "activation": "blocked pending app release and checkout parity",
+  "plans": [
+    {
+      "key": "free",
+      "name": "Free",
+      "tagline": "Make a confident start.",
+      "price": {
+        "monthly": 0,
+        "annualMonthly": 0,
+        "annualTotal": 0
+      },
+      "priceNote": "No card. No time limit.",
+      "cta": "Start free",
+      "ctaPlanParam": "free",
+      "features": [
+        {
+          "text": "<strong>Fee calculator and private floor check</strong>"
+        },
+        {
+          "text": "3 active clients"
+        },
+        {
+          "text": "3 proposals and 3 engagement letters"
+        },
+        {
+          "text": "Client e-signatures, including co-signers"
+        },
+        {
+          "text": "Preview masked businesses in covered markets"
+        },
+        {
+          "text": "Business details require a paid plan",
+          "off": true
+        }
+      ],
+      "footnote": "No card. No time limit. Client documents carry Evisor branding."
+    },
+    {
+      "key": "starter",
+      "name": "Starter",
+      "tagline": "Build a practice that looks established.",
+      "price": {
+        "monthly": 25,
+        "annualMonthly": 19,
+        "annualTotal": 228
+      },
+      "cta": "Choose Starter",
+      "ctaPlanParam": "starter",
+      "features": [
+        {
+          "text": "<strong>75 business profiles / month</strong>"
+        },
+        {
+          "text": "10 active clients"
+        },
+        {
+          "text": "30 monthly sends (see in-app limits)"
+        },
+        {
+          "text": "Your branding, tracking and payment links"
+        },
+        {
+          "text": "Client-ready quote PDF and proposal prefill"
+        }
+      ],
+      "footnote": "1 team member. Everything in Free."
+    },
+    {
+      "key": "practice",
+      "name": "Practice",
+      "tagline": "Grow the value of your client book.",
+      "price": {
+        "monthly": 59,
+        "annualMonthly": 45,
+        "annualTotal": 540
+      },
+      "recommended": true,
+      "badge": "For growing practices",
+      "cta": "Choose Practice",
+      "ctaPlanParam": "practice",
+      "features": [
+        {
+          "text": "<strong>250 business profiles / month</strong>"
+        },
+        {
+          "text": "40 active clients"
+        },
+        {
+          "text": "120 monthly sends (see in-app limits)"
+        },
+        {
+          "text": "Accepted proposal to engagement letter"
+        },
+        {
+          "text": "Renewals, scheduled follow-ups, analytics"
+        },
+        {
+          "text": "Premium templates and pricing defense notes"
+        }
+      ],
+      "footnote": "1 team member. Everything in Starter."
+    },
+    {
+      "key": "firm",
+      "name": "Firm",
+      "tagline": "Give your team one professional standard.",
+      "price": {
+        "monthly": 149,
+        "annualMonthly": 113,
+        "annualTotal": 1356
+      },
+      "cta": "Choose Firm",
+      "ctaPlanParam": "firm",
+      "features": [
+        {
+          "text": "<strong>3 team members included</strong>"
+        },
+        {
+          "text": "Unlimited active clients"
+        },
+        {
+          "text": "300 business profiles per member/month, pooled"
+        },
+        {
+          "text": "Shared client records and templates"
+        },
+        {
+          "text": "Team roles, approvals and firm dashboard"
+        }
+      ],
+      "footnote": "Additional team members available; ask about terms."
+    }
+  ],
+  "source": "grewaal/evisorv4@b4f12d7e:backend/config/plans.json"
+}

@@ -52,5 +52,8 @@ function paint(){var vals=input.map(function(e){return Number(e.value)}),n=vals[
 input.forEach(function(e){e.addEventListener('input',paint);e.addEventListener('change',function(){event('practice_scenario_changed',{})})});name.addEventListener('input',paint);$('[data-lab-reset]',root).addEventListener('click',function(){name.value='';input.forEach(function(e,i){e.value=defaults[i]});paint()});paint();
 });
 feature('reading progress',function(){var nav=$('[data-nav] .nav-inner');if(!nav)return;var el=d.createElement('span');el.className='reading-progress';el.setAttribute('aria-hidden','true');nav.appendChild(el);var pending=false;function update(){pending=false;var max=d.documentElement.scrollHeight-innerHeight;el.style.transform='scaleX('+Math.max(0,Math.min(1,max>0?scrollY/max:0))+')'}addEventListener('scroll',function(){if(!pending){pending=true;requestAnimationFrame(update)}},{passive:true});addEventListener('resize',update);update()});
+feature('public fee calculator',function(){
+var root=$('[data-fee-lab]');if(!root)return;var a=$('#fee-hours'),b=$('#fee-rate'),c=$('#fee-buffer'),m=function(n){return '$'+Math.round(n).toLocaleString('en-US')};function update(){var h=Number(a.value),r=Number(b.value),p=Number(c.value);$('[data-fee-hours-out]',root).textContent=h;$('[data-fee-rate-out]',root).textContent=m(r);$('[data-fee-buffer-out]',root).textContent=p+'%';$('[data-fee-total]',root).textContent=m(h*r*(1+p/100));$('[data-fee-formula]',root).textContent=h+' × '+m(r)+' × '+(1+p/100).toFixed(2);}[a,b,c].forEach(function(el){el.addEventListener('input',update)});update();
+});
 d.documentElement.setAttribute('data-v4-experience','ready');
 })();
