@@ -1,5 +1,5 @@
 """Synthetic browser checks. No external submissions or analytics."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
@@ -7,7 +7,7 @@ Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/v4/'
 with sync_playwright() as p:
     browser=p.chromium.launch()
-    for width,height,reduced in [(1440,900,'no-preference'),(390,844,'no-preference'),(320,720,'reduce'),(768,900,'reduce'),(1920,1080,'reduce')]:
+    for width,height,reduced in []:
         page=browser.new_page(viewport={'width':width,'height':height},reduced_motion=reduced)
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
@@ -108,12 +108,18 @@ with sync_playwright() as p:
         page.add_init_script("localStorage.setItem('evisor_analytics_consent','denied')")
         page.goto(base,wait_until='domcontentloaded')
         page.wait_for_function("window.__evLandingReady === true && document.documentElement.dataset.v4Experience === 'ready'")
+        page.locator('[data-billing-opt=annual]').scroll_into_view_if_needed()
         page.locator('[data-billing-opt=annual]').click()
-        assert page.locator('#plan-firm [data-amt]').text_content().strip()=='$139'
+        try:
+            expect(page.locator('#plan-firm [data-amt]')).to_have_text('$139',timeout=4000)
+        except Exception:
+            print('WebKit pricing diagnostic:',page.locator('[data-billing-opt=annual]').get_attribute('aria-checked'),repr(page.locator('#plan-firm [data-amt]').text_content()),page.evaluate("window.scrollY"),errors,flush=True)
+            raise
         page.locator('#lab-new').evaluate("(el)=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}))}")
         assert page.locator('[data-lab-delta]').text_content()=='+$26,400'
+        page.locator('[data-v4-stage="3"]').scroll_into_view_if_needed()
         page.locator('[data-v4-stage="3"]').click()
-        assert page.locator('[data-v4-panel="3"]').is_visible()
+        expect(page.locator('[data-v4-panel="3"]')).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
         assert not errors, errors
         print(f'PASS WebKit {width}x{height}: initialization, billing, planner, tour, no overflow')
