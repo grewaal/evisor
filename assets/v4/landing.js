@@ -333,17 +333,17 @@
       input.style.setProperty('--pct', ((fee - min) / (max - min) * 100) + '%');
       feeOut.textContent = money(fee);
       if (practice) {
-        var yearly = fee * 12, cost = practice.price.annualTotal;
+        var yearly = fee * 12, contribution = yearly * .60, cost = practice.price.annualTotal;
         var bc = $('[data-roi-bar-client]'), bk = $('[data-roi-bar-cost]');
         if (bc && bk) {
-          var top = Math.max(yearly, cost);
-          bc.style.setProperty('--w', (yearly / top * 100).toFixed(1) + '%');
+          var top = Math.max(contribution, cost);
+          bc.style.setProperty('--w', (contribution / top * 100).toFixed(1) + '%');
           bk.style.setProperty('--w', (cost / top * 100).toFixed(1) + '%');
-          $('[data-roi-v-client]').textContent = money(yearly);
+          $('[data-roi-v-client]').textContent = money(contribution);
           $('[data-roi-v-cost]').textContent = money(cost);
         }
         var times = yearly / cost;
-        out.innerHTML = money(fee) + ' a month is <b class="tnum">' + money(yearly) + '</b> a year. ' + practice.name + ', billed annually, is <b class="tnum">' + money(cost) + '</b> a year. <span class="roi-x">Annual revenue is <b class="tnum">' + times.toFixed(1) + '×</b> the annual plan fee. Before costs; not a forecast.</span>';
+        out.innerHTML = money(fee) + '/mo is <b class="tnum">' + money(yearly) + '</b> in annual revenue. At a 60% contribution margin, that is <b class="tnum">' + money(contribution) + '</b> before the subscription, or <b class="tnum">' + (contribution/cost).toFixed(1) + '×</b> the ' + money(cost) + ' annual ' + practice.name + ' plan fee (' + times.toFixed(1) + '× on revenue). <span class="roi-x">Illustrative, assumes one additional client for 12 months; before taxes. Not a forecast.</span>';
       }
       if (fromUser) report(fee < 300 ? 'under_300' : fee < 600 ? '300_599' : fee < 1000 ? '600_999' : '1000_plus');
     };
@@ -677,9 +677,9 @@
     // Appears once the visitor is past Note 1 (they have seen the product),
     // and steps aside wherever the page already shows its own CTA.
     var state = { past: false, pricing: false, final: false, contact: false, footer: false };
-    var DOCK = { find: 'Know what to charge.', quote: 'Price with confidence.', sign: 'Get it signed on their phone.', after: 'Raise fees in one pass.' };
+    var DOCK = { find: 'Find. Price. Sign.', quote: 'Price with confidence.', sign: 'Get it signed on their phone.', after: 'Review fees at renewal.' };
     var txt = $('[data-dock-txt]', el);
-    if (txt && DOCK[focus]) txt.textContent = DOCK[focus];
+    if (txt && DOCK[focus]) txt.textContent = DOCK[focus]; doc.addEventListener('evisor:market',function(e){if(txt)txt.textContent=e.detail.code&&!e.detail.covered?'Price. Sign. Renew.':(DOCK[focus]||'Find. Price. Sign.');});
     var update = function () {
       var on = state.past && !state.pricing && !state.final && !state.contact && !state.footer;
       el.classList.toggle('is-on', on);

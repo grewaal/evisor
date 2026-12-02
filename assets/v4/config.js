@@ -58,12 +58,12 @@ window.EVISOR_CONFIG = {
           "off": true
         }
       ],
-      "footnote": "Client documents carry Evisor branding."
+      "footnote": "Archive completed records to free up active capacity. Client documents carry Evisor branding."
     },
     {
       "key": "starter",
       "name": "Starter",
-      "tagline": "Build a practice that looks established.",
+      "tagline": "Present your own brand from the first proposal.",
       "price": {
         "monthly": 25,
         "annualMonthly": 19,
@@ -93,7 +93,7 @@ window.EVISOR_CONFIG = {
     {
       "key": "practice",
       "name": "Practice",
-      "tagline": "Grow the value of your client book.",
+      "tagline": "Review fees and renewals as your client book grows.",
       "price": {
         "monthly": 59,
         "annualMonthly": 45,

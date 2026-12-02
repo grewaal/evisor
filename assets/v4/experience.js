@@ -46,8 +46,8 @@ var initial={title:title.innerHTML,sub:sub.textContent,kicker:kicker.textContent
 function update(code,covered){if(!code){title.innerHTML=initial.title;sub.textContent=initial.sub;kicker.textContent=initial.kicker;more.setAttribute('href',initial.more);more.textContent=initial.moreText;delete d.documentElement.dataset.marketMode;return}
 title.replaceChildren();var lines=covered?['Find your first or next client.','Price the work. Get it signed.']:['Charge for the work you do.','Get it in writing.'];
 lines.forEach(function(t,i){var span=d.createElement('span');span.className=i?'ln hero-em':'ln';span.textContent=t;title.appendChild(span);});
-kicker.textContent=covered?'Built for US bookkeepers. Find. Price. Sign.':'Built for US bookkeepers. Price. Sign. Renew.';
-sub.textContent=covered?'Build a list of potential first or next clients in your state. Set a fee around the actual work and send agreements clients can sign on their phone.':'Set fees around the actual work, send professional agreements, and review renewals. You can do all of this without business discovery.';
+kicker.textContent=covered?'Client growth and fee software for US bookkeepers':'Fee and agreement software for US bookkeepers';
+sub.textContent=covered?'Build a list of potential clients in your state, protect the value of your time with fees based on the actual work, and send agreements clients can sign on their phone.':'Set fees around the actual work, send professional agreements, and review renewals. You can do all of this without business discovery.';
 more.setAttribute('href',covered?'#journey':'#fee-calculator');more.textContent=covered?'Watch the workflow ↓':'Try the fee calculator ↓';d.documentElement.dataset.marketMode=covered?'covered':'fee-first';
 }
 d.addEventListener('evisor:market',function(e){update(e.detail.code,e.detail.covered)});if(select.value)update(select.value,selected.some(function(v){return v.code===select.value}));
