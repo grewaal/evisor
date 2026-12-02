@@ -45,13 +45,13 @@ window.EVISOR_CONFIG = {
           "text": "3 active clients"
         },
         {
-          "text": "3 proposals and 3 engagement letters"
+          "text": "3 active proposals and 3 active engagement letters"
         },
         {
           "text": "Client e-signatures, including co-signers"
         },
         {
-          "text": "Preview masked businesses in covered markets"
+          "text": "Preview masked businesses in CO, NY and OR"
         },
         {
           "text": "Business details require a paid plan",
@@ -73,13 +73,13 @@ window.EVISOR_CONFIG = {
       "ctaPlanParam": "starter",
       "features": [
         {
-          "text": "<strong>75 business profiles / month</strong> · covered markets"
+          "text": "<strong>75 business profiles / month</strong> · CO, NY and OR"
         },
         {
           "text": "10 active clients"
         },
         {
-          "text": "30 proposals + 30 engagement letters / month"
+          "text": "30 new proposals + 30 new engagement letters / month"
         },
         {
           "text": "Your branding, tracking and payment links"
@@ -105,13 +105,13 @@ window.EVISOR_CONFIG = {
       "ctaPlanParam": "practice",
       "features": [
         {
-          "text": "<strong>250 business profiles / month</strong> · covered markets"
+          "text": "<strong>250 business profiles / month</strong> · CO, NY and OR"
         },
         {
           "text": "40 active clients"
         },
         {
-          "text": "120 proposals + 120 engagement letters / month"
+          "text": "120 new proposals + 120 new engagement letters / month"
         },
         {
           "text": "Accepted proposal to engagement letter"
@@ -147,7 +147,7 @@ window.EVISOR_CONFIG = {
           "text": "Unlimited proposals and engagement letters"
         },
         {
-          "text": "900 shared business profiles / month · covered markets (3 members)"
+          "text": "900 shared business profiles / month · CO, NY and OR (3 members)"
         },
         {
           "text": "Shared client records and templates"

@@ -3,6 +3,7 @@ from playwright.sync_api import sync_playwright, expect
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 import os
+import json
 from pathlib import Path
 Path('qa-screens').mkdir(exist_ok=True)
 engine=os.getenv('ENGINE','chromium')
@@ -22,6 +23,14 @@ with sync_playwright() as p:
         assert page.locator('.plan').count()==4
         page.screenshot(path=f'qa-screens/{width}-hero.png', animations='allow')
         chain=page.locator('[data-chain]')
+        assert page.locator('[data-chain-pause], [data-v4-replay]').count()==0
+        assert page.locator('[data-chain-rail] circle').count()==3
+        assert page.locator('[data-rail-base]').evaluate("e=>e.getTotalLength()>0")
+        assert page.locator('[data-coverage-select] option').count()==52
+        assert page.locator('[data-coverage-select] option').evaluate_all("opts=>opts.every(o=>!o.value||/^US-[A-Z]{2}$/.test(o.value))")
+        assert page.locator('.hero [data-count]').count()==1
+        assert page.locator('.hero .cc-fee').text_content().count('$')==1
+        assert page.locator('main > section').nth(1).get_attribute('id')=='asking'
         if reduced=='no-preference':
             chain.scroll_into_view_if_needed()
             page.mouse.move(0,0)
@@ -29,14 +38,18 @@ with sync_playwright() as p:
             if width==1440:
                 page.wait_for_function("Number(document.querySelector('[data-chain]').dataset.cycles||0)>=2",timeout=26000)
                 page.screenshot(path='qa-screens/1440-hero-loop.png')
-            page.locator('[data-chain-pause]').click()
-            assert page.locator('[data-chain-pause]').get_attribute('aria-pressed')=='true'
-            assert not chain.evaluate("e=>e.classList.contains('hero-loop-running')")
-            page.locator('[data-v4-replay]').click()
-            assert page.locator('[data-chain-pause]').get_attribute('aria-pressed')=='false'
-        else:
-            assert page.locator('[data-chain-controls]').is_hidden()
+            assert page.locator('[data-rail-fill]').evaluate("e=>getComputedStyle(e).animationPlayState")=='running'
+            page.locator('[data-chain] .chain-card').first.hover()
+            page.wait_for_function("!document.querySelector('[data-chain]').classList.contains('hero-loop-running')")
+            page.mouse.move(0,0)
+            page.locator('[data-motion-setting]').click()
+            assert page.locator('[data-motion-setting]').get_attribute('aria-pressed')=='true'
             assert not chain.evaluate("e=>e.classList.contains('hero-loop')")
+            page.locator('[data-motion-setting]').click()
+            assert page.locator('[data-motion-setting]').get_attribute('aria-pressed')=='false'
+        else:
+            assert not chain.evaluate("e=>e.classList.contains('hero-loop')")
+            assert page.locator('.hero [data-count]').text_content()=='$1,180'
         assert page.title()==page.locator('meta[property="og:title"]').get_attribute('content')
         print('Initial pricing:',repr(page.locator('#plan-starter [data-amt]').text_content()),repr(page.locator('#plan-starter [data-billed]').text_content()),page.evaluate("window.EVISOR_CONFIG.defaultBilling"),page.evaluate("window.EVISOR_CONFIG.currency"),flush=True)
         assert page.locator('#plan-starter [data-amt]').text_content().strip()=='$25', page.locator('#plan-starter').text_content()
@@ -84,14 +97,27 @@ with sync_playwright() as p:
         page.locator('[data-coverage-select]').select_option('US-NY')
         assert 'New York' in page.locator('[data-coverage-result]').text_content()
         assert 'paid plan' in page.locator('[data-coverage-result]').text_content()
-        assert 'Find clients worth working with' in page.locator('[data-hero-h1]').text_content()
-        page.locator('[data-coverage-select]').select_option('GB')
-        assert 'Coverage not confirmed' in page.locator('[data-coverage-result]').text_content()
+        assert 'Find your first or next client' in page.locator('[data-hero-h1]').text_content()
+        page.locator('[data-coverage-select]').select_option('US-TX')
+        assert 'Discovery not yet confirmed: Texas' in page.locator('[data-coverage-result]').text_content()
         assert page.locator('[data-coverage-result] a').first.get_attribute('href')=='#fee-calculator'
         assert 'Know what to charge' in page.locator('[data-hero-h1]').text_content()
-        assert 'mailto:hello@evisor.app?' in page.locator('.coverage-update').get_attribute('href')
+        capture=page.locator('[data-coverage-capture]')
+        expect(capture).to_be_visible()
+        received=[]
+        def coverage_mock(route):
+            received.append(route.request.post_data_json)
+            route.fulfill(status=200,content_type='application/json',body=json.dumps({'success':True}),headers={'access-control-allow-origin':'*'})
+        page.route('https://formsubmit.co/ajax/hello@evisor.app',coverage_mock)
+        capture.locator('input[type=email]').fill('synthetic@example.invalid')
+        capture.locator('button').click()
+        assert not received
+        capture.locator('input[type=checkbox]').check()
+        capture.locator('button').click()
+        expect(capture.locator('[role=status]')).to_have_text('Your request was received. Thank you.')
+        assert received and received[-1]['email']=='synthetic@example.invalid' and 'US-TX' in received[-1]['message']
         page.locator('[data-coverage-select]').select_option('')
-        assert 'Charge for the work you do' in page.locator('[data-hero-h1]').text_content()
+        assert 'Find your first client' in page.locator('[data-hero-h1]').text_content()
         page.locator('[data-sign-pad]').click()
         page.wait_for_function("document.querySelector('[data-sign-done]').classList.contains('is-on')")
         page.locator('[data-sign-replay]').click()
@@ -131,6 +157,7 @@ with sync_playwright() as p:
             assert page.locator('[data-menu]').is_hidden()
         page.locator('.plan-matrix summary').click()
         assert '900 shared' in page.locator('.plan-matrix').inner_text()
+        assert '3 active each' in page.locator('.plan-matrix').inner_text()
         assert page.locator('.plan-matrix').get_attribute('open') is not None
         page.screenshot(path=f'qa-screens/{width}-plans.png')
         assert not errors, errors
@@ -164,6 +191,9 @@ with sync_playwright() as p:
         expect(page.locator('[data-v4-panel="3"]')).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
         assert not errors, errors
+        assert page.locator('[data-chain-rail] circle').count()==3
+        assert page.locator('[data-coverage-select] option').count()==52
+        assert page.locator('[data-chain-pause], [data-v4-replay]').count()==0
         page.screenshot(path=f'qa-screens/webkit-{width}-tour.png')
         print(f'PASS WebKit {width}x{height}: initialization, billing, planner, tour, no overflow')
         page.close()
