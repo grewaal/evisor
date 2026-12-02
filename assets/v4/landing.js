@@ -359,13 +359,13 @@
     if (!canvases.length) return;
     var apply = function (cv, avail) {
       var w = Number(getComputedStyle(cv).getPropertyValue('--mk-w')) || 600;
-      if (avail) cv.style.setProperty('--mk-z', Math.min(avail / w, 1.3).toFixed(4));
+      if (avail) { var z = Math.min(avail / w, 1.3).toFixed(4); if (cv.style.getPropertyValue('--mk-z') !== z) cv.style.setProperty('--mk-z', z); }
     };
     // synchronous fit, used before in-page jumps so heights are final before scrolling
     fitCanvases = function () { canvases.forEach(function (cv) { apply(cv, cv.parentElement.clientWidth); }); };
     if ('ResizeObserver' in window) {
       var ro = new ResizeObserver(function (entries) {
-        entries.forEach(function (en) { var cv = en.target.querySelector('[data-mk-canvas]'); if (cv) apply(cv, en.contentRect.width); });
+        entries.forEach(function (en) { var cv = en.target.querySelector('[data-mk-canvas]'); if (!cv) return; var width = en.contentRect.width; if (cv.__evObservedWidth === width) return; cv.__evObservedWidth = width; requestAnimationFrame(function () { apply(cv, cv.parentElement.clientWidth); }); });
       });
       canvases.forEach(function (cv) { ro.observe(cv.parentElement); });
       ['(max-width: 759px)', '(max-width: 1023px)'].forEach(function (q) { window.matchMedia(q).addEventListener('change', function () { canvases.forEach(function (cv) { apply(cv, cv.parentElement.clientWidth); }); }); });
