@@ -17,12 +17,12 @@ with sync_playwright() as p:
         page.wait_for_function("window.__evLandingReady === true && document.documentElement.dataset.v4Experience === 'ready'")
         assert page.locator('.plan').count()==4
         print('Initial pricing:',repr(page.locator('#plan-starter [data-amt]').text_content()),repr(page.locator('#plan-starter [data-billed]').text_content()),page.evaluate("window.EVISOR_CONFIG.defaultBilling"),page.evaluate("window.EVISOR_CONFIG.currency"),flush=True)
-        assert page.locator('#plan-starter [data-amt]').text_content().strip()=='$39', page.locator('#plan-starter').text_content()
+        assert page.locator('#plan-starter [data-amt]').text_content().strip()=='$25', page.locator('#plan-starter').text_content()
         page.locator('[data-billing-opt=annual]').click()
-        assert page.locator('#plan-starter [data-amt]').text_content().strip()=='$29'
-        assert page.locator('#plan-firm [data-amt]').text_content().strip()=='$139'
+        assert page.locator('#plan-starter [data-amt]').text_content().strip()=='$19'
+        assert page.locator('#plan-firm [data-amt]').text_content().strip()=='$113'
         page.locator('[data-billing-opt=monthly]').click()
-        assert page.locator('#plan-practice [data-amt]').text_content().strip()=='$89'
+        assert page.locator('#plan-practice [data-amt]').text_content().strip()=='$59'
         page.locator('[data-gc-clients]').scroll_into_view_if_needed()
         page.locator('[data-gc-clients]').evaluate("(el)=>{el.value='12';el.dispatchEvent(new Event('input',{bubbles:true}))}")
         assert '$14,400' in page.locator('[data-gc-total]').text_content(), page.locator('[data-gc-total]').text_content()
@@ -60,16 +60,24 @@ with sync_playwright() as p:
         assert page.locator('[data-v4-panel="2"]').is_visible()
         page.locator('[data-coverage-select]').select_option('US-NY')
         assert 'New York' in page.locator('[data-coverage-result]').text_content()
+        assert 'paid plan' in page.locator('[data-coverage-result]').text_content()
+        page.locator('[data-coverage-select]').select_option('GB')
+        assert 'Coverage not confirmed' in page.locator('[data-coverage-result]').text_content()
+        assert page.locator('[data-coverage-result] a').get_attribute('href')=='#fee-calculator'
         page.locator('[data-sign-pad]').click()
         page.wait_for_function("document.querySelector('[data-sign-done]').classList.contains('is-on')")
         page.locator('[data-sign-replay]').click()
         assert not page.locator('[data-sign-done]').evaluate("(e)=>e.classList.contains('is-on')")
-        assert page.locator('#plan-starter [data-cta]').get_attribute('href')=='/#pricing'
+        assert page.locator('#plan-starter [data-cta]').get_attribute('href')=='https://my.evisor.app/register?plan=starter&billing=monthly&utm_source=qa'
         assert page.locator('#plan-free [data-cta]').get_attribute('href')=='https://my.evisor.app/register?utm_source=qa'
         assert page.locator('[data-cta="hero_primary"]').get_attribute('href')=='https://my.evisor.app/register?utm_source=qa'
-        assert 'New plans, coming soon.' in page.locator('.edition-notice').text_content()
+        assert 'current configured plan prices' in page.locator('.edition-notice').text_content()
         assert 'Request V4 access' not in page.locator('body').inner_text()
         assert 'Evisor V4' not in page.title()
+        assert page.locator('[data-fee-total]').text_content()=='$552'
+        page.locator('#fee-hours').evaluate("e=>{e.value='10';e.dispatchEvent(new Event('input',{bubbles:true}))}")
+        assert page.locator('[data-fee-total]').text_content()=='$690'
+        assert page.locator('[data-fee-formula]').text_content()=='10 × $60 × 1.15'
         assert page.locator('[data-lab-delta]').text_content()=='+$16,800'
         page.locator('#lab-name').fill('Harbor Bookkeeping')
         assert page.locator('[data-lab-name]').text_content()=='Harbor Bookkeeping'
@@ -95,6 +103,8 @@ with sync_playwright() as p:
             assert page.locator('[data-menu]').is_hidden()
         assert not errors, errors
         assert page.locator('[data-nav] .reading-progress').count()==1
+        assert page.locator('#coverage').evaluate("e=>e.closest('.hero')!==null")
+        assert page.locator('#straight .alternative-grid article').count()==4
         print(f'PASS {width}x{height} {reduced}: core init, pricing, calculators, onboarding, renewal slider, brand colors, persona, tour, coverage, signing, signup routes, practice planner, nav, no overflow')
         page.close()
     browser.close()
@@ -111,7 +121,7 @@ with sync_playwright() as p:
         page.locator('[data-billing-opt=annual]').scroll_into_view_if_needed()
         page.locator('[data-billing-opt=annual]').click()
         try:
-            expect(page.locator('#plan-firm [data-amt]')).to_have_text('$139',timeout=4000)
+            expect(page.locator('#plan-firm [data-amt]')).to_have_text('$113',timeout=4000)
         except Exception:
             print('WebKit pricing diagnostic:',page.locator('[data-billing-opt=annual]').get_attribute('aria-checked'),repr(page.locator('#plan-firm [data-amt]').text_content()),page.evaluate("window.scrollY"),page.locator('[data-billing-opt=annual]').evaluate("e=>{let r=e.getBoundingClientRect();return {rect:r.toJSON(),hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML.slice(0,300)}}"),errors,flush=True)
             raise

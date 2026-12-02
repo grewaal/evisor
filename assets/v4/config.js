@@ -1,11 +1,11 @@
-/* Evisor marketing edition, internal offer staging. */
+/* Customer-facing offer. Activate next revision only after billing/entitlement parity. */
 window.EVISOR_CONFIG = {
   "PROOF_PLACEHOLDER": false,
   "links": {
     "app": "https://my.evisor.app",
     "register": "https://my.evisor.app/register",
     "signIn": "https://my.evisor.app/login",
-    "choosePlan": "/#pricing",
+    "choosePlan": "https://my.evisor.app/choose-plan",
     "trust": "https://my.evisor.app/trust",
     "dpa": "https://my.evisor.app/dpa",
     "subprocessors": "https://my.evisor.app/subprocessors",
@@ -22,7 +22,7 @@ window.EVISOR_CONFIG = {
     "code": "USD",
     "symbol": "$"
   },
-  "annualSavingLabel": "Save up to 26%",
+  "annualSavingLabel": "Save up to 24%",
   "defaultBilling": "monthly",
   "plans": [
     {
@@ -35,57 +35,54 @@ window.EVISOR_CONFIG = {
         "annualTotal": 0
       },
       "priceNote": "No card. No time limit.",
-      "cta": "Start free today",
+      "cta": "Start free",
       "ctaPlanParam": "free",
       "features": [
+        {
+          "text": "<strong>Fee calculator and private floor check</strong>"
+        },
         {
           "text": "3 active clients"
         },
         {
-          "text": "3 combined document sends per month"
+          "text": "3 proposals and 3 engagement letters"
         },
         {
-          "text": "Pricing calculator and floor check"
+          "text": "Client e-signatures, including co-signers"
         },
         {
-          "text": "Engagement letters and e-signatures"
+          "text": "Preview masked businesses in covered markets"
         },
         {
-          "text": "Masked business preview in supported markets"
-        },
-        {
-          "text": "Business unlocks on paid plans",
+          "text": "Business details require a paid plan",
           "off": true
         }
       ],
-      "footnote": "A real free plan, not a trial."
+      "footnote": "No card. No time limit. Client documents carry Evisor branding."
     },
     {
       "key": "starter",
-      "name": "Solo",
+      "name": "Starter",
       "tagline": "Build a practice that looks established.",
       "price": {
-        "monthly": 39,
-        "annualMonthly": 29,
-        "annualTotal": 348
+        "monthly": 25,
+        "annualMonthly": 19,
+        "annualTotal": 228
       },
-      "cta": "Compare current plans",
+      "cta": "Choose Starter",
       "ctaPlanParam": "starter",
       "features": [
         {
-          "text": "<strong>10 business profile unlocks / month</strong>"
+          "text": "<strong>75 business profiles / month</strong>"
         },
         {
           "text": "10 active clients"
         },
         {
-          "text": "20 combined document sends / month"
+          "text": "30 monthly sends (see in-app limits)"
         },
         {
-          "text": "Outreach preparation and prospect pipeline"
-        },
-        {
-          "text": "Your branding, document tracking and payment links"
+          "text": "Your branding, tracking and payment links"
         },
         {
           "text": "Client-ready quote PDF and proposal prefill"
@@ -95,74 +92,68 @@ window.EVISOR_CONFIG = {
     },
     {
       "key": "practice",
-      "name": "Growth",
+      "name": "Practice",
       "tagline": "Grow the value of your client book.",
       "price": {
-        "monthly": 89,
-        "annualMonthly": 69,
-        "annualTotal": 828
+        "monthly": 59,
+        "annualMonthly": 45,
+        "annualTotal": 540
       },
       "recommended": true,
       "badge": "For growing practices",
-      "cta": "Compare current plans",
+      "cta": "Choose Practice",
       "ctaPlanParam": "practice",
       "features": [
         {
-          "text": "<strong>40 business profile unlocks / month</strong>"
+          "text": "<strong>250 business profiles / month</strong>"
         },
         {
           "text": "40 active clients"
         },
         {
-          "text": "60 combined document sends / month"
+          "text": "120 monthly sends (see in-app limits)"
         },
         {
           "text": "Accepted proposal to engagement letter"
         },
         {
-          "text": "Renewals, scheduled follow-ups and quick charges"
+          "text": "Renewals, scheduled follow-ups, analytics"
         },
         {
-          "text": "Premium templates, analytics and price-defense notes"
-        },
-        {
-          "text": "Up to 3 territories and prospect CSV export"
+          "text": "Premium templates and pricing defense notes"
         }
       ],
-      "footnote": "1 team member. Everything in Solo."
+      "footnote": "1 team member. Everything in Starter."
     },
     {
       "key": "firm",
       "name": "Firm",
       "tagline": "Give your team one professional standard.",
       "price": {
-        "monthly": 179,
-        "annualMonthly": 139,
-        "annualTotal": 1668
+        "monthly": 149,
+        "annualMonthly": 113,
+        "annualTotal": 1356
       },
-      "cta": "Compare current plans",
+      "cta": "Choose Firm",
       "ctaPlanParam": "firm",
       "features": [
         {
-          "text": "<strong>100 business profile unlocks / month, shared</strong>"
+          "text": "<strong>3 team members included</strong>"
         },
         {
           "text": "Unlimited active clients"
         },
         {
-          "text": "150 combined document sends / month, shared"
+          "text": "300 business profiles per member/month, pooled"
         },
         {
-          "text": "3 team members included, including owner"
+          "text": "Shared client records and templates"
         },
         {
-          "text": "Shared client book, templates and firm dashboard"
-        },
-        {
-          "text": "Team roles, approvals and branding controls"
+          "text": "Team roles, approvals and firm dashboard"
         }
       ],
-      "footnote": "Additional team members available by request. Everything in Growth."
+      "footnote": "Additional team members available; ask about terms."
     }
   ],
   "practiceBuild": {
@@ -201,5 +192,6 @@ window.EVISOR_CONFIG = {
     "gaId": "G-B4347EDBV9",
     "consentKey": "evisor_analytics_consent",
     "edition": "v4_preview"
-  }
+  },
+  "offerRevision": "2026_08"
 };
