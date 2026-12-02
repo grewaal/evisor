@@ -69,7 +69,7 @@ window.EVISOR_CONFIG = {
         "annualMonthly": 29,
         "annualTotal": 348
       },
-      "cta": "Choose Solo for V4",
+      "cta": "Request Solo access",
       "ctaPlanParam": "starter",
       "features": [
         {
@@ -104,7 +104,7 @@ window.EVISOR_CONFIG = {
       },
       "recommended": true,
       "badge": "For growing practices",
-      "cta": "Choose Growth for V4",
+      "cta": "Request Growth access",
       "ctaPlanParam": "practice",
       "features": [
         {
@@ -140,7 +140,7 @@ window.EVISOR_CONFIG = {
         "annualMonthly": 139,
         "annualTotal": 1668
       },
-      "cta": "Choose Firm for V4",
+      "cta": "Request Firm access",
       "ctaPlanParam": "firm",
       "features": [
         {

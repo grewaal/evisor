@@ -7,6 +7,7 @@
   'use strict';
 
   window.__evLanding = true;
+  window.__evLandingReady = false;
   var C = window.EVISOR_CONFIG || {};
   var LINKS = C.links || {};
   var doc = document;
@@ -55,7 +56,7 @@
     if (goTo(id, true)) { e.preventDefault(); if (history.pushState) history.pushState(null, '', '#' + id); }
   });
   if (location.hash.length > 1) {
-    var initialId = decodeURIComponent(location.hash.slice(1));
+    var initialId = location.hash.slice(1); try { initialId = decodeURIComponent(initialId); } catch (e) {}
     // after the canvases have been fitted (set up further down this file)
     setTimeout(function () { goTo(initialId, false); }, 0);
   }
@@ -168,7 +169,7 @@
   doc.addEventListener('click', function (e) {
     var a = e.target.closest('a[data-cta]');
     if (!a) return;
-    if (a.getAttribute('href') === '#contact') { var msg = doc.getElementById('cf-message'), key = a.getAttribute('data-plan'), selected = key && plan(key); if (msg && !msg.value.trim()) msg.value = selected ? 'I am interested in Evisor V4 ' + selected.name + ' (' + billing + '). Please send release information. My practice: ' : 'I am interested in Evisor V4. Please send release information. My practice: '; }
+    if (a.getAttribute('href') === '#contact') { var msg = doc.getElementById('cf-message'), key = a.getAttribute('data-plan'), selected = key && plan(key); if (msg && !msg.value.trim()) { var market = doc.getElementById('coverage-area'); msg.value = (selected ? 'I am interested in Evisor V4 ' + selected.name + ' (' + billing + '). ' : 'I am interested in Evisor V4. ') + (market && market.value ? 'Market: ' + market.options[market.selectedIndex].textContent + '. ' : '') + 'Please send release information. My practice: '; } }
     track('cta_click', { cta_id: a.getAttribute('data-cta'), plan: a.getAttribute('data-plan') || '', billing: a.getAttribute('data-plan') ? billing : '', link_url: a.href });
   });
 
@@ -503,8 +504,8 @@
       var name = select.options[select.selectedIndex].textContent;
       var live = liveCodes.indexOf(code) !== -1;
       var where = code === 'OTHER' ? 'your area' : (code === 'GB' ? 'the UK' : name);
-      out.className = 'coverage-result ' + (live ? 'is-live' : 'is-not');
-      out.innerHTML = '<p class="cov-status">Selected market: ' + where + '</p><p>V4 market availability has not been confirmed on this preview. Request release information for your area.</p><a class="btn btn-primary" href="#contact" data-cta="coverage_interest">Ask about this market</a>'; track('coverage_check', { area: code, status: 'unconfirmed_preview' });
+      out.className = 'coverage-result';
+      out.innerHTML = '<p class="cov-status">Selected market: ' + where + '</p><p>We’ll include your selected market when you request V4 release information. Availability is not confirmed by this preview.</p><a class="btn btn-primary" href="#contact" data-cta="coverage_interest">Ask about this market</a>'; track('coverage_check', { area: code, status: 'unconfirmed_preview' });
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); show(); });
     select.addEventListener('change', show);
@@ -557,7 +558,7 @@
       range.style.setProperty('--pct', ((n - min) / (max - min) * 100) + '%');
       out.textContent = n;
       total.innerHTML = money(n * gap * 12) + '<small> a year</small>';
-      txt.innerHTML = 'That’s <b>' + n + (n === 1 ? ' client' : ' clients') + '</b>, each <b>' + money(gap) + ' a month</b> under, for a year. Money you earned and never billed.';
+      txt.innerHTML = 'That’s <b>' + n + (n === 1 ? ' client' : ' clients') + '</b>, each <b>' + money(gap) + ' a month</b> under, for a year. Illustrative revenue difference before costs.';
       if (fromUser) report(n);
     }
     function setGap(btn, focus) {
@@ -783,4 +784,5 @@
     });
   })();
 
+  window.__evLandingReady = true;
 })();
