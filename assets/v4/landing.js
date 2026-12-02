@@ -266,8 +266,8 @@
       var save = p.price.monthly * 12 - p.price.annualTotal;
       amt.textContent = money(billing === 'annual' ? p.price.annualMonthly : p.price.monthly);
       billed.textContent = billing === 'annual'
-        ? 'Billed ' + money(p.price.annualTotal) + ' a year · you save ' + money(save)
-        : 'Billed monthly · ' + money(p.price.annualMonthly) + '/mo if paid yearly';
+        ? money(p.price.annualMonthly) + '/mo · ' + money(p.price.annualTotal) + ' billed yearly · save ' + money(save)
+        : 'Billed monthly · ' + money(p.price.annualMonthly) + '/mo billed ' + money(p.price.annualTotal) + ' yearly';
       if (animate && !reduceMotion) { amt.classList.remove('is-swap'); void amt.offsetWidth; amt.classList.add('is-swap'); }
     });
     syncCtaLinks();
@@ -426,7 +426,7 @@
           ? r.contact.map(function (c) { return '<p class="mk-kv">' + icon(c[0]) + c[1] + '</p>'; }).join('')
           : '<p>No contact route was delivered for this business.</p>';
       } else {
-        els.note.textContent = 'Uses one business-profile allowance. Verify the contact route before outreach.';
+        els.note.textContent = 'Uses one business profile. Verify the contact route before outreach.';
         els.reachH.textContent = 'How to reach them';
         els.reach.innerHTML = r.routes
           ? '<p>Reported routes: ' + r.routes + '. The values are shown after opening the profile.</p>'
@@ -499,12 +499,12 @@
     if (pre && Array.from(select.options).some(function(o){return o.value === pre;})) select.value = pre;
     function show() {
       var code = select.value;
-      if (!code) { out.innerHTML = ''; out.className = 'coverage-result'; return; }
+      if (!code) { out.innerHTML = ''; out.className = 'coverage-result'; doc.dispatchEvent(new CustomEvent('evisor:market',{detail:{code:'',covered:false}})); return; }
       var name = select.options[select.selectedIndex].textContent;
       var live = liveCodes.indexOf(code) !== -1;
       var where = code === 'OTHER' ? 'your area' : (code === 'GB' ? 'the UK' : name);
       out.className = 'coverage-result';
-      out.innerHTML = '<p class="cov-status">'+ (live?'Published coverage: ':'Coverage not confirmed: ') + where + '</p><p>'+ (live?'Preview masked businesses free; contact details require a paid plan.':'You can still explore fee calculations and agreements.') + '</p><a class="btn btn-primary" href="'+(live?registerUrl(null):'#fee-calculator')+'" data-cta="coverage_interest">'+(live?'Explore Evisor':'Try the free fee calculator')+'</a>'; track('coverage_check', { area: code, status: live?'published':'unconfirmed' });
+      out.innerHTML = '<p class="cov-status">'+ (live?'Published coverage: ':'Coverage not confirmed: ') + where + '</p><p>'+ (live?'Preview masked businesses free; contact details require a paid plan.':'Use fee calculations and agreements today.') + '</p><a class="btn btn-primary" href="'+(live?registerUrl(null):'#fee-calculator')+'" data-cta="coverage_interest">'+(live?'Explore Evisor':'Try the free fee calculator')+'</a>'; if(!live){var link=doc.createElement('a');link.className='coverage-update';link.href='mailto:hello@evisor.app?subject='+encodeURIComponent('Discovery coverage interest: '+name)+'&body='+encodeURIComponent('Please let me know if Find Clients becomes available in '+name+'. I would like to receive a coverage update by email.');link.textContent='Email us for a coverage update';out.appendChild(link);} doc.dispatchEvent(new CustomEvent('evisor:market',{detail:{code:code,covered:live}})); track('coverage_check', { area: code, status: live?'published':'unconfirmed' });
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); show(); });
     select.addEventListener('change', show);
@@ -515,31 +515,6 @@
      Hero: the note chain plays once (found, priced, signed). index.html
      arms it before first paint; without this file it shows its end state.
      ------------------------------------------------------------------ */
-  (function chain() {
-    var el = $('[data-chain]');
-    if (!el || !el.classList.contains('is-armed')) return;
-    var big = $('[data-count]', el);
-    function countUp() {
-      var to = Number(big.getAttribute('data-count')), t0 = null, dur = 750;
-      big.textContent = money(0);
-      setTimeout(function () {
-        requestAnimationFrame(function step(ts) {
-          if (!t0) t0 = ts;
-          var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-          big.textContent = money(k < 1 ? Math.round(to * e / 10) * 10 : to);
-          if (k < 1) requestAnimationFrame(step);
-        });
-      }, 450);
-    }
-    function play() { el.classList.add('is-play'); if (big) countUp(); }
-    if (!hasIO) { play(); return; }
-    var io = new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting) return;
-      io.disconnect();
-      setTimeout(play, 200);
-    }, { threshold: 0.3 });
-    io.observe(el);
-  })();
 
   /* ------------------------------------------------------------------
      Note 2: what underquoting costs, from the visitor's own numbers
