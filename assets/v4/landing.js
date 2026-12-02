@@ -429,7 +429,7 @@
         els.note.textContent = 'Uses one business-profile allowance. Verify the contact route before outreach.';
         els.reachH.textContent = 'How to reach them';
         els.reach.innerHTML = r.routes
-          ? '<p>Reported routes: ' + r.routes + '. The values are shown after you reveal.</p>'
+          ? '<p>Reported routes: ' + r.routes + '. The values are shown after opening the profile.</p>'
           : '<p>No contact route reported.</p>';
       }
       $$('.mk-row', app).forEach(function (row) {
@@ -461,7 +461,7 @@
       unlocks -= 1;
       els.unlocks.textContent = unlocks;
       els.unlocks.classList.remove('is-tick'); void els.unlocks.offsetWidth; els.unlocks.classList.add('is-tick');
-      resolveName(i, function () { paint(i, false); toast('Revealed — contact details below.'); });
+      resolveName(i, function () { paint(i, false); toast('Opened — contact details below.'); });
       if (!auto) track('demo_interaction', { demo: 'find', action: 'reveal' });
     }
     var userTouched = false;
@@ -504,7 +504,7 @@
       var live = liveCodes.indexOf(code) !== -1;
       var where = code === 'OTHER' ? 'your area' : (code === 'GB' ? 'the UK' : name);
       out.className = 'coverage-result';
-      out.innerHTML = '<p class="cov-status">'+ (liveCodes.indexOf(code)>=0?'Published current coverage: ':'Coverage not confirmed: ') + where + '</p><p>Check the current product for actual local business availability.</p><a class="btn btn-primary" href="'+registerUrl(null)+'" data-cta="coverage_interest">Explore Evisor</a>'; track('coverage_check', { area: code, status: liveCodes.indexOf(code)>=0?'published':'unconfirmed' });
+      out.innerHTML = '<p class="cov-status">'+ (live?'Published coverage: ':'Coverage not confirmed: ') + where + '</p><p>'+ (live?'Preview masked businesses free; contact details require a paid plan.':'You can still explore fee calculations and agreements.') + '</p><a class="btn btn-primary" href="'+(live?registerUrl(null):'#fee-calculator')+'" data-cta="coverage_interest">'+(live?'Explore Evisor':'Try the free fee calculator')+'</a>'; track('coverage_check', { area: code, status: live?'published':'unconfirmed' });
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); show(); });
     select.addEventListener('change', show);
@@ -700,7 +700,7 @@
     // Appears once the visitor is past Note 1 (they have seen the product),
     // and steps aside wherever the page already shows its own CTA.
     var state = { past: false, pricing: false, final: false, contact: false, footer: false };
-    var DOCK = { find: 'Try the fee tools free.', quote: 'Price with confidence.', sign: 'Get it signed on their phone.', after: 'Raise fees in one pass.' };
+    var DOCK = { find: 'Know what to charge.', quote: 'Price with confidence.', sign: 'Get it signed on their phone.', after: 'Raise fees in one pass.' };
     var txt = $('[data-dock-txt]', el);
     if (txt && DOCK[focus]) txt.textContent = DOCK[focus];
     var update = function () {
