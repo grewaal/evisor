@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -14,5 +14,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright==1.51.0
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m playwright install chromium
       - run: python tests/v4_landing_browser.py
