@@ -39,6 +39,7 @@ with sync_playwright() as p:
         assert '5 of 5' in page.locator('[data-onb-count]').text_content()
         page.locator('[data-v4-onb-reset]').click()
         assert '2 of 5' in page.locator('[data-onb-count]').text_content()
+        assert page.locator('[data-v4-ren-result]').text_content().strip()=='$1,092'
         page.locator('[data-v4-ren-rate]').scroll_into_view_if_needed()
         page.locator('[data-v4-ren-rate]').evaluate("(el)=>{el.value='10';el.dispatchEvent(new Event('input',{bubbles:true}))}")
         assert page.locator('[data-v4-ren-result]').text_content().strip()=='$2,184'
