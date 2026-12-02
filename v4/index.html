@@ -21,10 +21,10 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/v4/landing.css?v=20261202d">
-  <script src="/assets/v4/config.js?v=20261202d" defer></script>
-  <script src="/assets/v4/landing.js?v=20261202d" defer></script>
-  <script src="/assets/v4/experience.js?v=20261202d" defer></script>
+  <link rel="stylesheet" href="/assets/v4/landing.css?v=20261202e">
+  <script src="/assets/v4/config.js?v=20261202e" defer></script>
+  <script src="/assets/v4/landing.js?v=20261202e" defer></script>
+  <script src="/assets/v4/experience.js?v=20261202e" defer></script>
   
 <style>.v4-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:28px 0}.v4-path{display:block;padding:clamp(18px,3vw,30px);border:1px solid rgb(var(--ev-line));border-radius:12px;background:rgb(var(--ev-surface));color:rgb(var(--ev-ink));text-decoration:none}.v4-path>span{font-size:.84rem;color:rgb(var(--ev-accent));font-weight:650}.v4-path h3{font-size:clamp(1.15rem,2vw,1.55rem);line-height:1.2;margin:12px 0}.v4-path p{color:rgb(var(--ev-ink-2));margin:0 0 12px}.v4-path b{color:rgb(var(--ev-accent));font-size:.95rem}a.v4-path:hover{border-color:rgb(var(--ev-accent));box-shadow:0 4px 20px rgb(36 42 50 / .07)}@media(max-width:640px){.v4-paths{grid-template-columns:1fr}}</style>
 </head>
@@ -83,7 +83,7 @@
     </nav>
     <div class="nav-actions">
       <a class="nav-signin" href="https://my.evisor.app/login" data-link="signIn">Current app sign in</a>
-      <a class="btn btn-primary btn-sm" href="#contact" data-cta="nav">Explore V4 access</a>
+      <a class="btn btn-primary btn-sm" href="#contact" data-cta="nav">Request V4 access</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
         <span class="sr-only">Menu</span>
         <span class="nav-toggle-lines" aria-hidden="true"><span></span><span></span></span>
@@ -315,7 +315,7 @@ if(q.get('area')&& !['pricing','signing','book','firm'].includes(a))a='elsewhere
           </div>
         </form>
         <div class="coverage-result" data-coverage-result aria-live="polite"></div>
-        <p class="coverage-live">Tell us where you work. We’ll use your selected market when you request launch information. The preview does not confirm current V4 availability.</p>
+        <p class="coverage-live">Tell us where you work. We’ll use your selected market when you request launch information. V4 availability will be confirmed for your market at release.</p>
         <div class="free-block">
           <h3 class="h4">Look before you pay.</h3>
           <p>Free is designed to let you explore business fit before committing to paid unlocks in supported markets.</p>
@@ -488,7 +488,7 @@ if(q.get('area')&& !['pricing','signing','book','firm'].includes(a))a='elsewhere
           <h3 class="h3">One checklist link, not twelve emails.</h3>
           <p>Software access, statements, prior returns, a kickoff call. Your client ticks each item off, and you see their progress.</p>
         </div>
-        <p class="sr-only">Illustration of a client’s onboarding checklist in the bookkeeper’s branding, with two of five items done.</p>
+        <p class="sr-only">Illustration of a client’s onboarding checklist in the bookkeeper’s branding. The example controls below change its progress.</p>
         <div class="frame" aria-hidden="true">
           <div class="frame-core">
             <div class="mk-canvas pane-canvas" data-mk-canvas>
@@ -510,13 +510,14 @@ if(q.get('area')&& !['pricing','signing','book','firm'].includes(a))a='elsewhere
             </div>
           </div>
         </div>
-      </article>
+      <div class="v4-demo-controls" data-v4-onb-controls><div><p class="eyebrow">Try the onboarding workflow</p><p data-v4-onb-status aria-live="polite">2 of 5 items complete. See the next step update.</p></div><div class="v4-demo-actions"><button class="btn btn-secondary btn-sm" type="button" data-v4-onb-next>Complete next item</button><button class="v4-replay" type="button" data-v4-onb-reset>Reset example</button></div></div>
+</article>
       <article class="after-panel">
         <div>
           <h3 class="h3">Review fees before another year goes by.<span class="plan-chip">Growth</span></h3>
           <p>Twelve months after signing, each letter comes up for review. Choose a fee change, preview it, and prepare every renewal as a draft you check before it goes.</p>
         </div>
-        <p class="sr-only">Illustration of the renewals screen, with two letters selected for a 5% fee increase, prepared as drafts.</p>
+        <p class="sr-only">Illustration of the renewals screen, with two letters selected. The example slider below changes the proposed fees.</p>
         <div class="frame" aria-hidden="true">
           <div class="frame-core">
             <div class="mk-canvas pane-canvas" data-mk-canvas>
@@ -531,13 +532,14 @@ if(q.get('area')&& !['pricing','signing','book','firm'].includes(a))a='elsewhere
                         <div class="ren-row is-sel"><span class="ren-cb"><svg><use href="#i-check"/></svg></span><span>Oakline Dental</span><span class="tnum">2 services · $640/mo</span><span class="tnum ren-new" data-ren="640">$672/mo</span><span class="tnum">28 Nov</span></div>
                         <div class="ren-row"><span class="ren-cb"></span><span>Pinecrest Landscaping</span><span class="tnum">2 services · $520/mo</span><span class="muted">Not decided</span><span class="tnum">9 Dec</span></div>
                       </div>
-                      <div class="ren-bulk"><span>2 letters selected · Fee decision</span><span class="ren-sel">Propose % increase</span><span class="ren-sel tnum">5%</span><span class="ren-btn">Prepare renewal drafts</span></div>
+                      <div class="ren-bulk"><span>2 letters selected · Fee decision</span><span class="ren-sel">Propose % increase</span><span class="ren-sel tnum" data-v4-ren-mock-rate>5%</span><span class="ren-btn">Prepare renewal drafts</span></div>
                     </div>
               </div>
             </div>
           </div>
         </div>
-      </article>
+      <div class="v4-demo-controls v4-ren-controls" data-v4-ren-controls><div><p class="eyebrow">Try a fee review</p><label for="v4-ren-rate">Proposed fee change <output for="v4-ren-rate" data-v4-ren-rate-out>5%</output></label><input id="v4-ren-rate" type="range" min="0" max="15" value="5" step="1" data-v4-ren-rate></div><div class="v4-ren-result"><small>Annual revenue difference for these two example clients</small><strong data-v4-ren-result>$1,476</strong><span>Before costs; assumes both accept for 12 months.</span></div></div>
+</article>
     </div>
 
     <div class="pay-band">

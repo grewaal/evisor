@@ -169,7 +169,7 @@
   doc.addEventListener('click', function (e) {
     var a = e.target.closest('a[data-cta]');
     if (!a) return;
-    if (a.getAttribute('href') === '#contact') { var msg = doc.getElementById('cf-message'), key = a.getAttribute('data-plan'), selected = key && plan(key); if (msg && !msg.value.trim()) { var market = doc.getElementById('coverage-area'); msg.value = (selected ? 'I am interested in Evisor V4 ' + selected.name + ' (' + billing + '). ' : 'I am interested in Evisor V4. ') + (market && market.value ? 'Market: ' + market.options[market.selectedIndex].textContent + '. ' : '') + 'Please send release information. My practice: '; } }
+    if (a.getAttribute('href') === '#contact') { var msg = doc.getElementById('cf-message'), key = a.getAttribute('data-plan'), selected = key && plan(key); if (msg && (!msg.value.trim() || msg.value === msg.dataset.evSuggested)) { var market = doc.getElementById('coverage-area'); msg.value = (selected ? 'I am interested in Evisor V4 ' + selected.name + ' (' + billing + '). ' : 'I am interested in Evisor V4. ') + (market && market.value ? 'Market: ' + market.options[market.selectedIndex].textContent + '. ' : '') + 'Please send release information. My practice: '; msg.dataset.evSuggested = msg.value; } }
     track('cta_click', { cta_id: a.getAttribute('data-cta'), plan: a.getAttribute('data-plan') || '', billing: a.getAttribute('data-plan') ? billing : '', link_url: a.href });
   });
 
@@ -768,7 +768,7 @@
       }).catch(function () {
         status.className = 'form-status is-err'; status.textContent = 'That didn’t send. Please email ' + (LINKS.email || 'hello@evisor.app') + '.';
         track('contact_submit', { topic: topic, status: 'error' });
-      }).then(function () { btn.disabled = false; btn.textContent = 'Send message'; });
+      }).then(function () { btn.disabled = false; btn.textContent = 'Request information'; });
     });
   })();
 
