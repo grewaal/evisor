@@ -7,13 +7,13 @@ Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/v4/'
 with sync_playwright() as p:
     browser=p.chromium.launch()
-    for width,height,reduced in [(1440,900,'no-preference'),(390,844,'no-preference'),(768,900,'reduce')]:
+    for width,height,reduced in [(1440,900,'no-preference'),(390,844,'no-preference'),(320,720,'reduce'),(768,900,'reduce'),(1920,1080,'reduce')]:
         page=browser.new_page(viewport={'width':width,'height':height},reduced_motion=reduced)
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
         page.route('**/*',lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())
         page.add_init_script("localStorage.setItem('evisor_analytics_consent','denied')")
-        page.goto(base,wait_until='domcontentloaded')
+        page.goto(base+'?utm_source=qa',wait_until='domcontentloaded')
         page.wait_for_function("window.__evLandingReady === true && document.documentElement.dataset.v4Experience === 'ready'")
         assert page.locator('.plan').count()==4
         print('Initial pricing:',repr(page.locator('#plan-starter [data-amt]').text_content()),repr(page.locator('#plan-starter [data-billed]').text_content()),page.evaluate("window.EVISOR_CONFIG.defaultBilling"),page.evaluate("window.EVISOR_CONFIG.currency"),flush=True)
@@ -64,18 +64,59 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('[data-sign-done]').classList.contains('is-on')")
         page.locator('[data-sign-replay]').click()
         assert not page.locator('[data-sign-done]').evaluate("(e)=>e.classList.contains('is-on')")
-        page.locator('#plan-starter [data-cta]').click()
-        assert 'Solo' in page.locator('#cf-message').input_value()
+        assert page.locator('#plan-starter [data-cta]').get_attribute('href')=='/#pricing'
+        assert page.locator('#plan-free [data-cta]').get_attribute('href')=='https://my.evisor.app/register?utm_source=qa'
+        assert page.locator('[data-cta="hero_primary"]').get_attribute('href')=='https://my.evisor.app/register?utm_source=qa'
+        assert 'New plans, coming soon.' in page.locator('.edition-notice').text_content()
+        assert 'Request V4 access' not in page.locator('body').inner_text()
+        assert 'Evisor V4' not in page.title()
+        assert page.locator('[data-lab-delta]').text_content()=='+$16,800'
+        page.locator('#lab-name').fill('Harbor Bookkeeping')
+        assert page.locator('[data-lab-name]').text_content()=='Harbor Bookkeeping'
+        page.locator('#lab-new').evaluate("(el)=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}))}")
+        assert page.locator('[data-lab-delta]').text_content()=='+$26,400'
+        assert page.locator('[data-lab-contribution]').text_content()=='$15,840'
+        page.locator('[data-lab-reset]').click()
+        assert page.locator('[data-lab-name]').text_content()=='Your practice'
+        assert page.locator('[data-lab-delta]').text_content()=='+$16,800'
+        assert page.locator('[data-lab-current]').text_content()=='$48,000'
+        assert page.locator('[data-lab-total]').text_content()=='$64,800'
+        page.locator('#lab-clients').evaluate("(el)=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}))}")
+        page.locator('#lab-new').evaluate("(el)=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}))}")
+        assert page.locator('[data-lab-total]').text_content()=='$0'
+        page.locator('[data-lab-reset]').click()
         page.evaluate("window.scrollTo(0,1000)")
         page.wait_for_function("document.querySelector('[data-nav]').classList.contains('is-scrolled')")
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
-        if width==390:
+        if width<=390:
             page.locator('[data-menu-toggle]').click()
             assert page.locator('[data-menu]').is_visible()
             page.keyboard.press('Escape')
             assert page.locator('[data-menu]').is_hidden()
         assert not errors, errors
-        print(f'PASS {width}x{height} {reduced}: core init, pricing, calculators, onboarding, renewal slider, brand colors, persona, tour, coverage, signing, CTA, nav, no overflow')
+        assert page.locator('[data-nav] .reading-progress').count()==1
+        print(f'PASS {width}x{height} {reduced}: core init, pricing, calculators, onboarding, renewal slider, brand colors, persona, tour, coverage, signing, signup routes, practice planner, nav, no overflow')
+        page.close()
+    browser.close()
+    # Cross-engine smoke: use the same exact candidate in WebKit (Safari engine).
+    browser=p.webkit.launch()
+    for width,height in [(390,844),(1440,900)]:
+        page=browser.new_page(viewport={'width':width,'height':height},reduced_motion='reduce')
+        errors=[]
+        page.on('pageerror',lambda e: errors.append(str(e)))
+        page.route('**/*',lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())
+        page.add_init_script("localStorage.setItem('evisor_analytics_consent','denied')")
+        page.goto(base,wait_until='domcontentloaded')
+        page.wait_for_function("window.__evLandingReady === true && document.documentElement.dataset.v4Experience === 'ready'")
+        page.locator('[data-billing-opt=annual]').click()
+        assert page.locator('#plan-firm [data-amt]').text_content().strip()=='$139'
+        page.locator('#lab-new').evaluate("(el)=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}))}")
+        assert page.locator('[data-lab-delta]').text_content()=='+$26,400'
+        page.locator('[data-v4-stage="3"]').click()
+        assert page.locator('[data-v4-panel="3"]').is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
+        assert not errors, errors
+        print(f'PASS WebKit {width}x{height}: initialization, billing, planner, tour, no overflow')
         page.close()
     browser.close()
 server.shutdown()
