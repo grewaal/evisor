@@ -24,8 +24,11 @@ with sync_playwright() as p:
         page.screenshot(path=f'qa-screens/{width}-hero.png', animations='allow')
         chain=page.locator('[data-chain]')
         assert page.locator('[data-chain-pause], [data-v4-replay]').count()==0
-        assert page.locator('[data-chain-rail] circle').count()==3
-        assert page.locator('[data-rail-base]').evaluate("e=>e.getTotalLength()>0")
+        assert page.locator('[data-chain-rail] circle').count()==4
+        assert page.locator('[data-rail-base]').count()==2
+        assert page.locator('[data-rail-base]').evaluate_all("es=>es.every(e=>e.getTotalLength()>0&&e.getAttribute('d').includes(' C'))")
+        assert page.locator('[data-chain-rail]').get_attribute('data-orientation')==('horizontal' if width>=900 else 'vertical')
+        assert page.locator('[data-chain]').evaluate("""e=>{let cs=[...e.querySelectorAll('.chain-card')],ps=[...e.querySelectorAll('[data-rail-base]')],wide=innerWidth>=900;return ps.every((p,i)=>{let a=p.getPointAtLength(0),b=p.getPointAtLength(p.getTotalLength()),c=cs[i],n=cs[i+1];return wide?Math.abs(a.x-c.offsetLeft-c.offsetWidth)<1&&Math.abs(b.x-n.offsetLeft)<1:Math.abs(a.y-c.offsetTop-c.offsetHeight)<1&&Math.abs(b.y-n.offsetTop)<1})}""")
         assert page.locator('[data-coverage-select] option').count()==52
         assert page.locator('[data-coverage-select] option').evaluate_all("opts=>opts.every(o=>!o.value||/^US-[A-Z]{2}$/.test(o.value))")
         assert page.locator('.hero [data-count]').count()==1
@@ -38,7 +41,7 @@ with sync_playwright() as p:
             if width==1440:
                 page.wait_for_function("Number(document.querySelector('[data-chain]').dataset.cycles||0)>=2",timeout=26000)
                 page.screenshot(path='qa-screens/1440-hero-loop.png')
-            assert page.locator('[data-rail-fill]').evaluate("e=>getComputedStyle(e).animationPlayState")=='running'
+            assert page.locator('[data-rail-fill]').first.evaluate("e=>getComputedStyle(e).animationPlayState")=='running'
             page.locator('[data-chain] .chain-card').first.hover()
             page.wait_for_function("!document.querySelector('[data-chain]').classList.contains('hero-loop-running')")
             page.mouse.move(0,0)
@@ -59,11 +62,12 @@ with sync_playwright() as p:
         assert '$228 billed yearly' in page.locator('#plan-starter [data-billed]').text_content()
         page.locator('[data-billing-opt=monthly]').click()
         assert page.locator('#plan-practice [data-amt]').text_content().strip()=='$59'
-        page.locator('[data-gc-clients]').scroll_into_view_if_needed()
-        page.locator('[data-gc-clients]').evaluate("(el)=>{el.value='12';el.dispatchEvent(new Event('input',{bubbles:true}))}")
-        assert '$14,400' in page.locator('[data-gc-total]').text_content(), page.locator('[data-gc-total]').text_content()
-        page.locator('[data-gc-gap] [data-v="200"]').click()
-        assert '$28,800' in page.locator('[data-gc-total]').text_content(), page.locator('[data-gc-total]').text_content()
+        assert '$12,000' in page.locator('#gc-result').text_content()
+        page.locator('[data-lab-underquote]').click()
+        assert page.locator('#lab-adjust').input_value()=='25'
+        assert page.locator('[data-lab-delta]').text_content()=='+$12,000'
+        page.locator('[data-lab-reset]').click()
+        assert page.locator('[data-lab-delta]').text_content()=='+$16,800'
         page.locator('[data-roi-input]').scroll_into_view_if_needed()
         page.locator('[data-roi-input]').evaluate("(el)=>{el.value='800';el.dispatchEvent(new Event('input',{bubbles:true}))}")
         assert '$9,600' in page.locator('[data-roi-out]').text_content()
@@ -101,7 +105,7 @@ with sync_playwright() as p:
         page.locator('[data-coverage-select]').select_option('US-TX')
         assert 'Discovery not yet confirmed: Texas' in page.locator('[data-coverage-result]').text_content()
         assert page.locator('[data-coverage-result] a').first.get_attribute('href')=='#fee-calculator'
-        assert 'Know what to charge' in page.locator('[data-hero-h1]').text_content()
+        assert 'Charge for the work you do' in page.locator('[data-hero-h1]').text_content()
         capture=page.locator('[data-coverage-capture]')
         expect(capture).to_be_visible()
         received=[]
@@ -117,7 +121,7 @@ with sync_playwright() as p:
         expect(capture.locator('[role=status]')).to_have_text('Your request was received. Thank you.')
         assert received and received[-1]['email']=='synthetic@example.invalid' and 'US-TX' in received[-1]['message']
         page.locator('[data-coverage-select]').select_option('')
-        assert 'Find your first client' in page.locator('[data-hero-h1]').text_content()
+        assert 'Find your first or next client' in page.locator('[data-hero-h1]').text_content()
         page.locator('[data-sign-pad]').click()
         page.wait_for_function("document.querySelector('[data-sign-done]').classList.contains('is-on')")
         page.locator('[data-sign-replay]').click()
@@ -191,7 +195,7 @@ with sync_playwright() as p:
         expect(page.locator('[data-v4-panel="3"]')).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
         assert not errors, errors
-        assert page.locator('[data-chain-rail] circle').count()==3
+        assert page.locator('[data-chain-rail] circle').count()==4
         assert page.locator('[data-coverage-select] option').count()==52
         assert page.locator('[data-chain-pause], [data-v4-replay]').count()==0
         page.screenshot(path=f'qa-screens/webkit-{width}-tour.png')
