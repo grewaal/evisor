@@ -16,12 +16,13 @@ with sync_playwright() as p:
         page.goto(base,wait_until='domcontentloaded')
         page.wait_for_function("window.__evLandingReady === true && document.documentElement.dataset.v4Experience === 'ready'")
         assert page.locator('.plan').count()==4
-        assert page.locator('#plan-starter [data-amt]').inner_text()=='$39'
+        print('Initial pricing:',repr(page.locator('#plan-starter [data-amt]').text_content()),repr(page.locator('#plan-starter [data-billed]').text_content()),page.evaluate("window.EVISOR_CONFIG.defaultBilling"),page.evaluate("window.EVISOR_CONFIG.currency"),flush=True)
+        assert page.locator('#plan-starter [data-amt]').text_content().strip()=='$39', page.locator('#plan-starter').inner_text()
         page.locator('[data-billing-opt=annual]').click()
-        assert page.locator('#plan-starter [data-amt]').inner_text()=='$29'
-        assert page.locator('#plan-firm [data-amt]').inner_text()=='$139'
+        assert page.locator('#plan-starter [data-amt]').text_content().strip()=='$29'
+        assert page.locator('#plan-firm [data-amt]').text_content().strip()=='$139'
         page.locator('[data-billing-opt=monthly]').click()
-        assert page.locator('#plan-practice [data-amt]').inner_text()=='$89'
+        assert page.locator('#plan-practice [data-amt]').text_content().strip()=='$89'
         page.locator('[data-gc-clients]').evaluate("(el)=>{el.value='12';el.dispatchEvent(new Event('input',{bubbles:true}))}")
         assert '$14,400' in page.locator('[data-gc-total]').inner_text()
         page.locator('[data-gc-gap] [data-v="200"]').click()
