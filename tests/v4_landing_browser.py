@@ -188,7 +188,18 @@ with sync_playwright() as p:
         assert page.locator('#founder').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
         print(f'PASS {width}x{height} {reduced}: core init, pricing, calculators, onboarding, renewal slider, brand colors, persona, tour, coverage, signing, signup routes, practice planner, nav, no overflow')
         page.close()
-    if browser: browser.close()
+    if browser:
+        page=browser.new_page(viewport={'width':390,'height':844},java_script_enabled=False)
+        page.route('**/*',lambda r:r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())
+        page.goto(base,wait_until='domcontentloaded')
+        assert 'Find your first or next client' in page.locator('[data-hero-h1]').text_content()
+        assert 'Archive completed records' in page.locator('.plans-fallback').text_content()
+        assert page.locator('#founder-title').is_visible()
+        assert page.locator('[data-cta="hero_primary"]').get_attribute('href')=='https://my.evisor.app/register'
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
+        print('PASS 390px no-JavaScript: readable hero, founder note, plan limits and signup fallback')
+        page.close()
+        browser.close()
     # Cross-engine smoke: use the same exact candidate in WebKit (Safari engine).
     browser=p.webkit.launch() if engine=='webkit' else None
     for width,height in ([(390,844),(1440,900)] if engine=='webkit' else []):
