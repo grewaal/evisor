@@ -71,9 +71,21 @@ with sync_playwright() as p:
         assert page.locator('[data-lab-delta]').text_content()=='+$12,000'
         page.locator('[data-lab-reset]').click()
         assert page.locator('[data-lab-delta]').text_content()=='+$16,800'
+        assert page.locator('#founder-title').count()==1
+        assert page.locator('#founder a[href="mailto:hello@evisor.app"]').count()==1
+        assert 'Archive completed records' in page.locator('#plan-free').text_content()
+        page.locator('#founder').scroll_into_view_if_needed()
+        page.screenshot(path=f'qa-screens/{width}-founder.png')
+        assert page.locator('.roi-disclosure').get_attribute('open') is None
+        page.locator('.roi-disclosure summary').click()
+        assert '$2,880' in page.locator('[data-roi-out]').text_content()
+        assert '5.3×' in page.locator('[data-roi-out]').text_content()
+        assert '8.9× on revenue' in page.locator('[data-roi-out]').text_content()
         page.locator('[data-roi-input]').scroll_into_view_if_needed()
         page.locator('[data-roi-input]').evaluate("(el)=>{el.value='800';el.dispatchEvent(new Event('input',{bubbles:true}))}")
         assert '$9,600' in page.locator('[data-roi-out]').text_content()
+        assert '$5,760' in page.locator('[data-roi-out]').text_content()
+        assert '10.7×' in page.locator('[data-roi-out]').text_content()
         page.locator('[data-v4-onb-next]').click()
         assert '3 of 5' in page.locator('[data-onb-count]').text_content()
         page.locator('[data-v4-onb-next]').click()
@@ -109,6 +121,7 @@ with sync_playwright() as p:
         assert 'Discovery not yet confirmed: Texas' in page.locator('[data-coverage-result]').text_content()
         assert page.locator('[data-coverage-result] a').first.get_attribute('href')=='#fee-calculator'
         assert 'Charge for the work you do' in page.locator('[data-hero-h1]').text_content()
+        assert 'Price. Sign. Renew.' in page.locator('[data-dock-txt]').text_content()
         capture=page.locator('[data-coverage-capture]')
         expect(capture).to_be_visible()
         received=[]
@@ -171,6 +184,8 @@ with sync_playwright() as p:
         assert page.locator('[data-nav] .reading-progress').count()==1
         assert page.locator('#coverage').evaluate("e=>e.closest('.hero')!==null")
         assert page.locator('#straight .alternative-grid article').count()==4
+        assert page.locator('[data-faq-id=international]').count()==1
+        assert page.locator('#founder').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
         print(f'PASS {width}x{height} {reduced}: core init, pricing, calculators, onboarding, renewal slider, brand colors, persona, tour, coverage, signing, signup routes, practice planner, nav, no overflow')
         page.close()
     if browser: browser.close()
