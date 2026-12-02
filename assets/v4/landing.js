@@ -679,7 +679,7 @@
     var state = { past: false, pricing: false, final: false, contact: false, footer: false };
     var DOCK = { find: 'Find. Price. Sign.', quote: 'Price with confidence.', sign: 'Get it signed on their phone.', after: 'Review fees at renewal.' };
     var txt = $('[data-dock-txt]', el);
-    if (txt && DOCK[focus]) txt.textContent = DOCK[focus]; doc.addEventListener('evisor:market',function(e){if(txt)txt.textContent=e.detail.code&&!e.detail.covered?'Price. Sign. Renew.':(DOCK[focus]||'Find. Price. Sign.');});
+    function updateDockMarket(code,covered){if(txt)txt.textContent=code&&!covered?'Price. Sign. Renew.':(DOCK[focus]||'Find. Price. Sign.');} var initialState=$('[data-coverage-select]');var initialCode=initialState?initialState.value:'';updateDockMarket(initialCode,coverage.some(function(c){return c.code===initialCode}));doc.addEventListener('evisor:market',function(e){updateDockMarket(e.detail.code,e.detail.covered);});
     var update = function () {
       var on = state.past && !state.pricing && !state.final && !state.contact && !state.footer;
       el.classList.toggle('is-on', on);
