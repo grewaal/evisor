@@ -1,0 +1,9 @@
+# Evisor V4 landing preview — 2026-12-02
+
+Route: /v4/. The current root and assets/v3 remain byte-identical to 2fd30a23d80837e5070588089ff696b933e0efb5. The new page is intentionally noindex and all acquisition CTAs request information, not checkout. Global commercial activation and market availability have not been proven. Do not switch preview to production until current V4 provider/billing/sign-up parity and founder approval are recorded.
+
+Offer source: grewaal/evisorv4 backend/config/plans.json 2026_11 blocks and docs/v4/02_PRODUCT_CONTRACT.md. Display Free, Solo, Growth, Firm; annual totals 0/348/828/1668; combined monthly sends 3/20/60/150; unlocks 0/10/40/100; 3/10/40/unlimited active clients; 1/1/1/3 team members. No legacy subscriber changes.
+
+Research: https://www.reddit.com/r/Bookkeeping/comments/1xl3z26/pricing_struggle_does_anyone_use_a_template/ ; https://www.reddit.com/r/Bookkeeping/comments/1hgmj02 ; https://www.reddit.com/r/Bookkeeping/comments/1nrfphd ; https://www.reddit.com/r/Bookkeeping/comments/1ncq96q ; https://www.nngroup.com/articles/b2b-trust-from-b2c/ ; https://www.nngroup.com/articles/homepage-design-principles/ . These inform pain hypotheses, not testimonials or user testing. Audience paths: new, referrals, book, firm; campaign variants pricing, signing, leads. Keep opt-in analytics and label landing_edition=v4_preview. Illustrations are not live data. Use measured activated-account and paid conversion cohorts after launch, not CTA counts alone.
+
+Unverified: fresh browser screenshots, live contact submission, accessibility/performance rerun, and real prospective-user interviews. Existing contact endpoint retained; a direct email alternative remains. No guarantee of outcomes, new testimonials, or sales activation. Review source copy and all variants before paid acquisition.

@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Evisor V4 — The client side of your bookkeeping practice</title>
+  <meta name="robots" content="noindex,follow">
+  <meta name="description" content="Evisor connects business discovery, outreach preparation, confident pricing, proposals, engagement letters and renewals for bookkeeping practices. Explore the V4 preview.">
+  <link rel="canonical" href="https://evisor.app/v4/">
+  <meta name="theme-color" content="#f7f7f4">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Evisor">
+  <meta property="og:url" content="https://evisor.app/v4/">
+  <meta property="og:title" content="Evisor V4 — The client side of your practice">
+  <meta property="og:description" content="Evisor connects business discovery, outreach preparation, confident pricing, proposals, engagement letters and renewals for bookkeeping practices. Explore the V4 preview.">
+  <meta property="og:image" content="https://evisor.app/assets/v4/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Evisor V4 — The client side of your practice">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Evisor V4 — The client side of your practice">
+  <meta name="twitter:description" content="Evisor connects business discovery, outreach preparation, confident pricing, proposals, engagement letters and renewals for bookkeeping practices. Explore the V4 preview.">
+  <meta name="twitter:image" content="https://evisor.app/assets/v4/og.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/v4/landing.css?v=20261202a">
+  <script src="/assets/v4/config.js?v=20261202a" defer></script>
+  <script src="/assets/v4/landing.js?v=20261202a" defer></script>
+  
+<style>.v4-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:28px 0}.v4-path{display:block;padding:clamp(18px,3vw,30px);border:1px solid rgb(var(--ev-line));border-radius:12px;background:rgb(var(--ev-surface));color:rgb(var(--ev-ink));text-decoration:none}.v4-path>span{font-size:.84rem;color:rgb(var(--ev-accent));font-weight:650}.v4-path h3{font-size:clamp(1.15rem,2vw,1.55rem);line-height:1.2;margin:12px 0}.v4-path p{color:rgb(var(--ev-ink-2));margin:0 0 12px}.v4-path b{color:rgb(var(--ev-accent));font-size:.95rem}a.v4-path:hover{border-color:rgb(var(--ev-accent));box-shadow:0 4px 20px rgb(36 42 50 / .07)}@media(max-width:640px){.v4-paths{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<!-- Icon sprite: 1.5px strokes, round joins — lighter than the app's 2px Lucide so they read as print, not UI. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-dash" viewBox="0 0 24 24"><path d="M8 12h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-price" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 7.5h7M8.5 12h1.5M12 12h1.5M8.5 15.5h1.5M12 15.5h1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15.5 6a3 3 0 010 6M17 14.7c1.8.5 3 1.9 3.5 4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v12.5H7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3.5V8h4.5M9.5 12.5h6M9.5 16h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4L6 18M18 18l-1.6-1.6M7.6 7.6L6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-renew" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 01-13.2 4.9M4.5 12a7.5 7.5 0 0113.2-4.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18 3.5v4h-4M6 20.5v-4h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9.5 7h10M9.5 12h10M9.5 17h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.5 7l1 1 2-2M4.5 12l1 1 2-2M4.5 17h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.2c0 4.4-3 8-7 9.2-4-1.2-7-4.8-7-9.2V6.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9.5 4L8 20M16 4l-1.5 16M4.5 9h15M3.8 15h15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 12.2L19.5 4M16.5 7l2.5 2.5M14.5 9l1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 10h17M7 14.5h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5s1.1-6.1 3.5-8.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.3a10 10 0 005.2 5.2l1.3-2 4 1.5v3a2 2 0 01-2.2 2A16.5 16.5 0 014.5 5.7a2 2 0 012-2.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0111 0v5.5l1.5 2h-14zM10 20.5h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 48 48"><path d="M10 8V40M10 8H36M10 40H36M10 24H20L38 10" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============================== NAV ============================== -->
+<header class="nav" data-nav>
+  <div class="nav-inner">
+    <a href="/v4/" class="brand" aria-label="Evisor home">
+      <svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+      <span class="brand-word">Evisor</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#find" data-nav-link>Find clients</a>
+      <a href="#quote" data-nav-link>Quoting</a>
+      <a href="#sign" data-nav-link>Signing</a>
+      <a href="#pricing" data-nav-link>Pricing</a>
+      <a href="#faq" data-nav-link>FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-signin" href="https://my.evisor.app/login" data-link="signIn">Current app sign in</a>
+      <a class="btn btn-primary btn-sm" href="#contact" data-cta="nav">Request V4 access</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <span class="sr-only">Menu</span>
+        <span class="nav-toggle-lines" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden data-menu>
+    <nav aria-label="Mobile">
+      <a href="#find" data-menu-link>Find clients</a>
+      <a href="#quote" data-menu-link>Quoting</a>
+      <a href="#sign" data-menu-link>Signing</a>
+      <a href="#pricing" data-menu-link>Pricing</a>
+      <a href="#faq" data-menu-link>FAQ</a>
+    </nav>
+    <div class="mobile-menu-ctas">
+      <a class="btn btn-primary btn-block" href="#contact" data-cta="mobile_menu">Request V4 access</a>
+      <a class="btn btn-secondary btn-block" href="https://my.evisor.app/login" data-link="signIn">Current app sign in</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================== HERO ==============================
+     Three claims, each marked with a note number. Notes 1–3 below back them up.
+     Ad landing variants (?angle=…) swap the kicker, headline and subhead in the
+     inline script after this block; keep that copy in step with this default. -->
+<section class="hero" data-section="hero" aria-labelledby="hero-title" data-live="">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <p class="kicker" data-hero-kicker>Built for bookkeepers building a practice of their own</p>
+    <h1 id="hero-title" class="hero-h1" data-hero-h1><span class="ln">Find the right clients.</span> <span class="ln">Charge with confidence.</span> <span class="ln">Build on your terms.</span></h1>
+    <div class="hero-copy">
+      <p class="lead hero-sub" data-hero-sub>You know how to look after a business. Evisor helps you build yours: discover relevant prospects, prepare a thoughtful first message, price the work and turn the conversation into a signed engagement.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#contact" data-cta="hero_primary">Request V4 access</a>
+        <a class="btn btn-ghost" href="#find" data-cta="hero_secondary" data-hero-more>See it in action</a>
+      </div>
+      <p class="hero-note"><strong>V4 preview.</strong> Explore the workflow and planned offer. No payment or subscription required.</p>
+    </div>
+<script>/* Explicit intent, not inferred personal identity. */(function(){var d=document,q=new URLSearchParams(location.search),a=(q.get('angle')||'').toLowerCase(),V={
+referrals:['For bookkeepers ready for more than word of mouth',['Referrals are welcome.','They needn’t be your only plan.'],'Build a list of relevant businesses, see why each fits and prepare the next conversation. Then turn interest into a professional engagement.','find'],
+pricing:['For bookkeepers who are done second-guessing their fees',['Know what to charge.','Know why it is worth it.'],'Build a fee from your rates and the work involved. Check the floor, prepare options and give clients a proposal you can stand behind.','quote'],
+signing:['For bookkeepers who want a simpler yes',['Make it easy to say yes.','Make it easy to sign.'],'Send a professional proposal and engagement letter through one connected workflow, without making clients create an account.','sign'],
+new:['For your first practice, not your first day of expertise',['Your first client deserves','your most professional work.'],'Set up your practice, prepare your rates, explore prospects and build a client-ready engagement. One step at a time.','find'],
+leads:['For bookkeepers who value relevance over volume',['Less searching.','More reason to reach out.'],'See the evidence behind a potential client before deciding whether to unlock their details. You own the conversation.','find'],
+book:['For established practices ready to grow profitably',['A fuller client book','should mean a better business.'],'Review existing fees, prepare renewals and make the next engagement as professional as the first.','after'],
+firm:['For bookkeeping teams building a consistent client experience',['One firm.','One standard for every client.'],'Bring proposals, engagements, roles and shared client workflows together, with clear organization-wide limits.','after'],
+elsewhere:['For bookkeepers focused on profitable engagements',['Know what to charge.','Make the next yes simpler.'],'Prepare a confident quote and a professional engagement without moving your bookkeeping software. Find Clients availability will be confirmed at launch.','quote']};
+if(q.get('area')&& !['pricing','signing','book','firm'].includes(a))a='elsewhere';var v=V[a];if(!v)return;d.documentElement.setAttribute('data-angle',a);d.documentElement.setAttribute('data-focus',v[3]);d.querySelector('[data-hero-kicker]').textContent=v[0];var h=d.querySelector('[data-hero-h1]');h.textContent='';v[1].forEach(function(t){var s=d.createElement('span');s.className='ln';s.textContent=t;h.appendChild(s);h.appendChild(d.createTextNode(' '))});d.querySelector('[data-hero-sub]').textContent=v[2];d.querySelector('[data-hero-more]').setAttribute('href','#'+v[3])})();</script>
+
+    <!-- The note chain: one illustrative client, from found to signed. -->
+    <div class="chain" data-chain>
+      <article class="chain-card">
+        <div class="cc-head"><span class="cc-n" aria-hidden="true">1</span><h2 class="cc-t"><a class="cc-link" href="#find">Find<span class="sr-only">: see how Find Clients works</span></a></h2></div>
+        <div class="cc-body">
+          <div><p class="cc-name">Harbor Lane Dental Studio</p><p class="cc-meta">Strong fit · contactable · Beaverton, OR</p></div>
+          <p class="cc-why"><b>Why it’s here</b>In your area, an industry you said you want, and a published contact route.</p>
+          <p class="cc-routes cc-reveal"><span><svg aria-hidden="true"><use href="#i-phone"/></svg>Phone</span><span><svg aria-hidden="true"><use href="#i-globe"/></svg>Website</span><span><svg aria-hidden="true"><use href="#i-check"/></svg>Revealed</span></p>
+        </div>
+      </article>
+      <article class="chain-card">
+        <div class="cc-head"><span class="cc-n" aria-hidden="true">2</span><h2 class="cc-t"><a class="cc-link" href="#quote">Price<span class="sr-only">: see how quoting works</span></a></h2></div>
+        <div class="cc-body">
+          <p class="cc-lbl">Suggested monthly fee</p>
+          <p class="cc-fee"><span class="cc-big" data-count="1180">$1,180</span><span class="cc-per">/mo</span></p>
+          <p class="ok-chip"><svg aria-hidden="true"><use href="#i-check"/></svg>Clears your floor</p>
+          <p class="cc-opts"><span>Essential<b>$890</b></span><span class="is-rec">Standard<b>$1,180</b></span><span>Premium<b>$1,540</b></span></p>
+        </div>
+      </article>
+      <article class="chain-card">
+        <div class="cc-head"><span class="cc-n" aria-hidden="true">3</span><h2 class="cc-t"><a class="cc-link" href="#sign">Sign<span class="sr-only">: see how signing works</span></a></h2></div>
+        <div class="cc-body">
+          <p class="cc-doc">Engagement letter, monthly bookkeeping</p>
+          <div class="cc-pad" aria-hidden="true"><svg viewBox="0 0 260 90" preserveAspectRatio="xMidYMid meet"><path pathLength="1" d="M14 62c10-22 20-40 28-38 9 2-8 40 0 40 9 0 15-32 24-32 8 0 0 26 7 26 8 0 13-20 21-20 6 0 3 15 9 15 7 0 12-14 19-14 9 0 2 16 10 16 12 0 30-18 46-24 10-4 22-6 34-4M150 70c20-4 52-8 92-6"/></svg></div>
+          <div class="cc-signed"><p class="cc-by"><b>Maya Ortiz</b>Harbor Lane Dental, on a phone</p><p class="stamp"><svg aria-hidden="true"><use href="#i-check"/></svg>Signed</p></div>
+        </div>
+      </article>
+    </div>
+<script>/* Arm the chain before first paint so it can play once in view. If landing.js never runs, show the final state. */(function(){var c=document.querySelector('[data-chain]');if(!c||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;c.classList.add('is-armed');setTimeout(function(){if(!window.__evLanding)c.classList.remove('is-armed')},4000)})();</script>
+    <p class="chain-caption">One client, start to finish, with an illustrative business and figures.</p>
+    <aside class="cov-note" aria-label="V4 release availability" data-cov-note><p class="cov-note-h"><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-cov-h>See what V4 is designed to do.</span></p><p data-cov-b>Business discovery depends on market and provider readiness. Confirm availability before buying.</p><a href="#coverage" data-cta="hero_coverage">Check your market</a></aside>
+  </div>
+</section>
+
+<!-- ============================== YOU'RE NOT THE ONLY ONE ==============================
+     Verbatim public thread titles. Sources are listed in docs/landing-v3-copy.md. -->
+<section class="section lp-paper lp-rule-top" id="asking" data-section="asking" aria-labelledby="asking-title"><div class="wrap"><header class="ch-head"><p class="eyebrow">Built around the work you actually do</p><h2 id="asking-title" class="h2">The books aren’t the hard part. Building the business around them is.</h2><p class="lead">When referrals go quiet, when a prospect asks for a fee, when the scope grows but your invoice doesn’t — those are business problems, not bookkeeping problems. Evisor brings the client side of your practice into one connected workflow.</p></header><div class="v4-paths" aria-label="Choose the situation that sounds like yours"><a class="v4-path" href="?angle=new#find"><span>01 / Starting out</span><h3>Make the first client count.</h3><p>You have the skills. Now you need a clear place to begin, a fee you can explain and an engagement that looks established.</p><b>Build your foundations →</b></a><a class="v4-path" href="?angle=referrals#find"><span>02 / Building momentum</span><h3>Make growth less dependent on luck.</h3><p>Referrals are valuable, but waiting on them leaves too much outside your control. Choose who to approach and why.</p><b>Explore client discovery →</b></a><a class="v4-path" href="?angle=book#after"><span>03 / Running a practice</span><h3>Protect the value of your work.</h3><p>A busy client book can still be underpriced. Review fees, define scope and manage renewals without starting over.</p><b>Explore practice growth →</b></a><a class="v4-path" href="?angle=firm#after"><span>04 / Growing a team</span><h3>Give every client the same standard.</h3><p>Bring your team’s client work, permissions, templates and approvals into a consistent process.</p><b>Explore the firm workflow →</b></a></div><p class="asking-close">Keep the accounting software you already trust. Evisor is designed for the business of running your practice.</p></div></section>
+
+<!-- ============================== NOTE 1: FIND ============================== -->
+<section class="section" id="find" data-section="find" aria-labelledby="find-title">
+  <div class="wrap">
+    <header class="ch-head">
+      <p class="ch-ask"><span class="ch-n">Note 1</span>“Where do I even find clients?”</p>
+      <h2 id="find-title" class="h2">Know why a business belongs on your list.</h2>
+      <p class="lead">Choose the businesses you want to work with. Review the fit, available contact routes and missing information before deciding whether to unlock a profile. You’re choosing a potential relationship, not buying an inquiry that someone else is racing to answer.</p>
+    </header>
+
+    <figure class="wb">
+      <p class="sr-only">Illustration of the Find Clients screen in Evisor. A list of local businesses with their names masked sits on the left. On the right is the selected business: why it is here, whether demand is known, the contact routes on record, what is not known, and a Reveal button that uses one unlock.</p>
+      <div class="frame" aria-hidden="true">
+        <div class="frame-core">
+          <div class="mk-canvas mk-canvas-wb" data-mk-canvas>
+            <div class="mk-app" data-hero-mock>
+              <div class="mk-bar">
+                <svg class="mk-bar-mark"><use href="#i-mark"/></svg>
+                <span class="mk-url"><svg><use href="#i-lock"/></svg>my.evisor.app/find-clients</span>
+              </div>
+              <div class="mk-body">
+                <div class="mk-rail">
+                  <span class="mk-rail-i"><svg><use href="#i-today"/></svg></span>
+                  <span class="mk-rail-i is-on"><svg><use href="#i-find"/></svg></span>
+                  <span class="mk-rail-i"><svg><use href="#i-price"/></svg></span>
+                  <span class="mk-rail-i"><svg><use href="#i-people"/></svg></span>
+                  <span class="mk-rail-i"><svg><use href="#i-doc"/></svg></span>
+                  <span class="mk-rail-i mk-rail-end"><svg><use href="#i-gear"/></svg></span>
+                </div>
+                <div class="mk-main">
+                  <div class="mk-head">
+                    <div>
+                      <p class="mk-title">Find Clients</p>
+                      <p class="mk-desc">Review the evidence before starting a conversation.</p>
+                    </div>
+                    <span class="mk-pill">Unlocks: <b data-mk-unlocks>8</b> of 10 left this month</span>
+                  </div>
+                  <div class="mk-tabs">
+                    <span class="is-on">Lead feed</span><span>Pipeline <i>3</i></span>
+                  </div>
+                  <div class="mk-split">
+                    <div class="mk-queue">
+                      <div class="mk-qhead"><b>Opportunities</b><span>24 in batch</span></div>
+                      <div class="mk-filters"><span>All markets</span><span class="mk-ph">Postcode / ZIP</span><span>Filters</span></div>
+                      <ol class="mk-rows" data-mk-rows>
+                        <li><button type="button" tabindex="-1" class="mk-row is-sel" data-row="0"><span class="mk-sel"></span><span class="mk-rowh"><b class="mk-name" data-name="0">Ce ••••••••</b><em>Selected</em></span><span class="mk-meta">In your area · contactable · <svg><use href="#i-pin"/></svg>Lakewood · 80226</span><span class="mk-why"><b>Why it is here</b> Matches your selected area and has a published contact route.</span><span class="mk-foot"><i>Demand unknown</i>Reported routes: email, phone, website</span></button></li>
+                        <li><button type="button" tabindex="-1" class="mk-row" data-row="1"><span class="mk-sel"></span><span class="mk-rowh"><b class="mk-name" data-name="1">Ha ••••••••</b><em>Review</em></span><span class="mk-meta">Strong fit · contactable · <svg><use href="#i-pin"/></svg>Beaverton · 97005</span><span class="mk-why"><b>Why it is here</b> Every evaluable criterion matches and a contact route is published.</span><span class="mk-foot"><i>Demand unknown</i>Reported routes: phone, website</span></button></li>
+                        <li><button type="button" tabindex="-1" class="mk-row" data-row="2"><span class="mk-sel"></span><span class="mk-rowh"><b class="mk-name" data-name="2">Bl ••••••••</b><em>Review</em></span><span class="mk-meta">Potential fit · important unknowns · <svg><use href="#i-pin"/></svg>Brooklyn · 11215</span><span class="mk-why"><b>Why it is here</b> One important criterion is unknown, so this needs confirming.</span><span class="mk-foot"><i>Demand unknown</i>Reported routes: email, phone</span></button></li>
+                        <li><button type="button" tabindex="-1" class="mk-row" data-row="3"><span class="mk-sel"></span><span class="mk-rowh"><b class="mk-name" data-name="3">Pi ••••••••</b><em>Review</em></span><span class="mk-meta">Strong fit · research required · <svg><use href="#i-pin"/></svg>Fort Collins · 80521</span><span class="mk-why"><b>Why it is here</b> Every criterion matches, but no contact route is published.</span><span class="mk-foot"><i>Demand unknown</i>No contact route reported</span></button></li>
+                      </ol>
+                    </div>
+                    <div class="mk-detail" data-mk-detail>
+                      <div class="mk-dhead">
+                        <p class="mk-dname" data-d-name>Ha ••••••••</p>
+                        <p class="mk-dmeta" data-d-meta>Strong fit · contactable · Beaverton · 97005 · Lead Foundry</p>
+                      </div>
+                      <div class="mk-action" data-d-action>
+                        <p data-d-note>Uses 1 unlock. If a promised contact route fails its evidence check, that unlock is returned.</p>
+                        <button type="button" tabindex="-1" class="mk-reveal" data-d-reveal><svg><use href="#i-lock"/></svg><span>Unlock — 1 profile</span></button>
+                      </div>
+                      <div class="mk-sections">
+                        <div class="mk-sec" data-sec="why"><p class="mk-sech">Why it is here</p><p data-d-why>Every evaluable criterion matches and an approved contact route is published; no timing evidence is required.</p><ul data-d-bullets><li>Within your selected geography</li><li>Matches an industry you prefer</li><li>An approved contact route is published</li></ul></div>
+                        <div class="mk-sec" data-sec="demand"><p class="mk-sech">Demand</p><p><span class="mk-chip">Demand unknown</span> This is a fit-based match. There is no published evidence that this business is looking for a bookkeeper.</p></div>
+                        <div class="mk-sec" data-sec="reach"><p class="mk-sech" data-d-reach-h>How to reach them</p><div data-d-reach><p>Reported routes: phone, website. The values are shown after you reveal.</p></div></div>
+                        <div class="mk-sec" data-sec="unknown"><p class="mk-sech">What we don’t know</p><ul><li>No published source establishes founding or incorporation age.</li></ul></div>
+                        <div class="mk-sec" data-sec="check"><p class="mk-sech">Check before outreach</p><ul><li>Some of the evidence is old — confirm it is still current.</li></ul></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mk-toast" data-mk-toast><svg><use href="#i-check"/></svg><span>Revealed — contact details below.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note note-a" aria-hidden="true"><span class="note-tick"><svg><use href="#i-check"/></svg></span><span><b>Why it’s here</b>on every business</span></div>
+      <div class="note note-b" aria-hidden="true"><span class="note-tick"><svg><use href="#i-renew"/></svg></span><span><b>Unlock returned</b>if a promised route isn’t delivered</span></div>
+      <figcaption class="wb-caption">Find Clients in Evisor, with illustrative businesses. <span class="wb-try">Choose a business, then unlock its sample profile.</span></figcaption>
+    </figure>
+
+    <div class="promises">
+      <article class="pr-item">
+        <span class="pr-i" aria-hidden="true"><svg><use href="#i-list"/></svg></span>
+        <h3 class="h4">Relevant before abundant.</h3>
+        <p>A smaller relevant list is more useful than padded results. Review the reason for the match before committing an unlock.</p>
+      </article>
+      <article class="pr-item">
+        <span class="pr-i" aria-hidden="true"><svg><use href="#i-pin"/></svg></span>
+        <h3 class="h4">You choose the market.</h3>
+        <p>Select the area you want to serve. Review the location and business information before you reach out.</p>
+      </article>
+      <article class="pr-item">
+        <span class="pr-i" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
+        <h3 class="h4">You own the relationship.</h3>
+        <p>You choose who to approach and approve the message. Outreach preparation is not a promise of a reply or a sale.</p>
+      </article>
+    </div>
+
+    <div class="opener">
+      <div class="opener-copy">
+        <h3 class="h3">A thoughtful first message, not another cold script.</h3>
+        <p>Outreach Studio is designed to turn the prospect context into a first-message draft you can review and adapt. Start with a reason, keep your own voice and choose when to make contact.</p>
+        <p class="micro">Illustrative draft. You review the message and choose how to send it. Outreach availability depends on the plan and supported market.</p>
+      </div>
+      <figure class="opener-msg">
+        <p class="om-to">To the owner of a local business on your list</p>
+        <p>Hi, I’m [your name], a bookkeeper here in [your town]. I work with local [type of business] owners so month-end isn’t a scramble and tax time isn’t a surprise.</p>
+        <p>If that’s ever on your list, I’d be glad to take a quick look at how things are set up. No charge for a first conversation.</p>
+        <p>[Your name], [your practice]</p>
+      </figure>
+    </div>
+
+    <div class="find-grid">
+      <div class="vs-card">
+        <h3 class="h3">More context than a list of names.</h3>
+        <table class="vs">
+          <thead><tr><th scope="col"><span class="sr-only">Question</span></th><th scope="col">Lead sites</th><th scope="col" class="vs-ev">Evisor</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">How you pay</th><td data-label="Lead sites">May charge per lead</td><td class="vs-ev" data-label="Evisor">Business profile unlocks included in paid plans</td></tr>
+            <tr><th scope="row">Who else gets it</th><td data-label="Lead sites">May be shared with several firms</td><td class="vs-ev" data-label="Evisor">Nobody’s bidding. These businesses haven’t asked for quotes.</td></tr>
+            <tr><th scope="row">What you see first</th><td data-label="Lead sites">A name and a request</td><td class="vs-ev" data-label="Evisor">Why it fits, the contact routes on record, and what’s unknown</td></tr>
+            <tr><th scope="row">If a promised route isn’t delivered</th><td data-label="Lead sites">Depends on the site’s refund rules</td><td class="vs-ev" data-label="Evisor">Subject to the applicable unlock-return policy</td></tr>
+            <tr><th scope="row">Has the business asked for help?</th><td data-label="Lead sites">Yes, that’s the point</td><td class="vs-ev vs-honest" data-label="Evisor">No. You start the conversation.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cov-card" id="coverage">
+        <h3 class="h3">Which market do you serve?</h3>
+        <form class="coverage-form" data-coverage-form>
+          <label for="coverage-area" class="coverage-label">Where do you work?</label>
+          <div class="coverage-row">
+            <div class="select-wrap">
+              <select id="coverage-area" name="area" data-coverage-select>
+                <option value="">Select your state or country</option>
+              </select>
+              <svg aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+            <button class="btn btn-secondary" type="submit">Check</button>
+          </div>
+        </form>
+        <div class="coverage-result" data-coverage-result aria-live="polite"></div>
+        <p class="coverage-live">V4 market availability is being qualified. Selecting your area lets you explore the planned workflow; it is not a live coverage confirmation.</p>
+        <div class="free-block">
+          <h3 class="h4">Look before you pay.</h3>
+          <p>The planned Free plan offers masked previews in supported markets. Review first; unlocking business details is a separate choice on paid plans.</p>
+          <a class="btn btn-primary" href="#contact" data-cta="find_free">Request V4 access</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="source-line">Illustrative business records above. Find Clients uses business-listing data and other available evidence; verify details before contacting a business.</p>
+  </div>
+</section>
+
+<!-- ============================== NOTE 2: KNOW YOUR NUMBER (ink) ============================== -->
+<section class="section lp-ink quote" id="quote" data-section="quote" aria-labelledby="quote-title">
+  <div class="ink-glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="ch-head">
+      <p class="ch-ask"><span class="ch-n">Note 2</span>“What do I even charge?”</p>
+      <h2 id="quote-title" class="h2">A busy practice shouldn’t be an underpaid practice.</h2>
+      <p class="lead quote-story">You say yes to a fee. Then the real workload becomes clear: more transactions, more accounts, more questions. A small underquote repeated across your book can quietly consume the margin you worked for. Start with your rates, the scope and a fee you can explain.</p>
+    </header>
+
+    <div class="quote-grid">
+      <div class="gap-calc" data-gap>
+        <p class="gc-out" id="gc-result"><span class="gc-big" data-gc-total>$12,000<small> a year</small></span><span class="gc-txt" data-gc-txt>That’s <b>10 clients</b>, each <b>$100 a month</b> under, for a year. Illustrative annual revenue difference, before costs.</span></p>
+        <div class="gc-inputs">
+          <div class="gc-row">
+            <label class="gc-label" for="gc-clients"><span>Clients you’ll price this year</span><output for="gc-clients" data-gc-clients-out>10</output></label>
+            <input id="gc-clients" type="range" min="1" max="40" step="1" value="10" data-gc-clients aria-describedby="gc-result">
+          </div>
+          <div class="gc-row">
+            <p class="gc-label" id="gc-gap-label"><span>Each one underquoted by</span></p>
+            <div class="seg" role="radiogroup" aria-labelledby="gc-gap-label" data-gc-gap>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="50">$50/mo</button>
+              <button type="button" role="radio" aria-checked="true" tabindex="0" data-v="100">$100/mo</button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="200">$200/mo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figure class="pane-fig">
+        <p class="sr-only">The pricing screen in Evisor: a suggested monthly fee of $1,180 that clears your floor, with Essential, Standard and Premium options to present.</p>
+        <div class="frame" aria-hidden="true">
+          <div class="frame-core">
+            <div class="stage-bar"><svg class="mk-bar-mark"><use href="#i-mark"/></svg><span class="stage-url">my.evisor.app/pricing</span></div>
+            <div class="mk-canvas pane-canvas" data-mk-canvas>
+              <div class="pane-box is-live">
+                <div class="p-price">
+                      <p class="p-kicker">Working estimate · Harbor Lane Dental Studio</p>
+                      <div class="pp-fee">
+                        <div><p class="p-lbl">Suggested monthly fee (USD)</p><p class="pp-big tnum">$1,180<small>/mo</small></p></div>
+                        <div><p class="p-lbl">One-off work (USD)</p><p class="pp-mid tnum">$1,450</p></div>
+                        <span class="p-floor"><svg><use href="#i-check"/></svg>Clears your floor</span>
+                      </div>
+                      <div class="p-tabs"><span>Breakdown</span><span class="is-on">Client Quote</span><span>Defend the Price</span></div>
+                      <div class="p-opts">
+                        <div class="p-opt"><p>Essential</p><b class="tnum">$890<small>/mo</small></b><span>Core monthly bookkeeping</span></div>
+                        <div class="p-opt is-rec"><i>Recommended</i><p>Standard</p><b class="tnum">$1,180<small>/mo</small></b><span>Bookkeeping, payroll, reporting</span></div>
+                        <div class="p-opt"><p>Premium</p><b class="tnum">$1,540<small>/mo</small></b><span>Full service with advisory</span></div>
+                      </div>
+                      <div class="p-foot"><span>Effective rate: $88/hr over ~160 hrs/yr · target $95 · floor $60</span><span class="p-btn">Use in proposal<svg><use href="#i-arrow"/></svg></span></div>
+                      <p class="p-note">Working estimate — not a sent or final offer.</p>
+                    </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="pane-cap">The pricing calculator in Evisor. Figures are illustrative.</figcaption>
+      </figure>
+    </div>
+
+    <ul class="steps4" aria-label="How Evisor works out a fee">
+      <li><b>Set your rates once.</b>Your target and floor rates. They’re private, and never shown to a client.</li>
+      <li><b>Describe the job.</b>The state of the books, transactions, payroll, catch-up.</li>
+      <li><b>Get your number.</b>A suggested monthly fee, plus three options to present.</li>
+      <li class="is-key"><b>Never quote blind.</b>Price below your floor and Evisor stops to check with you first.</li>
+    </ul>
+    <div class="section-cta">
+      <a class="btn btn-primary" href="#contact" data-cta="quote">Request V4 access</a>
+      <p class="micro">The fee breakdown and floor check are on every plan, including Free.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== NOTE 3: GET IT SIGNED ============================== -->
+<section class="section lp-paper lp-rule-top" id="sign" data-section="sign" aria-labelledby="sign-title">
+  <div class="wrap">
+    <header class="ch-head">
+      <p class="ch-ask"><span class="ch-n">Note 3</span>“Can you send me something?”</p>
+      <h2 id="sign-title" class="h2">Turn a good conversation into a clear engagement.</h2>
+      <p class="lead">When a prospect asks for something in writing, turn the quote into a professional proposal and engagement letter. Your client opens the link and signs on their device. Your scope and fee are documented from the start.</p>
+    </header>
+
+    <div class="sign-grid">
+      <div class="sign-demo">
+        <div class="sign-stage">
+          <div class="phone" data-sign-phone>
+            <div class="phone-in brand-firm">
+              <div class="pr-mast"><span class="pr-logo" aria-hidden="true">NB</span><span>Northfield Bookkeeping</span></div>
+              <p class="pr-kick">Please review and sign · from Northfield Bookkeeping</p>
+              <p class="pr-h">Engagement Letter — Monthly Bookkeeping</p>
+              <div class="sg-card">
+                <p class="sg-as">You are signing as Maya Ortiz.</p>
+                <div class="sg-seg" aria-hidden="true"><span class="is-on">Draw</span><span>Upload</span><span>Camera</span></div>
+                <button type="button" class="sg-pad" data-sign-pad aria-label="Tap to sign this example engagement letter">
+                  <svg class="sg-ink" viewBox="0 0 260 90" aria-hidden="true"><path pathLength="1" d="M14 62c10-22 20-40 28-38 9 2-8 40 0 40 9 0 15-32 24-32 8 0 0 26 7 26 8 0 13-20 21-20 6 0 3 15 9 15 7 0 12-14 19-14 9 0 2 16 10 16 12 0 30-18 46-24 10-4 22-6 34-4M150 70c20-4 52-8 92-6"/></svg>
+                  <span class="sg-tap" aria-hidden="true">Tap to sign</span>
+                </button>
+                <p class="sg-check"><span class="sg-box" aria-hidden="true"><svg><use href="#i-check"/></svg></span>I have read and agree to this engagement letter and the disclosure above, and I consent to sign electronically.</p>
+                <span class="sg-btn" aria-hidden="true">Sign &amp; Submit</span>
+              </div>
+              <div class="sg-done" data-sign-done aria-hidden="true">
+                <span class="sg-done-i"><svg><use href="#i-check"/></svg></span>
+                <b>All parties have signed!</b>
+                <span>Thank you, Maya Ortiz. A signed copy has been sent to maya@harborlane.example.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="sign-hint" data-sign-hint aria-live="polite">This is what your client sees. Tap the box to sign it yourself.</p>
+      </div>
+
+      <ul class="sign-points">
+        <li><span class="sp-i" aria-hidden="true"><svg><use href="#i-doc"/></svg></span><div><h3 class="h4">They accept, then they sign</h3><p>The proposal is accepted with their name. On Growth, the engagement letter fills itself from it.</p></div></li>
+        <li><span class="sp-i" aria-hidden="true"><svg><use href="#i-bell"/></svg></span><div><h3 class="h4">Evisor does the chasing</h3><p>On eligible plans, schedule follow-ups instead of relying on your memory.</p></div></li>
+        <li><span class="sp-i" aria-hidden="true"><svg><use href="#i-people"/></svg></span><div><h3 class="h4">Both partners can sign</h3><p>Co-signers on every plan, so a couple or two business partners sign the same letter.</p></div></li>
+        <li><span class="sp-i" aria-hidden="true"><svg><use href="#i-eye"/></svg></span><div><h3 class="h4">Know when they’ve looked</h3><p>On paid plans, get notified when a client opens your proposal or letter.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="sign-rec">
+      <div class="cert" aria-hidden="true">
+        <p class="cert-h">Signature certificate</p>
+        <dl>
+          <div><dt>Document</dt><dd>Engagement Letter — Monthly Bookkeeping</dd></div>
+          <div><dt>Signed by</dt><dd>Maya Ortiz</dd></div>
+          <div><dt>Signed with</dt><dd>Northfield Bookkeeping</dd></div>
+          <div><dt>Signed on (UTC)</dt><dd class="tnum">21 October 2026 at 2:32 PM UTC</dd></div>
+          <div><dt>Signed from IP</dt><dd class="tnum">203.0.113.24</dd></div>
+          <div><dt>Consent</dt><dd>Electronic-signature disclosure accepted</dd></div>
+        </dl>
+        <p class="cert-foot">The details your client receives by email after signing. Illustrative values.</p>
+      </div>
+      <div>
+        <h3 class="h3">Built to be trusted with signatures.</h3>
+        <ul class="rec-list" style="margin-top:16px">
+          <li><svg aria-hidden="true"><use href="#i-hash"/></svg><span><b>A record of what was signed.</b> Each signature is stored with the disclosure shown, a SHA-256 fingerprint of the document, the signer’s IP address and the UTC time.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-lock"/></svg><span><b>Signed means final.</b> Signed letters and accepted proposals can’t be edited afterwards. Changes happen in a new draft.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-key"/></svg><span><b>Encrypted where it matters.</b> Signatures and signed or accepted PDFs are encrypted, and each firm’s data is kept separate from every other firm’s.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-shield"/></svg><span><b>Two-factor sign-in.</b> Turn on an authenticator app and Evisor asks for a 6-digit code each time you sign in.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-download"/></svg><span><b>Your records stay yours.</b> Export your data from Settings, up to once a day.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal-foot"><p class="small">Electronic signatures are not suitable for every type of document or jurisdiction. Review the applicable requirements before sending.</p><p class="trust-links"><a href="https://my.evisor.app/trust" data-link="trust">Trust</a><a href="https://my.evisor.app/dpa" data-link="dpa">Data processing agreement</a><a href="https://my.evisor.app/subprocessors" data-link="subprocessors">Subprocessors</a><a href="https://my.evisor.app/electronic-signature-disclosure" data-link="esignDisclosure">E-signature disclosure</a></p></div>
+  </div>
+</section>
+
+<!-- ============================== AFTER THE YES ============================== -->
+<section class="section" id="after" data-section="after" aria-labelledby="after-title">
+  <div class="wrap">
+    <header class="ch-head">
+      <h2 id="after-title" class="h2">After they say yes, it’s all still here.</h2>
+      <p class="lead">The proposal, the letter, the onboarding and next year’s renewal stay on one client record. No spreadsheet, no Word template, no separate signing app.</p>
+    </header>
+
+    <div class="after-grid">
+      <article class="after-panel">
+        <div>
+          <h3 class="h3">One checklist link, not twelve emails.</h3>
+          <p>Software access, statements, prior returns, a kickoff call. Your client ticks each item off, and you see their progress.</p>
+        </div>
+        <p class="sr-only">Illustration of a client’s onboarding checklist in the bookkeeper’s branding, with two of five items done.</p>
+        <div class="frame" aria-hidden="true">
+          <div class="frame-core">
+            <div class="mk-canvas pane-canvas" data-mk-canvas>
+              <div class="pane-box">
+                <div class="p-onb brand-firm">
+                      <div class="pr-mast"><span class="pr-logo">NB</span><span>Northfield Bookkeeping · Onboarding for Maya Ortiz</span></div>
+                      <p class="onb-h">Your onboarding checklist</p>
+                      <p class="onb-intro">Northfield Bookkeeping needs a few things to get started. Mark each item once you have done it — your progress saves as you go.</p>
+                      <div class="onb-prog"><div><b>Progress</b><span class="tnum" data-onb-count>2 of 5 done</span></div><span class="onb-bar"><i data-onb-bar></i></span><p data-onb-next>Next: Provide prior-year financial statements or tax return</p></div>
+                      <ul class="onb-list" data-onb-list>
+                        <li class="is-done"><span class="onb-box"><svg><use href="#i-check"/></svg></span>Grant access to bookkeeping software<em>Done · 21 Oct</em></li>
+                        <li class="is-done"><span class="onb-box"><svg><use href="#i-check"/></svg></span>Share bank and credit card statements<em>Done · 21 Oct</em></li>
+                        <li><span class="onb-box"><svg><use href="#i-check"/></svg></span>Provide prior-year financial statements or tax return<em>Still to do</em></li>
+                        <li><span class="onb-box"><svg><use href="#i-check"/></svg></span>Confirm services, pricing and billing details<em>Still to do</em></li>
+                        <li><span class="onb-box"><svg><use href="#i-check"/></svg></span>Schedule a kickoff call<em>Still to do</em></li>
+                      </ul>
+                    </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="after-panel">
+        <div>
+          <h3 class="h3">Review fees before another year goes by.<span class="plan-chip">Growth</span></h3>
+          <p>Twelve months after signing, each letter comes up for review. Choose a fee change, preview it, and prepare every renewal as a draft you check before it goes.</p>
+        </div>
+        <p class="sr-only">Illustration of the renewals screen, with two letters selected for a 5% fee increase, prepared as drafts.</p>
+        <div class="frame" aria-hidden="true">
+          <div class="frame-core">
+            <div class="mk-canvas pane-canvas" data-mk-canvas>
+              <div class="pane-box">
+                <div class="p-ren">
+                      <p class="ren-h">Renewals &amp; book review</p>
+                      <p class="ren-d">Review the scope and fee each client actually signed, decide deliberately, and prepare the next agreement as a draft. The signed original is never changed.</p>
+                      <div class="ren-strip"><span><b>1</b>Overdue</span><span><b>3</b>Due in 60 days</span><span><b>6</b>Upcoming</span><span><b>4</b>Completed</span></div>
+                      <div class="ren-table">
+                        <div class="ren-row ren-th"><span></span><span>Client</span><span>Current signed scope</span><span>Proposed</span><span>Due</span></div>
+                        <div class="ren-row is-sel"><span class="ren-cb"><svg><use href="#i-check"/></svg></span><span>Harbor Lane Dental</span><span class="tnum">3 services · $1,180/mo</span><span class="tnum ren-new" data-ren="1180">$1,239/mo</span><span class="tnum">12 Nov</span></div>
+                        <div class="ren-row is-sel"><span class="ren-cb"><svg><use href="#i-check"/></svg></span><span>Oakline Dental</span><span class="tnum">2 services · $640/mo</span><span class="tnum ren-new" data-ren="640">$672/mo</span><span class="tnum">28 Nov</span></div>
+                        <div class="ren-row"><span class="ren-cb"></span><span>Pinecrest Landscaping</span><span class="tnum">2 services · $520/mo</span><span class="muted">Not decided</span><span class="tnum">9 Dec</span></div>
+                      </div>
+                      <div class="ren-bulk"><span>2 letters selected · Fee decision</span><span class="ren-sel">Propose % increase</span><span class="ren-sel tnum">5%</span><span class="ren-btn">Prepare renewal drafts</span></div>
+                    </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="pay-band">
+      <div class="pay-num">
+        <p class="pay-big tnum">100%</p>
+        <p class="pay-cap">of your fee stays yours</p>
+      </div>
+      <div class="pay-copy">
+        <h3 class="h3">Get paid directly. Evisor takes no cut.</h3>
+        <p>On paid plans, your own Stripe, PayPal or GoCardless link appears once a client accepts or signs. They pay you, not us, straight into your own account.</p>
+        <p class="micro">Your payment provider’s usual processing fees apply. Evisor never touches the money.</p>
+      </div>
+      <ol class="pay-flow" aria-label="How a client pays you">
+        <li><span class="pf-i" aria-hidden="true"><svg><use href="#i-pen"/></svg></span><b>Your client signs</b><span>or accepts the proposal</span></li>
+        <li><span class="pf-i" aria-hidden="true"><svg><use href="#i-card"/></svg></span><b>They pay through your link</b><span>Stripe, PayPal or GoCardless</span></li>
+        <li class="is-you"><span class="pf-i" aria-hidden="true"><svg><use href="#i-check"/></svg></span><b>It lands in your account</b><span>Evisor’s cut: $0</span></li>
+      </ol>
+    </div>
+
+    <div class="after-tiles">
+      <article class="tile">
+        <div class="tile-vis tile-vis-brand">
+          <div class="brand-swatches" role="group" aria-label="Try a brand color"><button type="button" aria-pressed="true" style="--c:#2f5d50" data-swatch="#2f5d50"><span class="sr-only">Green</span></button><button type="button" aria-pressed="false" style="--c:#7a3b2e" data-swatch="#7a3b2e"><span class="sr-only">Rust</span></button><button type="button" aria-pressed="false" style="--c:#1f4e79" data-swatch="#1f4e79"><span class="sr-only">Navy</span></button><button type="button" aria-pressed="false" style="--c:#5b4a8b" data-swatch="#5b4a8b"><span class="sr-only">Plum</span></button></div>
+          <div class="brand-page" aria-hidden="true" data-brand-page><span class="bp-mast"><span class="bp-logo">NB</span>Northfield Bookkeeping</span><span class="bp-btn">Accept proposal</span></div>
+        </div>
+        <h3 class="h4">Your brand, not ours</h3>
+        <p>Your color on every client page, on every plan. On paid plans, your logo too, and no Evisor footer.</p>
+      </article>
+      <article class="tile">
+        <div class="tile-vis" aria-hidden="true"><div class="sheet"><p class="sheet-file">clients.csv</p><div class="sheet-grid"><b>Name</b><b>Email</b><b>Business</b><span>Maya Ortiz</span><span>maya@…</span><span>Harbor Lane Dental</span><span>Dan Reyes</span><span>dan@…</span><span>Oakline Dental</span></div></div></div>
+        <h3 class="h4">Bring your current clients</h3>
+        <p>Import your client list from a spreadsheet and paper them properly. How many clients you can add depends on your plan.</p>
+      </article>
+      <article class="tile">
+        <div class="tile-vis" aria-hidden="true"><div class="juris juris-lg"><span>US</span><span>UK</span><span>AU</span><span>CA</span><span>NZ</span></div></div>
+        <h3 class="h4">Letters that know where you work</h3>
+        <p>Clauses and wording adapt for the US, UK, Australia, Canada and New Zealand.</p>
+      </article>
+    </div>
+    <p class="after-note"><svg aria-hidden="true"><use href="#i-dash"/></svg><span>Evisor doesn’t do the books, tasks or time tracking. Keep QuickBooks or Xero and your practice tool; Evisor handles the client side.</span></p>
+  </div>
+</section>
+
+<!-- ============================== STRAIGHT TALK ============================== -->
+<section class="section lp-paper lp-rule-top" id="straight" data-section="straight" aria-labelledby="straight-title"><div class="wrap"><header class="ch-head"><p class="eyebrow">Your practice. Your decisions.</p><h2 id="straight-title" class="h2">Professional tools should make you more independent, not less.</h2><p class="lead">The goal is a repeatable client process that belongs to you, from choosing a prospect to protecting the scope of an engagement.</p></header><div class="v4-paths"><div class="v4-path"><span>Control</span><h3>Choose the next step.</h3><p>Review business details, pricing and draft communications before making a commitment. You decide what goes out in your name.</p></div><div class="v4-path"><span>Clarity</span><h3>Know the cost before you act.</h3><p>Plan limits and prices are written down. Unlocks provide business details, not guaranteed customers or replies.</p></div><div class="v4-path"><span>Continuity</span><h3>Keep your client relationship yours.</h3><p>Keep your bookkeeping software, your professional judgment and your client relationships. Evisor helps organize the commercial workflow around them.</p></div><div class="v4-path"><span>Support</span><h3>Talk to the team.</h3><p>Questions about fit, pricing or the V4 release? Write to <a href="mailto:hello@evisor.app">hello@evisor.app</a>.</p></div></div><p class="small">Product illustrations on this page are examples, not customer testimonials or live prospect records. <a href="https://my.evisor.app/trust">Review the current trust information.</a></p></div></section>
+
+<!-- ============================== PRICING ============================== -->
+<section class="section pricing" id="pricing" data-section="pricing" aria-labelledby="pricing-title">
+  <div class="wrap">
+    <div class="section-head center">
+      <h2 id="pricing-title" class="h2">Choose the plan that fits the practice you’re building.</h2>
+      <p class="lead">Free to begin. Solo when you’re ready for professional tools. Growth when the client book expands. Firm when you need a shared workflow. These are approved V4 new-customer prices; checkout is not open from this preview.</p>
+    </div>
+
+    <div class="finder" data-finder>
+      <p class="finder-q" id="finder-q">Which one is you?</p>
+      <div class="finder-opts" role="group" aria-labelledby="finder-q">
+        <button type="button" aria-pressed="false" data-finder-pick="starter"><b>Building your first book</b><span>Under 10 clients</span></button>
+        <button type="button" aria-pressed="false" data-finder-pick="practice"><b>Running a practice</b><span>10–40 clients</span></button>
+        <button type="button" aria-pressed="false" data-finder-pick="firm"><b>More than one of you</b><span>A team, one client book</span></button>
+      </div>
+    </div>
+
+    <div class="billing">
+      <div class="toggle" role="radiogroup" aria-label="Billing period" data-billing>
+        <button type="button" role="radio" aria-checked="true" data-billing-opt="annual">Annual <span class="save" data-save-label>Save up to 26%</span></button>
+        <button type="button" role="radio" aria-checked="false" data-billing-opt="monthly">Monthly</button>
+        <span class="toggle-thumb" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="plans" data-plans>
+      <!-- Rendered from assets/v3/config.js. Static fallback for no-JS readers: -->
+      <noscript>
+        <div class="plans-fallback"><p><strong>Free</strong> — $0. 3 active clients; 3 combined document sends per month.</p><p><strong>Solo</strong> — $39/mo or $348/yr ($29/mo equivalent). 10 business profile unlocks / month; 10 active clients; 20 combined document sends / month.</p><p><strong>Growth</strong> — $89/mo or $828/yr ($69/mo equivalent). 40 business profile unlocks / month; 40 active clients; 60 combined document sends / month.</p><p><strong>Firm</strong> — $179/mo or $1,668/yr ($139/mo equivalent). 100 business profile unlocks / month, shared; Unlimited active clients; 150 combined document sends / month, shared.</p><p>V4 preview: <a href="#contact">Request access information</a>.</p></div>
+      </noscript>
+    </div>
+
+    <ul class="factstrip risk" aria-label="What you're not risking">
+      <li><svg aria-hidden="true"><use href="#i-card"/></svg>No card to start</li>
+      <li><svg aria-hidden="true"><use href="#i-today"/></svg>Cancel any time</li>
+      <li><svg aria-hidden="true"><use href="#i-renew"/></svg>Clear business unlock allowances</li>
+      <li><svg aria-hidden="true"><use href="#i-download"/></svg>Export your data from Settings</li>
+    </ul>
+
+    <div class="pricing-tools">
+      <div class="roi" data-roi>
+        <label class="roi-label" for="roi-fee">What would one new client pay you a month?</label>
+        <div class="roi-row">
+          <output class="roi-fee tnum" for="roi-fee" data-roi-fee>$400</output>
+          <input id="roi-fee" type="range" min="150" max="2000" step="25" value="400" data-roi-input aria-describedby="roi-out">
+        </div>
+        <div class="roi-bars" aria-hidden="true">
+          <p class="roi-bar"><span>One client, a year</span><i><b data-roi-bar-client></b></i><span data-roi-v-client>$4,800</span></p>
+          <p class="roi-bar is-cost"><span>Growth, a year</span><i><b data-roi-bar-cost style="--w:17%"></b></i><span data-roi-v-cost>$828</span></p>
+        </div>
+        <p class="roi-out" id="roi-out" data-roi-out>$400 a month is <b class="tnum">$4,800</b> a year. Growth, billed annually, is <b class="tnum">$828</b> a year. <span class="roi-x">Annual revenue is <b class="tnum">5.8×</b> the annual plan fee. Before costs; not a forecast.</span></p>
+      </div>
+    </div>
+
+    <div class="plan-notes">
+      <p><svg aria-hidden="true"><use href="#i-check"/></svg>Prices in US dollars. Sales tax or VAT, where it applies, is added at checkout.</p>
+      <p><svg aria-hidden="true"><use href="#i-check"/></svg>Monthly document sends are a single combined allowance for proposals and engagement letters. Firm document sends and business unlocks are shared across the organization.</p>
+      <p><svg aria-hidden="true"><use href="#i-check"/></svg>Cancel any time; your plan runs to the end of the period you’ve paid for. Fees generally aren’t refunded once a period starts, which is why Free has no time limit: try what matters before you pay. <a href="https://my.evisor.app/refund-policy" data-link="refunds">Refund policy</a></p>
+    </div>
+
+    </div></section>
+
+<!-- ============================== FAQ ============================== -->
+<section class="section lp-paper lp-rule-top" id="faq" data-section="faq" aria-labelledby="faq-title"><div class="wrap faq-grid"><div class="faq-side"><h2 id="faq-title" class="h2">The questions worth asking.</h2><p class="body">Still deciding if Evisor fits your practice? <a href="#contact">Ask the team.</a></p></div><div class="faq-list"><details class="faq" data-faq-id="free"><summary><span>Can I start without paying?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>The planned Free plan has no time limit or payment card requirement: 3 active clients, 3 combined monthly document sends, pricing and e-signatures, plus masked business previews in supported markets. Paid plans include business profile unlocks.</p></div></details><details class="faq" data-faq-id="clients"><summary><span>Are these people already looking for a bookkeeper?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Not necessarily. Find Clients identifies potential businesses using available evidence. It is not an inbound request marketplace. You review the information and choose whether to begin a conversation; no reply or signed client is guaranteed.</p></div></details><details class="faq" data-faq-id="coverage"><summary><span>Does Find Clients work in my area?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Market availability for V4 is subject to release and provider qualification. Use the market selector to tell us where you operate; it does not confirm launch availability.</p></div></details><details class="faq" data-faq-id="contact"><summary><span>Will Evisor write or send my outreach?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Outreach Studio is designed to help prepare a personalized first-message draft and organize the next step. Review and adapt the content, then choose how to contact the business in accordance with applicable rules. Availability is plan- and market-dependent.</p></div></details><details class="faq" data-faq-id="rates"><summary><span>How does pricing help if I am not sure what to charge?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Set your rates and floor, describe the job and use the estimate to review a suggested fee and options. You decide the final price and scope.</p></div></details><details class="faq" data-faq-id="existing"><summary><span>Do I have to move from QuickBooks or Xero?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>No. Evisor is designed for the client side of the practice, not the accounting ledger. Keep your accounting software.</p></div></details><details class="faq" data-faq-id="client_app"><summary><span>Do clients need an Evisor account to sign?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>The illustrated workflow uses a client-facing link so a client can read and sign without creating an Evisor account. The document must be suitable for electronic signing in your jurisdiction.</p></div></details><details class="faq" data-faq-id="practice_vs_starter"><summary><span>How do Solo and Growth differ?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Solo includes 10 active clients, 20 combined document sends and 10 business unlocks per month. Growth includes 40 active clients, 60 sends and 40 unlocks, plus renewals, scheduled follow-ups and additional pricing and practice tools.</p></div></details><details class="faq" data-faq-id="firm"><summary><span>How does the Firm plan work?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>Firm includes 3 team members, unlimited active clients, 150 combined monthly document sends and 100 monthly business unlocks shared by the organization. Additional team members are available by request.</p></div></details><details class="faq" data-faq-id="activation"><summary><span>Can I subscribe to V4 now?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="faq-a"><p>This is the V4 landing-page preview. The new-customer offer is shown for review; payments and V4 access are not activated from this page. Request release information below.</p></div></details></div></div></section>
+
+<!-- ============================== FINAL CTA ============================== -->
+<section class="section lp-ink final" id="start-now" data-section="final_cta" aria-labelledby="final-title"><div class="ink-glow ink-glow-center" aria-hidden="true"></div><svg class="final-mark" aria-hidden="true"><use href="#i-mark"/></svg><div class="wrap final-inner"><h2 id="final-title" class="display final-h">Build a practice that works for you, too.</h2><p class="lead">You already do meaningful work for your clients. Give the business around that work the same care.</p><ul class="monday"><li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A clearer idea of who you want to work with.</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A fee and scope you can stand behind.</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A professional next step for every client.</span></li></ul><div class="cta-row"><a class="btn btn-primary" href="#contact" data-cta="final_primary">Request V4 access</a><a class="btn btn-secondary" href="#pricing" data-cta="final_pricing">Explore plans</a></div><p class="micro final-note">No payment. Request release information.</p><p class="first20-h">Your guided first steps in V4</p><ol class="first20"><li><span class="f20-min">01</span><b>Set up your practice</b><span>Introduce your firm and choose where to begin.</span></li><li><span class="f20-min">02</span><b>Define your offer</b><span>Set preferences and explore your pricing.</span></li><li><span class="f20-min">03</span><b>Try a sample engagement</b><span>Learn the workflow with guided steps.</span></li><li><span class="f20-min">04</span><b>Take the next step</b><span>Choose an eligible real client action when ready.</span></li></ol></div></section>
+
+<!-- ============================== CONTACT ============================== -->
+<section class="section section-tight" id="contact" data-section="contact" aria-labelledby="contact-title">
+  <div class="wrap contact-grid">
+    <div>
+      <h2 id="contact-title" class="h2">Ask a person.</h2>
+      <p class="lead">Tell us where you are in your practice and what you want to accomplish. Ask about the V4 release, market availability or team plans. No payment is taken here.</p>
+      <p class="body contact-mail"><svg aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:hello@evisor.app">hello@evisor.app</a></p>
+    </div>
+    <form class="contact-form" data-contact-form novalidate>
+      <div class="field"><label for="cf-name">Your name</label><input id="cf-name" name="name" type="text" autocomplete="name" required></div>
+      <div class="field"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="cf-message">How can we help?</label><textarea id="cf-message" name="message" rows="4" required></textarea></div>
+      <button class="btn btn-primary" type="submit" data-contact-submit>Request information</button>
+      <p class="form-status" data-contact-status role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/v4/" class="brand" aria-label="Evisor home"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg><span class="brand-word">Evisor</span></a>
+        <p class="small">The client side of your bookkeeping practice. V4 release preview.</p>
+        <p class="small"><a href="mailto:hello@evisor.app">hello@evisor.app</a></p>
+      </div>
+      <nav aria-label="Product" class="footer-col">
+        <p class="footer-h">Product</p>
+        <a href="#find">Find clients</a>
+        <a href="#quote">Quoting</a>
+        <a href="#sign">Signing</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact" data-cta="footer">Request V4 access</a>
+      </nav>
+      <nav aria-label="Legal" class="footer-col">
+        <p class="footer-h">Legal &amp; trust</p>
+        <a href="https://my.evisor.app/privacy" data-link="privacy">Privacy Policy</a>
+        <a href="https://my.evisor.app/terms" data-link="terms">Terms of Service</a>
+        <a href="https://my.evisor.app/cookie-policy" data-link="cookies">Cookie Policy</a>
+        <button type="button" class="footer-btn" data-cookie-settings>Cookie settings</button>
+        <a href="https://my.evisor.app/refund-policy" data-link="refunds">Refund Policy</a>
+        <a href="https://my.evisor.app/acceptable-use" data-link="acceptableUse">Acceptable Use</a>
+        <a href="https://my.evisor.app/trust" data-link="trust">Trust</a>
+      </nav>
+    </div>
+    <div class="footer-base">
+      <p>© 2026 Evisor. All rights reserved.</p>
+      <p><a href="/">Current Evisor website</a> · V4 preview</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Floating CTA on phones: appears after Note 1, steps aside near pricing, the final CTA and contact. -->
+<div class="dock" data-dock aria-hidden="true">
+  <p class="dock-txt"><b data-dock-txt>Find your next clients.</b> <span>V4 preview.</span></p>
+  <a class="btn btn-primary btn-sm" href="#contact" data-cta="dock" tabindex="-1">Request V4 access</a>
+</div>
+
+<div id="cookie-consent" role="dialog" aria-modal="false" aria-labelledby="cc-title" aria-describedby="cc-desc" hidden>
+  <p><strong id="cc-title">Analytics cookies</strong><span id="cc-desc">We use Google Analytics to understand how visitors use this site. It only loads if you accept. Necessary cookies for the site to work are always on. See our <a href="https://my.evisor.app/cookie-policy" target="_blank" rel="noopener noreferrer">Cookie Policy</a>.</span></p>
+  <div class="cc-actions"><button type="button" class="cc-reject" data-choice="denied">Reject analytics</button><button type="button" class="cc-accept" data-choice="granted">Accept analytics</button></div>
+</div>
+<script>/* show the consent banner at first paint when no choice is stored; landing.js wires the buttons */(function(){var v=null;try{v=localStorage.getItem('evisor_analytics_consent')}catch(e){}if(v!=='granted'&&v!=='denied'){document.getElementById('cookie-consent').hidden=false;document.documentElement.classList.add('cc-open')}})();</script>
+
+</body>
+</html>
