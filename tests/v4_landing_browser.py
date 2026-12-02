@@ -1,0 +1,59 @@
+"""Synthetic browser checks. No external submissions or analytics."""
+from playwright.sync_api import sync_playwright
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
+Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}/v4/'
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    for width,height,reduced in [(1440,900,'no-preference'),(390,844,'no-preference'),(768,900,'reduce')]:
+        page=browser.new_page(viewport={'width':width,'height':height},reduced_motion=reduced)
+        errors=[]
+        page.on('pageerror',lambda e: errors.append(str(e)))
+        page.route('**/*',lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())
+        page.add_init_script("localStorage.setItem('evisor_analytics_consent','denied')")
+        page.goto(base,wait_until='domcontentloaded')
+        page.wait_for_function("window.__evLandingReady === true && document.documentElement.dataset.v4Experience === 'ready'")
+        assert page.locator('.plan').count()==4
+        assert page.locator('#plan-starter [data-amt]').inner_text()=='$39'
+        page.locator('[data-billing-opt=annual]').click()
+        assert page.locator('#plan-starter [data-amt]').inner_text()=='$29'
+        assert page.locator('#plan-firm [data-amt]').inner_text()=='$139'
+        page.locator('[data-billing-opt=monthly]').click()
+        assert page.locator('#plan-practice [data-amt]').inner_text()=='$89'
+        page.locator('[data-gc-clients]').evaluate("(el)=>{el.value='12';el.dispatchEvent(new Event('input',{bubbles:true}))}")
+        assert '$14,400' in page.locator('[data-gc-total]').inner_text()
+        page.locator('[data-gc-gap] [data-v="200"]').click()
+        assert '$28,800' in page.locator('[data-gc-total]').inner_text()
+        page.locator('[data-roi-input]').evaluate("(el)=>{el.value='800';el.dispatchEvent(new Event('input',{bubbles:true}))}")
+        assert '$9,600' in page.locator('[data-roi-out]').inner_text()
+        page.locator('[data-swatch="#1f4e79"]').click()
+        assert page.locator('[data-brand-page]').evaluate("(el)=>el.style.getPropertyValue('--firm')")=='#1f4e79'
+        page.locator('[data-v4-persona-pick="2"]').click()
+        assert page.locator('[data-v4-persona-panel="2"]').is_visible()
+        page.locator('[data-v4-stage="1"]').click()
+        assert page.locator('[data-v4-panel="1"]').is_visible()
+        page.locator('[data-v4-next]').click()
+        assert page.locator('[data-v4-panel="2"]').is_visible()
+        page.locator('[data-coverage-select]').select_option('US-NY')
+        assert 'New York' in page.locator('[data-coverage-result]').inner_text()
+        page.locator('[data-sign-pad]').click()
+        page.wait_for_function("document.querySelector('[data-sign-done]').classList.contains('is-on')")
+        page.locator('[data-sign-replay]').click()
+        assert not page.locator('[data-sign-done]').evaluate("(e)=>e.classList.contains('is-on')")
+        page.locator('#plan-starter [data-cta]').click()
+        assert 'Solo' in page.locator('#cf-message').input_value()
+        page.evaluate("window.scrollTo(0,1000)")
+        page.wait_for_function("document.querySelector('[data-nav]').classList.contains('is-scrolled')")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
+        if width==390:
+            page.locator('[data-menu-toggle]').click()
+            assert page.locator('[data-menu]').is_visible()
+            page.keyboard.press('Escape')
+            assert page.locator('[data-menu]').is_hidden()
+        assert not errors, errors
+        print(f'PASS {width}x{height} {reduced}: core init, pricing, calculators, brand colors, persona, tour, coverage, signing, CTA, nav, no overflow')
+        page.close()
+    browser.close()
+server.shutdown()
