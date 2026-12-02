@@ -31,3 +31,6 @@ Hero positions first-client acquisition directly, with published regional bounda
 
 ## Edge-connected motion and copy refinement (m)
 Two cubic Bézier paths directly attach to measured card edges, horizontal on desktop and vertical on mobile. Ports, blue/green progressive stroke and moving highlight synchronize with the 10-second workflow. No hero playback controls; footer motion preference retained. Reinstated referral copy and explicit paid contact-details qualifier, US positioning, state-interest prompt, shorter metadata, active-document matrix note. Replaced duplicate underquote controls with a static example linking to the unified scenario planner (preloads 10 clients, $400 fee, 25% increase, no new clients = $12,000 annual difference). No fabricated founder or social proof, no guarantee of lead replacement or email delivery. Research: NN/g Role of Animation and Motion in UX; W3C WCAG 2.2.2. Original root remains unchanged.
+
+## Rendered-screen refinement (n)
+Inspected Chromium screenshots 1440x900 initial and loop, plus 390x844 initial. Curves attach correctly. Reduced top spacing, shortened eyebrow and body, aligned coverage card centrally, tightened mobile CTA row and headline wrapping. Kept regional and paid-contact qualifiers. Cache-bumped all references to n. Additional QA screenshot of active curved connector and mobile workflow.

@@ -40,7 +40,10 @@ with sync_playwright() as p:
             page.wait_for_function("document.querySelector('[data-chain]').classList.contains('hero-loop-running')")
             if width==1440:
                 page.wait_for_function("Number(document.querySelector('[data-chain]').dataset.cycles||0)>=2",timeout=26000)
+                page.wait_for_function("document.querySelector('.chain-card').getAnimations().some(a=>a.animationName==='hero-flow-focus-1'&&a.currentTime%10000>2500&&a.currentTime%10000<3000)",timeout=12000)
                 page.screenshot(path='qa-screens/1440-hero-loop.png')
+            else:
+                page.screenshot(path='qa-screens/390-hero-loop.png')
             assert page.locator('[data-rail-fill]').first.evaluate("e=>getComputedStyle(e).animationPlayState")=='running'
             page.locator('[data-chain] .chain-card').first.hover()
             page.wait_for_function("!document.querySelector('[data-chain]').classList.contains('hero-loop-running')")
