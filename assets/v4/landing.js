@@ -162,7 +162,7 @@
   params.forEach(function (v, k) { if (/^utm_/i.test(k) && v) utm.push([k, v]); });
 
   function registerUrl(plan) { return '#contact'; }
-  function syncCtaLinks() { $('a[data-plan]').forEach(function(a){ a.href = '#contact'; }); }
+  function syncCtaLinks() { $$('a[data-plan]').forEach(function(a){ a.href = '#contact'; }); }
   $$('a[data-link]').forEach(function (a) { var k = a.getAttribute('data-link'); if (LINKS[k]) a.href = LINKS[k]; });
 
   doc.addEventListener('click', function (e) {
