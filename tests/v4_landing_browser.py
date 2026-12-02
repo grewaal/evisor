@@ -7,7 +7,7 @@ Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/v4/'
 with sync_playwright() as p:
     browser=p.chromium.launch()
-    for width,height,reduced in []:
+    for width,height,reduced in [(1440,900,'no-preference'),(390,844,'no-preference'),(320,720,'reduce'),(768,900,'reduce'),(1920,1080,'reduce')]:
         page=browser.new_page(viewport={'width':width,'height':height},reduced_motion=reduced)
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
@@ -113,7 +113,7 @@ with sync_playwright() as p:
         try:
             expect(page.locator('#plan-firm [data-amt]')).to_have_text('$139',timeout=4000)
         except Exception:
-            print('WebKit pricing diagnostic:',page.locator('[data-billing-opt=annual]').get_attribute('aria-checked'),repr(page.locator('#plan-firm [data-amt]').text_content()),page.evaluate("window.scrollY"),errors,flush=True)
+            print('WebKit pricing diagnostic:',page.locator('[data-billing-opt=annual]').get_attribute('aria-checked'),repr(page.locator('#plan-firm [data-amt]').text_content()),page.evaluate("window.scrollY"),page.locator('[data-billing-opt=annual]').evaluate("e=>{let r=e.getBoundingClientRect();return {rect:r.toJSON(),hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML.slice(0,300)}}"),errors,flush=True)
             raise
         page.locator('#lab-new').evaluate("(el)=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}))}")
         assert page.locator('[data-lab-delta]').text_content()=='+$26,400'
