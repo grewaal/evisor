@@ -9,7 +9,7 @@ Path('qa-screens').mkdir(exist_ok=True)
 engine=os.getenv('ENGINE','chromium')
 server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
 Thread(target=server.serve_forever,daemon=True).start()
-base=f'http://127.0.0.1:{server.server_port}/v4/'
+base=f'http://127.0.0.1:{server.server_port}/launch/'
 with sync_playwright() as p:
     browser=p.chromium.launch() if engine=='chromium' else None
     for width,height,reduced in ([(1440,900,'no-preference'),(390,844,'no-preference'),(320,720,'reduce'),(768,900,'reduce'),(1920,1080,'reduce')] if engine=='chromium' else []):
@@ -21,6 +21,22 @@ with sync_playwright() as p:
         page.goto(base+'?utm_source=qa',wait_until='domcontentloaded')
         page.wait_for_function("window.__evLandingReady === true && document.documentElement.dataset.v4Experience === 'ready'")
         assert page.locator('.plan').count()==4
+        assert page.locator('.paid-plans .plan').count()==3
+        assert page.locator('#plan-free').evaluate("e=>!e.closest('.paid-plans')")
+        assert page.locator('#plan-free').evaluate("e=>e.getBoundingClientRect().bottom<document.querySelector('.paid-plans').getBoundingClientRect().top")
+        assert page.locator('.plan.is-picked').count()==0
+        assert page.locator('.plan.is-rec').count()==0
+        assert page.locator('[data-practice-lab]').get_attribute('data-lazy-ready') is None
+        assert page.locator('#after').get_attribute('data-lazy-ready') is None
+        page.locator('[data-finder-pick=free]').click()
+        assert page.locator('#plan-free').evaluate("e=>e.classList.contains('is-picked')")
+        assert 'Suggested starting point: Free' in page.locator('[data-finder-result]').inner_text()
+        page.locator('[data-finder-pick=firm]').click()
+        assert page.locator('#plan-firm').evaluate("e=>e.classList.contains('is-picked')")
+        page.locator('[data-finder-clear]').click()
+        assert page.locator('.plan.is-picked').count()==0
+        page.evaluate("window.scrollTo(0,0)")
+        page.wait_for_function("window.scrollY<2")
         page.screenshot(path=f'qa-screens/{width}-hero.png', animations='allow')
         chain=page.locator('[data-chain]')
         assert page.locator('[data-chain-pause], [data-v4-replay]').count()==0
@@ -69,6 +85,7 @@ with sync_playwright() as p:
         page.locator('[data-lab-underquote]').click()
         assert page.evaluate('location.hash')=='#practice'
         expect(page.locator('#practice-title')).to_be_in_viewport(timeout=6000)
+        assert page.locator('[data-practice-lab]').get_attribute('data-lazy-ready')=='true'
         assert page.locator('#lab-adjust').input_value()=='25'
         assert page.locator('[data-lab-delta]').text_content()=='+$12,000'
         page.locator('[data-lab-reset]').click()
@@ -95,6 +112,7 @@ with sync_playwright() as p:
         assert '10.7×' in page.locator('[data-roi-out]').text_content()
         page.locator('[data-v4-onb-next]').click()
         assert '3 of 5' in page.locator('[data-onb-count]').text_content()
+        assert page.locator('#after').get_attribute('data-lazy-ready')=='true'
         page.locator('[data-v4-onb-next]').click()
         page.locator('[data-v4-onb-next]').click()
         assert page.locator('[data-v4-onb-next]').is_disabled()
@@ -111,6 +129,8 @@ with sync_playwright() as p:
         assert page.locator('[data-brand-page]').evaluate("(el)=>el.style.getPropertyValue('--firm')")=='#1f4e79'
         page.locator('[data-v4-persona-pick="2"]').click()
         assert page.locator('[data-v4-persona-panel="2"]').is_visible()
+        assert 'Suggested starting point: Practice' in page.locator('[data-finder-result]').inner_text()
+        assert page.locator('#plan-practice').evaluate("e=>e.classList.contains('is-picked')")
         page.locator('[data-v4-tour]').scroll_into_view_if_needed()
         if reduced=='no-preference':
             page.mouse.move(0,0)
@@ -129,6 +149,8 @@ with sync_playwright() as p:
         assert page.locator('[data-coverage-result] a').first.get_attribute('href')=='#fee-calculator'
         assert 'Charge for the work you do' in page.locator('[data-hero-h1]').text_content()
         assert 'Price. Sign. Renew.' in page.locator('[data-dock-txt]').text_content()
+        page.locator('[data-finder-pick=starter]').click()
+        assert 'Discovery is not confirmed' in page.locator('[data-finder-result]').inner_text()
         capture=page.locator('[data-coverage-capture]')
         expect(capture).to_be_visible()
         received=[]
@@ -159,6 +181,9 @@ with sync_playwright() as p:
         page.locator('#fee-hours').evaluate("e=>{e.value='10';e.dispatchEvent(new Event('input',{bubbles:true}))}")
         assert page.locator('[data-fee-total]').text_content()=='$690'
         assert page.locator('[data-fee-formula]').text_content()=='10 × $60 × 1.15'
+        page.locator('[data-fee-copy]').click()
+        expect(page.locator('[data-fee-copy-status]')).not_to_be_empty()
+        assert 'Estimate copied' in page.locator('[data-fee-copy-status]').text_content() or '$690/month' in page.locator('[data-fee-copy-status]').text_content()
         assert page.locator('[data-lab-delta]').text_content()=='+$16,800'
         page.locator('#lab-name').fill('Harbor Bookkeeping')
         assert page.locator('[data-lab-name]').text_content()=='Harbor Bookkeeping'
@@ -186,6 +211,7 @@ with sync_playwright() as p:
         assert '900 shared' in page.locator('.plan-matrix').inner_text()
         assert '3 active each' in page.locator('.plan-matrix').inner_text()
         assert page.locator('.plan-matrix').get_attribute('open') is not None
+        page.locator('#plan-free').scroll_into_view_if_needed()
         page.screenshot(path=f'qa-screens/{width}-plans.png')
         assert not errors, errors
         assert page.locator('[data-nav] .reading-progress').count()==1
@@ -210,7 +236,7 @@ with sync_playwright() as p:
         page.route('**/*',lambda r:r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())
         page.goto(base,wait_until='domcontentloaded')
         assert 'Find your first or next client' in page.locator('[data-hero-h1]').text_content()
-        assert 'Archive completed records' in page.locator('.plans-fallback').text_content()
+        assert 'Archive completed records' in page.locator('#plan-free').text_content()
         assert page.locator('#founder-title').is_visible()
         assert page.locator('[data-cta="hero_primary"]').get_attribute('href')=='https://my.evisor.app/register'
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
