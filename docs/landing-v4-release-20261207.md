@@ -28,3 +28,7 @@ Owner requested horizontal rather than vertical Free card below the paid grid. N
 
 Final owner-directed wording: Explore Evisor at your own pace. Ready to find potential clients? Find Clients starts with Essentials.
 Only card copy, matching config and regression expectations changed after successful full qualification of edition V. Free masked previews remain accurately documented in the comparison and FAQ. No entitlement or billing change.
+
+## Edition W — hero clarity and Free discoverability
+
+Owner feedback: too many small text lines around hero; Free may be missed beneath paid plans. Removed redundant market line and reassurance checklist, shortened core copy, kept no-card note and simplified location card (accessible hidden label, contextual error messages, shorter confirmation). Added ordinary text link 'Just exploring? See the Free plan' above paid grid, jumping and focusing existing horizontal Free card; no new paid/free card, no popups, no plan or price change. State search still routes to pricing, confirmation explicitly states Essentials or above for discovery. Prior live edition preserved at archive/pre-hero-clarity-20261207. Conversion effect unmeasured. Browser and public offer regression required.

@@ -41,7 +41,7 @@ window.EVISOR_CONFIG = {
           "text": "Fee calculator and e-signatures"
         }
       ],
-      "footnote": "Explore Evisor at your own pace. Ready to find potential clients? Find Clients starts with Essentials.",
+      "footnote": "Explore at your own pace. Find Clients starts with Essentials.",
       "cta": "Create free account",
       "price": {
         "monthly": 0,
@@ -415,7 +415,7 @@ window.EVISOR_CONFIG = {
   "analytics": {
     "gaId": "G-B4347EDBV9",
     "consentKey": "evisor_analytics_consent",
-    "edition": "v4_release_20261207v"
+    "edition": "v4_release_20261207w"
   },
   "offerRevision": "2026_11",
   "offerSource": {

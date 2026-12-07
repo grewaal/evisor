@@ -53,7 +53,7 @@
     var a = e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented) return;
     var id = a.getAttribute('href').slice(1);
-    if (goTo(id, true)) { e.preventDefault(); if (history.pushState) history.pushState(null, '', '#' + id); if(id==='pricing'){var heading=doc.getElementById('pricing-title');if(heading)heading.focus({preventScroll:true});} }
+    if (goTo(id, true)) { e.preventDefault(); if (history.pushState) history.pushState(null, '', '#' + id); if(id==='pricing'||id==='plan-free'){var heading=doc.getElementById(id==='pricing'?'pricing-title':'plan-free');if(heading)heading.focus({preventScroll:true});} }
   });
   if (location.hash.length > 1) {
     var initialId = location.hash.slice(1); try { initialId = decodeURIComponent(initialId); } catch (e) {}
@@ -99,7 +99,7 @@
   /** Sends an event only when the visitor has accepted analytics. */
   function track(name, data) {
     if (!gaLoaded || typeof window.gtag !== 'function') return;
-    var payload = Object.assign({ landing_edition: 'v4_release_20261207v' }, data || {});
+    var payload = Object.assign({ landing_edition: 'v4_release_20261207w' }, data || {});
     if (angle) payload.angle = angle;
     window.gtag('event', name, payload);
   }
@@ -197,9 +197,9 @@
     function close(){list.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;}
     function unset(){selected=null;confirm.hidden=true;pricing.hidden=true;pricing.textContent='';clear.hidden=!input.value;input.removeAttribute('aria-invalid');}
     function setActive(i){active=i;Array.from(list.children).forEach(function(el,k){el.setAttribute('aria-selected',String(k===i));});if(i>=0){var el=list.children[i];input.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'});}else input.removeAttribute('aria-activedescendant');}
-    function choose(s,report){selected=s;input.value=s.name;clear.hidden=false;close();input.removeAttribute('aria-invalid');help.textContent='State selected. You can change it any time.';status.textContent=s.name+' is covered.';copy.textContent='Your next step: create your Evisor account and explore potential clients around your ZIP code.';confirm.hidden=false;pricing.textContent='Ready to explore '+s.name+'? Choose a plan to start your search.';pricing.hidden=false;announce.textContent=s.name+' is covered. Continue to plans to get started.';if(report)track('coverage_selected',{area:s.code});}
-    function update(){unset();matches=find(input.value);list.replaceChildren();if(!input.value.trim()){help.textContent='Type a state name or abbreviation.';announce.textContent='';close();return;}if(!matches.length){help.textContent='No matching US state. Try a full state name or two-letter abbreviation.';announce.textContent='No matching state.';close();return;}
-      matches.forEach(function(s,i){var li=doc.createElement('li');li.id='state-option-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');var name=doc.createElement('span');name.textContent=s.name;var abbr=doc.createElement('span');abbr.className='location-abbr';abbr.textContent=s.code.slice(3);li.append(name,abbr);li.addEventListener('pointerdown',function(e){e.preventDefault();});li.addEventListener('click',function(){choose(s,true);input.focus();});list.appendChild(li);});list.hidden=false;input.setAttribute('aria-expanded','true');active=-1;help.textContent='Choose your state from the suggestions.';announce.textContent=matches.length+' matching states.';
+    function choose(s,report){selected=s;input.value=s.name;clear.hidden=false;close();input.removeAttribute('aria-invalid');help.textContent='';status.textContent=s.name+' is covered.';copy.textContent='Explore potential clients around your ZIP code with Essentials or above.';confirm.hidden=false;pricing.textContent='Ready to explore '+s.name+'? Choose a plan to start your search.';pricing.hidden=false;announce.textContent=s.name+' is covered. Continue to plans to get started.';if(report)track('coverage_selected',{area:s.code});}
+    function update(){unset();matches=find(input.value);list.replaceChildren();if(!input.value.trim()){help.textContent='';announce.textContent='';close();return;}if(!matches.length){help.textContent='No matching US state. Try a full state name or two-letter abbreviation.';announce.textContent='No matching state.';close();return;}
+      matches.forEach(function(s,i){var li=doc.createElement('li');li.id='state-option-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');var name=doc.createElement('span');name.textContent=s.name;var abbr=doc.createElement('span');abbr.className='location-abbr';abbr.textContent=s.code.slice(3);li.append(name,abbr);li.addEventListener('pointerdown',function(e){e.preventDefault();});li.addEventListener('click',function(){choose(s,true);input.focus();});list.appendChild(li);});list.hidden=false;input.setAttribute('aria-expanded','true');active=-1;help.textContent='';announce.textContent=matches.length+' matching states.';
     }
     input.addEventListener('input',update);
     input.addEventListener('focus',function(){if(!selected&&input.value.trim())update();});

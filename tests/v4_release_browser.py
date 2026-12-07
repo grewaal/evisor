@@ -58,7 +58,7 @@ with sync_playwright() as p:
         assert page.locator('.release-plans .plan').count()==3
         assert page.locator('#plan-free').evaluate("e=>!e.closest('.release-plans') && e.getBoundingClientRect().top>document.querySelector('.release-plans').getBoundingClientRect().bottom")
         free=page.locator('#plan-free')
-        expect(free.locator('.free-access-note')).to_have_text("Explore Evisor at your own pace. Ready to find potential clients? Find Clients starts with Essentials.")
+        expect(free.locator('.free-access-note')).to_have_text("Explore at your own pace. Find Clients starts with Essentials.")
         assert free.evaluate("e=>getComputedStyle(e).display==='grid'")
         if width>800:
             assert free.evaluate("e=>Math.abs(e.getBoundingClientRect().width-document.querySelector('.release-plans').getBoundingClientRect().width)<3 && e.getBoundingClientRect().width>e.getBoundingClientRect().height*2")
@@ -67,6 +67,9 @@ with sync_playwright() as p:
         assert page.locator('[data-finder], [data-coverage-form], .free-strip').count()==0
         assert 'All 50 states' not in page.locator('#coverage').inner_text()
         assert page.locator('[data-location-confirm]').is_hidden()
+        assert page.locator('.hero-copy .hero-facts,.hero-copy .hero-market-line').count()==0
+        assert page.locator('#location-title').inner_text()=='Find clients near you'
+        assert page.locator('#location-help').is_hidden() or 'Select your state' in page.locator('#location-help').inner_text()
         state=page.locator('#location-state')
         state.fill('Cal')
         expect(page.get_by_role('option',name='California CA')).to_be_visible()
@@ -88,6 +91,13 @@ with sync_playwright() as p:
         assert page.locator('a[data-start-plans]').evaluate_all("els=>els.every(e=>e.getAttribute('href')==='#pricing')")
         assert page.locator('a[href^="https://my.evisor.app/register"]').count()==4
         assert page.locator('#plan-free a').get_attribute('href').startswith('https://my.evisor.app/register')
+        shortcut=page.locator('a[data-cta="pricing_free_jump"]')
+        assert shortcut.get_attribute('href')=='#plan-free'
+        assert shortcut.evaluate("e=>e.getBoundingClientRect().bottom<document.querySelector('.release-plans').getBoundingClientRect().top")
+        shortcut.click()
+        assert page.evaluate('location.hash')=='#plan-free'
+        expect(page.locator('#plan-free')).to_be_in_viewport()
+        expect(page.locator('#plan-free')).to_be_focused()
         page.locator('#location-state').fill('DC')
         page.locator('#location-state').press('Enter')
         expect(page.locator('[data-location-status]')).to_have_text('District of Columbia is covered.')
@@ -138,6 +148,7 @@ with sync_playwright() as p:
     assert page.locator('.pricing [data-amt]').all_text_contents()==['$29','$69','$139','$0']
     assert 'billing=annual' in page.locator('#plan-starter a[data-plan]').get_attribute('href')
     assert 'Find Clients starts with Essentials' in page.locator('#plan-free').inner_text()
+    assert page.locator('a[data-cta="pricing_free_jump"]').get_attribute('href')=='#plan-free'
     assert not page.locator('.billing').is_visible()
     assert page.locator('#coverage').is_visible()
     assert page.locator('[data-location-ui]').is_hidden()
