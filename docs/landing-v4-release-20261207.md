@@ -1,0 +1,5 @@
+# V4 marketing release candidate R (20261207r)
+
+Source: edition Q 445adf36b738078c68b6523cc96a826f665b5c5f. Original homepage preserved in archive/pre-v4-homepage-20261207 and at /previous/ in this candidate. Existing /launch/ and /v4/ unchanged. Prices derived from grewaal/evisorv4 b4f12d7eca113486347a3ea3378bce863bbae52c, backend/config/plans.json revision 2026_11. Display names Solo/Growth retain stable starter/practice CTA keys. Annual default. Paid cards first; Free compact last. Goal chooser and geographic gate removed. Nationwide coverage based on owner-confirmed US-wide coverage; no guarantee of local inventory or contact availability. No paid trial. Financial example uses $828 annual Growth subscription, $2,880 contribution, 3.5x contribution and 5.8x revenue.
+
+RELEASE HOLD: source revision switches remain 2026_08 and live app/checkout could not be reached during preparation. Do not merge or publish until production offer parity and nationwide provider status are independently verified and browser QA passes. No changes to billing or application configuration.
