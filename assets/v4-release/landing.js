@@ -99,7 +99,7 @@
   /** Sends an event only when the visitor has accepted analytics. */
   function track(name, data) {
     if (!gaLoaded || typeof window.gtag !== 'function') return;
-    var payload = Object.assign({ landing_edition: 'v4_release_20261207w' }, data || {});
+    var payload = Object.assign({ landing_edition: 'v4_release_20261207x' }, data || {});
     if (angle) payload.angle = angle;
     window.gtag('event', name, payload);
   }
@@ -187,7 +187,7 @@
   (function locationSearch(){
     var ui=$('[data-location-ui]'), input=$('#location-state'), list=$('#location-suggestions'), clear=$('[data-location-clear]'), confirm=$('[data-location-confirm]'), status=$('[data-location-status]'), copy=$('[data-location-copy]'), help=$('#location-help'), announce=$('[data-location-announcement]'), pricing=$('[data-pricing-location]');
     if(!ui||!input||!list||!coverage.length)return;
-    var selected=null, matches=[], active=-1;
+    var selected=null, matches=[], active=-1, gesture=null;
     var norm=function(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');};
     function code(s){return s.code.slice(3).toLowerCase();}
     function find(q){
@@ -198,12 +198,15 @@
     function unset(){selected=null;confirm.hidden=true;pricing.hidden=true;pricing.textContent='';clear.hidden=!input.value;input.removeAttribute('aria-invalid');}
     function setActive(i){active=i;Array.from(list.children).forEach(function(el,k){el.setAttribute('aria-selected',String(k===i));});if(i>=0){var el=list.children[i];input.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'});}else input.removeAttribute('aria-activedescendant');}
     function choose(s,report){selected=s;input.value=s.name;clear.hidden=false;close();input.removeAttribute('aria-invalid');help.textContent='';status.textContent=s.name+' is covered.';copy.textContent='Explore potential clients around your ZIP code with Essentials or above.';confirm.hidden=false;pricing.textContent='Ready to explore '+s.name+'? Choose a plan to start your search.';pricing.hidden=false;announce.textContent=s.name+' is covered. Continue to plans to get started.';if(report)track('coverage_selected',{area:s.code});}
-    function update(){unset();matches=find(input.value);list.replaceChildren();if(!input.value.trim()){help.textContent='';announce.textContent='';close();return;}if(!matches.length){help.textContent='No matching US state. Try a full state name or two-letter abbreviation.';announce.textContent='No matching state.';close();return;}
-      matches.forEach(function(s,i){var li=doc.createElement('li');li.id='state-option-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');var name=doc.createElement('span');name.textContent=s.name;var abbr=doc.createElement('span');abbr.className='location-abbr';abbr.textContent=s.code.slice(3);li.append(name,abbr);li.addEventListener('pointerdown',function(e){e.preventDefault();});li.addEventListener('click',function(){choose(s,true);input.focus();});list.appendChild(li);});list.hidden=false;input.setAttribute('aria-expanded','true');active=-1;help.textContent='';announce.textContent=matches.length+' matching states.';
+    function update(){gesture=null;unset();matches=find(input.value);list.replaceChildren();if(!input.value.trim()){help.textContent='';announce.textContent='';close();return;}if(!matches.length){help.textContent='No matching US state. Try a full state name or two-letter abbreviation.';announce.textContent='No matching state.';close();return;}
+      matches.forEach(function(s,i){var li=doc.createElement('li');li.id='state-option-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');var name=doc.createElement('span');name.textContent=s.name;var abbr=doc.createElement('span');abbr.className='location-abbr';abbr.textContent=s.code.slice(3);li.append(name,abbr);li.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')e.preventDefault();});li.addEventListener('mousedown',function(e){e.preventDefault();});li.addEventListener('touchstart',function(e){if(e.touches.length!==1){gesture=null;return;}var t=e.touches[0];gesture={state:s,x:t.clientX,y:t.clientY,id:t.identifier,moved:false};},{passive:true});li.addEventListener('touchmove',function(e){if(!gesture)return;var t=Array.from(e.touches).find(function(t){return t.identifier===gesture.id;});if(!t||Math.hypot(t.clientX-gesture.x,t.clientY-gesture.y)>12)gesture.moved=true;},{passive:true});li.addEventListener('touchcancel',function(){gesture=null;},{passive:true});li.addEventListener('touchend',function(e){var g=gesture;gesture=null;if(!g||g.state!==s||g.moved||selected)return;var t=Array.from(e.changedTouches).find(function(t){return t.identifier===g.id;});if(!t||Math.hypot(t.clientX-g.x,t.clientY-g.y)>12)return;if(e.cancelable)e.preventDefault();choose(s,true);input.blur();},{passive:false});li.addEventListener('click',function(){if(!selected){choose(s,true);input.blur();}});list.appendChild(li);});list.hidden=false;input.setAttribute('aria-expanded','true');active=-1;help.textContent='';announce.textContent=matches.length+' matching states.';
     }
     input.addEventListener('input',update);
     input.addEventListener('focus',function(){if(!selected&&input.value.trim())update();});
-    input.addEventListener('blur',close);
+    /* A touch can blur the input before click/touchend on iOS. Keep the list alive until selection or an actual outside interaction. */
+    input.addEventListener('blur',function(e){if(!gesture&&e.relatedTarget&&!ui.contains(e.relatedTarget))close();});
+    doc.addEventListener('pointerdown',function(e){if(!ui.contains(e.target)){gesture=null;close();}},{passive:true});
+    doc.addEventListener('focusin',function(e){if(!gesture&&!ui.contains(e.target))close();});
     input.addEventListener('keydown',function(e){if(e.key==='Escape'){close();return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(selected)return;if(list.hidden){update();}if(!matches.length)return;e.preventDefault();setActive(active===-1?(e.key==='ArrowDown'?0:matches.length-1):(active+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length);return;}if(e.key==='Enter'&&!selected){e.preventDefault();var exact=matches.find(function(s){return norm(s.name)===norm(input.value)||code(s)===norm(input.value)||(code(s)==='dc'&&norm(input.value)==='washingtondc');});if(active>=0)choose(matches[active],true);else if(exact)choose(exact,true);else if(matches.length===1)choose(matches[0],true);else{help.textContent='Select a matching state to continue.';input.setAttribute('aria-invalid','true');}}});
     clear.addEventListener('click',function(){input.value='';update();input.focus();});
     ui.hidden=false;

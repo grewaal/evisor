@@ -1,5 +1,6 @@
 """Offline browser qualification. No external requests or real signup/billing."""
 import functools
+import gzip
 import json
 import http.server
 import os
@@ -18,6 +19,11 @@ assert (root/'favicon.ico').read_bytes()[:4]==b'\x00\x00\x01\x00'
 assert (root/'favicon.svg').read_bytes()==(root/'assets/v4-release/favicon.svg').read_bytes()
 for alias,source in [('favicon-16x16.png','favicon-16.png'),('favicon-32x32.png','favicon-32.png'),('apple-touch-icon.png','apple-touch-icon.png'),('og-image.png','og.png'),('favicon.ico','favicon.ico')]:
     assert (root/alias).read_bytes()==(root/'assets/v4-release'/source).read_bytes()
+initial=['index.html','assets/v4-release/landing.css','assets/v4-release/config.js','assets/v4-release/landing.js','assets/v4-release/experience.js']
+compressed=sum(len(gzip.compress((root/f).read_bytes(),compresslevel=9)) for f in initial)
+assert compressed <= 140*1024, compressed
+print(f'PASS initial HTML/CSS/JS gzip estimate {compressed} bytes (140 KiB budget)',flush=True)
+assert (root/'assets/fonts/dm-sans-latin-opsz.woff2').stat().st_size <= 120*1024
 screens=root/'qa-screens'
 screens.mkdir(exist_ok=True)
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
@@ -38,10 +44,16 @@ with sync_playwright() as p:
         except Exception:
             print('PAGE ERRORS',errors,flush=True)
             raise
-        assert page.title()=='Evisor | Find Clients, Price Work & Sign Agreements'
+        assert page.title()=='Evisor | Find Clients, Pricing & Agreements for Bookkeepers'
         assert page.locator('meta[property="og:title"]').get_attribute('content')==page.title()
         assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://evisor.app/'
         assert page.locator('meta[property="og:site_name"]').get_attribute('content')=='Evisor'
+        assert 'noindex' not in page.locator('meta[name="robots"]').get_attribute('content')
+        graph=json.loads(page.locator('script[type="application/ld+json"]').inner_text())['@graph']
+        assert any(x.get('@type')=='WebSite' and x.get('name')=='Evisor' and x.get('url')=='https://evisor.app/' for x in graph)
+        assert page.locator('link[rel="icon"][sizes="192x192"]').get_attribute('href')=='/assets/v4-release/icon-192.png'
+        assert page.request.get(base+'/robots.txt').ok and 'Sitemap: https://evisor.app/sitemap.xml' in page.request.get(base+'/robots.txt').text()
+        assert '<loc>https://evisor.app/</loc>' in page.request.get(base+'/sitemap.xml').text()
         assert page.locator('a.brand').evaluate_all("els=>els.every(a=>a.getAttribute('href')==='/')")
         for icon in page.locator('link[rel="icon"],link[rel="apple-touch-icon"],link[rel="manifest"]').evaluate_all("els=>els.map(e=>e.getAttribute('href'))"):
             assert page.request.get(base+icon).ok
@@ -141,6 +153,41 @@ with sync_playwright() as p:
         assert not errors,errors
         page.close()
         print(f'PASS {engine} {width}x{height} {motion}',flush=True)
+    # iPhone-style touch context, not just a narrow desktop viewport.
+    device=dict(p.devices['iPhone 13'])
+    device.pop('default_browser_type',None)
+    touch=browser.new_page(**device)
+    touch.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base+'/') else route.abort())
+    touch.goto(base+'/',wait_until='domcontentloaded')
+    touch.wait_for_function('window.__evLandingReady === true')
+    state=touch.locator('#location-state')
+    state.tap()
+    state.fill('new')
+    touch.get_by_role('option',name='New York NY').tap()
+    expect(touch.locator('[data-location-status]')).to_have_text('New York is covered.')
+    assert state.input_value()=='New York'
+    assert touch.locator('#location-suggestions').is_hidden()
+    assert touch.evaluate("document.activeElement.id!=='location-state'")
+    # Deterministically replay the iOS blur-before-selection order.
+    state.fill('new')
+    opt=touch.get_by_role('option',name='New Jersey NJ')
+    opt.evaluate("""el=>{let t={identifier:1,clientX:40,clientY:40};let e=new Event('touchstart',{bubbles:true,cancelable:true});Object.defineProperty(e,'touches',{value:[t]});el.dispatchEvent(e);document.querySelector('#location-state').blur();}""")
+    expect(opt).to_be_visible()
+    opt.evaluate("""el=>{let e=new Event('touchend',{bubbles:true,cancelable:true});Object.defineProperty(e,'changedTouches',{value:[{identifier:1,clientX:40,clientY:40}]});el.dispatchEvent(e);}""")
+    expect(touch.locator('[data-location-status]')).to_have_text('New Jersey is covered.')
+    assert state.input_value()=='New Jersey'
+    # A scrolling gesture must not accidentally select a state.
+    state.fill('new')
+    opt=touch.get_by_role('option',name='New Mexico NM')
+    opt.evaluate("""el=>{let start=new Event('touchstart',{bubbles:true,cancelable:true});Object.defineProperty(start,'touches',{value:[{identifier:2,clientX:40,clientY:40}]});el.dispatchEvent(start);let move=new Event('touchmove',{bubbles:true});Object.defineProperty(move,'touches',{value:[{identifier:2,clientX:40,clientY:90}]});el.dispatchEvent(move);let end=new Event('touchend',{bubbles:true,cancelable:true});Object.defineProperty(end,'changedTouches',{value:[{identifier:2,clientX:40,clientY:90}]});el.dispatchEvent(end);}""")
+    assert touch.locator('[data-location-confirm]').is_hidden()
+    opt.tap()
+    expect(touch.locator('[data-location-status]')).to_have_text('New Mexico is covered.')
+    touch.locator('[data-location-confirm] a').tap()
+    assert touch.evaluate('location.hash')=='#pricing'
+    expect(touch.locator('[data-pricing-location]')).to_contain_text('New Mexico')
+    touch.close()
+    print(f'PASS {engine} iPhone touch, blur-before-touchend, scroll gesture and CTA',flush=True)
     page=browser.new_page(viewport={'width':390,'height':844},java_script_enabled=False)
     page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base+'/') else route.abort())
     page.goto(base+'/',wait_until='domcontentloaded')

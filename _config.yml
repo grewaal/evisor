@@ -4,3 +4,6 @@
 # on GitHub.)
 exclude:
   - docs
+  - tests
+  - qa-screens
+  - brand-render
