@@ -1,0 +1,30 @@
+name: V4 release candidate browser QA
+on:
+  push:
+    branches: [marketing/v4-nationwide-release-20261207]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python -u tests/v4_release_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v4-release-${{ matrix.engine }}-screens
+          path: qa-screens/
+          if-no-files-found: ignore
