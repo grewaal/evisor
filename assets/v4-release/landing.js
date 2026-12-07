@@ -66,8 +66,8 @@
      Landing context: the ad angle and area the inline script applied
      ------------------------------------------------------------------ */
   var angle = root.getAttribute('data-angle') || null;
-  var covNote = $('[data-cov-note]');
-  var area = (covNote && covNote.getAttribute('data-area')) || null;
+  var covNote = null;
+  var area = /^US-[A-Z]{2}$/.test((params.get('area')||'').toUpperCase()) ? params.get('area').toUpperCase() : null;
 
   /* ------------------------------------------------------------------
      Analytics: GA4 only, only after consent (behaviour kept from v1, F-14)
@@ -99,7 +99,7 @@
   /** Sends an event only when the visitor has accepted analytics. */
   function track(name, data) {
     if (!gaLoaded || typeof window.gtag !== 'function') return;
-    var payload = Object.assign({ landing_edition: 'launch_candidate' }, data || {});
+    var payload = Object.assign({ landing_edition: 'v4_release_20261207r' }, data || {});
     if (angle) payload.angle = angle;
     window.gtag('event', name, payload);
   }
@@ -639,7 +639,7 @@
     var state = { past: false, pricing: false, final: false, contact: false, footer: false };
     var DOCK = { find: 'Find. Price. Sign.', quote: 'Price with confidence.', sign: 'Get it signed on their phone.', after: 'Review fees at renewal.' };
     var txt = $('[data-dock-txt]', el);
-    function updateDockMarket(code,covered){if(txt)txt.textContent=code&&!covered?'Price. Sign. Renew.':(DOCK[focus]||'Find. Price. Sign.');} var initialState=$('[data-coverage-select]');var initialCode=initialState?initialState.value:'';updateDockMarket(initialCode,coverage.some(function(c){return c.code===initialCode}));doc.addEventListener('evisor:market',function(e){updateDockMarket(e.detail.code,e.detail.covered);});
+    if(txt)txt.textContent=DOCK[focus]||'Find. Price. Sign.';
     var update = function () {
       var on = state.past && !state.pricing && !state.final && !state.contact && !state.footer;
       el.classList.toggle('is-on', on);
