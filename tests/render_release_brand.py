@@ -1,5 +1,5 @@
 """Render release assets from the canonical SVGs. Output public PNG bytes in chunks for the release commit."""
-import base64, pathlib
+import base64, pathlib, os
 from playwright.sync_api import sync_playwright
 root=pathlib.Path(__file__).resolve().parents[1]
 assets=root/'assets/v4-release'
@@ -23,7 +23,9 @@ with sync_playwright() as p:
         assert raw[:8]==b'\x89PNG\r\n\x1a\n'
         assert int.from_bytes(raw[16:20],'big')==w and int.from_bytes(raw[20:24],'big')==h
         encoded=base64.b64encode(raw).decode()
-        for i in range(0,len(encoded),2000):
-            print(f'BRANDPNG {name} {i//2000} {encoded[i:i+2000]}',flush=True)
-        print(f'BRANDEND {name} {len(encoded)}',flush=True)
+        if os.environ.get('EMIT_BRAND_BYTES') == '1':
+            for i in range(0,len(encoded),2000):
+                print(f'BRANDPNG {name} {i//2000} {encoded[i:i+2000]}',flush=True)
+            print(f'BRANDEND {name} {len(encoded)}',flush=True)
+        print(f'BRAND ASSET PASS {name} {w}x{h}',flush=True)
     browser.close()

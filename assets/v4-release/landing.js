@@ -99,7 +99,7 @@
   /** Sends an event only when the visitor has accepted analytics. */
   function track(name, data) {
     if (!gaLoaded || typeof window.gtag !== 'function') return;
-    var payload = Object.assign({ landing_edition: 'v4_release_20261207r' }, data || {});
+    var payload = Object.assign({ landing_edition: 'v4_release_20261207s' }, data || {});
     if (angle) payload.angle = angle;
     window.gtag('event', name, payload);
   }
@@ -188,9 +188,8 @@
   var paid = plans.filter(function (p) { return p.price && p.price.monthly > 0; });
   var fromPrice = paid.length ? Math.min.apply(null, paid.map(function (p) { return p.price.annualMonthly; })) : null;
   if (fromPrice !== null) $$('[data-from-price]').forEach(function (el) { el.textContent = money(fromPrice); });
-  var maxSave = 0;
-  paid.forEach(function (p) { var s = 1 - p.price.annualTotal / (p.price.monthly * 12); if (s > maxSave) maxSave = s; });
-  $$('[data-save-label]').forEach(function (el) { el.textContent = maxSave ? 'Save up to ' + Math.round(maxSave * 100) + '%' : (C.annualSavingLabel || ''); });
+  var savings = paid.map(function(p){return Math.round((1-p.price.annualTotal/(p.price.monthly*12))*100);}).filter(function(n){return n>0;});
+  $('[data-save-label]').forEach(function(el){var lo=Math.min.apply(null,savings),hi=Math.max.apply(null,savings);el.textContent=savings.length?'Save '+(lo===hi?lo:lo+'–'+hi)+'%':'';});
 
   var pb = C.practiceBuild;
   var buildEl = $('[data-build]');

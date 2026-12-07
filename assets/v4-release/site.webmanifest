@@ -1,0 +1,30 @@
+{
+  "name": "Evisor",
+  "short_name": "Evisor",
+  "description": "Build your bookkeeping practice with Evisor. Discover US business prospects, calculate confident fees, send proposals and engagement letters, and manage renewals.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "theme_color": "#0E6E6E",
+  "background_color": "#f7f7f4",
+  "icons": [
+    {
+      "src": "/assets/v4-release/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/v4-release/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/v4-release/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

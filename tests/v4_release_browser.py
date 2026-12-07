@@ -1,5 +1,6 @@
 """Offline browser qualification. No external requests or real signup/billing."""
 import functools
+import json
 import http.server
 import os
 import pathlib
@@ -8,6 +9,11 @@ from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright, expect
 
 root=pathlib.Path(__file__).resolve().parents[1]
+catalog=json.loads((root/'assets/v4-release/launch-offer.json').read_text())['plans']
+for name,w,h in [('favicon-32.png',32,32),('apple-touch-icon.png',180,180),('icon-192.png',192,192),('icon-512.png',512,512),('og.png',1200,630)]:
+    data=(root/'assets/v4-release'/name).read_bytes()
+    assert data[:8]==b'\x89PNG\r\n\x1a\n'
+    assert int.from_bytes(data[16:20],'big')==w and int.from_bytes(data[20:24],'big')==h
 screens=root/'qa-screens'
 screens.mkdir(exist_ok=True)
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
@@ -24,6 +30,23 @@ with sync_playwright() as p:
         page.on('pageerror',lambda exc:errors.append(str(exc)))
         page.goto(base+'/?area=US-TX&utm_source=qa',wait_until='domcontentloaded')
         page.wait_for_function('window.__evLandingReady === true')
+        assert page.title()=='Evisor | Find Clients, Price Work & Sign Agreements'
+        assert page.locator('meta[property="og:title"]').get_attribute('content')==page.title()
+        assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://evisor.app/'
+        assert page.locator('meta[property="og:site_name"]').get_attribute('content')=='Evisor'
+        assert page.locator('a.brand').evaluate_all("els=>els.every(a=>a.getAttribute('href')==='/')")
+        for icon in page.locator('link[rel="icon"],link[rel="apple-touch-icon"],link[rel="manifest"]').evaluate_all("els=>els.map(e=>e.getAttribute('href'))"):
+            assert page.request.get(base+icon).ok
+        config=page.evaluate('window.EVISOR_CONFIG')
+        for plan in config['plans']:
+            source=catalog[plan['key']]
+            assert plan['name']==source['displayName']
+            assert plan['price']=={'monthly':source['monthly'],'annualMonthly':source['annualMonthly'],'annualTotal':source['annualTotal']}
+            assert plan['contract']['documentSends']==source['limits']['monthlyDocumentSends']
+            assert plan['contract']['clients']==source['limits']['clients']
+            assert plan['contract']['unlocks']==(source['findclients']['unlocksPerMonthOrg'] or source['findclients']['unlocksPerMonth'])
+            assert plan['contract']['seats']==source['seats']
+            assert plan['contract']['territories']==source['findclients']['territories']
         assert page.locator('.release-plans .plan').count()==4
         assert page.locator('.release-plans .plan-name').all_text_contents()==['Solo','Growth','Firm','Free']
         assert page.locator('[data-finder], [data-coverage-form], .free-strip').count()==0

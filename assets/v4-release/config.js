@@ -1,4 +1,4 @@
-/* Target V4 offer 2026_11; publication requires production parity. No paid trial. */
+/* V4 new-customer offer 2026_11, source-bound. No premium trial. */
 window.EVISOR_CONFIG = {
   "PROOF_PLACEHOLDER": false,
   "links": {
@@ -22,26 +22,26 @@ window.EVISOR_CONFIG = {
     "code": "USD",
     "symbol": "$"
   },
-  "annualSavingLabel": "Save up to 26%",
+  "annualSavingLabel": "Save 22–26%",
   "defaultBilling": "annual",
   "plans": [
     {
       "key": "free",
       "name": "Free",
       "audience": "For getting started",
-      "tagline": "Core fee and agreement tools.",
+      "tagline": "Send your first signed document.",
       "features": [
         {
           "text": "3 active clients"
         },
         {
-          "text": "3 document sends / month"
+          "text": "3 proposal and engagement-letter sends / month"
         },
         {
           "text": "Fee calculator and e-signatures"
         }
       ],
-      "footnote": "No card. No expiry. Masked business previews only.",
+      "footnote": "Evisor-branded documents. No card or time limit.",
       "cta": "Start free",
       "price": {
         "monthly": 0,
@@ -49,13 +49,23 @@ window.EVISOR_CONFIG = {
         "annualTotal": 0
       },
       "ctaPlanParam": "free",
-      "priceNote": "No card required"
+      "priceNote": "No card required",
+      "contract": {
+        "clients": 3,
+        "proposals": 3,
+        "letters": 3,
+        "templates": 1,
+        "documentSends": 3,
+        "unlocks": 0,
+        "seats": 1,
+        "territories": 1
+      }
     },
     {
       "key": "starter",
       "name": "Solo",
       "audience": "For independent bookkeepers",
-      "tagline": "Win work and present your practice professionally.",
+      "tagline": "Send branded documents and research prospects.",
       "features": [
         {
           "text": "<strong>10 business unlocks / month</strong>"
@@ -64,29 +74,39 @@ window.EVISOR_CONFIG = {
           "text": "10 active clients"
         },
         {
-          "text": "20 document sends / month"
+          "text": "20 proposal and engagement-letter sends / month"
         },
         {
           "text": "Personalized pricing and quote PDFs"
         },
         {
-          "text": "Custom branding, tracking and payment links"
+          "text": "Custom branding, view tracking and payment links"
         }
       ],
-      "footnote": "1 seat · 1 discovery territory",
+      "footnote": "1 seat · 1 saved territory",
       "cta": "Choose Solo",
       "price": {
         "monthly": 39,
         "annualMonthly": 29,
         "annualTotal": 348
       },
-      "ctaPlanParam": "starter"
+      "ctaPlanParam": "starter",
+      "contract": {
+        "clients": 10,
+        "proposals": null,
+        "letters": null,
+        "templates": null,
+        "documentSends": 20,
+        "unlocks": 10,
+        "seats": 1,
+        "territories": 1
+      }
     },
     {
       "key": "practice",
       "name": "Growth",
       "audience": "For growing practices",
-      "tagline": "Build your client book and strengthen existing relationships.",
+      "tagline": "Keep each client moving from prospect to renewal.",
       "features": [
         {
           "text": "<strong>40 business unlocks / month</strong>"
@@ -95,44 +115,51 @@ window.EVISOR_CONFIG = {
           "text": "40 active clients"
         },
         {
-          "text": "60 document sends / month"
+          "text": "60 proposal and engagement-letter sends / month"
         },
         {
-          "text": "Proposal-to-letter workflows"
+          "text": "Proposal-to-letter chain and automated follow-ups"
         },
         {
-          "text": "Renewals, follow-ups and analytics"
-        },
-        {
-          "text": "Premium templates and pricing defense"
+          "text": "Renewals, quick charges and premium templates"
         }
       ],
-      "footnote": "1 seat · up to 3 discovery territories",
+      "footnote": "1 seat · 3 saved territories · everything in Solo",
       "cta": "Choose Growth",
       "price": {
         "monthly": 89,
         "annualMonthly": 69,
         "annualTotal": 828
       },
-      "ctaPlanParam": "practice"
+      "ctaPlanParam": "practice",
+      "contract": {
+        "clients": 40,
+        "proposals": null,
+        "letters": null,
+        "templates": null,
+        "documentSends": 60,
+        "unlocks": 40,
+        "seats": 1,
+        "territories": 3
+      }
     },
     {
       "key": "firm",
       "name": "Firm",
       "audience": "For bookkeeping teams",
-      "tagline": "Bring your team and client workflows together.",
+      "tagline": "Coordinate your team, approvals and templates.",
       "features": [
         {
-          "text": "<strong>100 shared business unlocks / month</strong>"
+          "text": "<strong>100 business unlocks / month, shared</strong>"
         },
         {
           "text": "Unlimited active clients"
         },
         {
-          "text": "150 document sends / month"
+          "text": "150 proposal and engagement-letter sends / month, shared"
         },
         {
-          "text": "3 included team members"
+          "text": "3 included team seats"
         },
         {
           "text": "Shared templates, approvals and roles"
@@ -141,14 +168,24 @@ window.EVISOR_CONFIG = {
           "text": "Firm dashboard and analytics"
         }
       ],
-      "footnote": "Organization-wide allowances · extra seats by request",
+      "footnote": "Everything in Growth · extra seats by request",
       "cta": "Choose Firm",
       "price": {
         "monthly": 179,
         "annualMonthly": 139,
         "annualTotal": 1668
       },
-      "ctaPlanParam": "firm"
+      "ctaPlanParam": "firm",
+      "contract": {
+        "clients": null,
+        "proposals": null,
+        "letters": null,
+        "templates": null,
+        "documentSends": 150,
+        "unlocks": 100,
+        "seats": 3,
+        "territories": null
+      }
     }
   ],
   "practiceBuild": {
@@ -378,7 +415,13 @@ window.EVISOR_CONFIG = {
   "analytics": {
     "gaId": "G-B4347EDBV9",
     "consentKey": "evisor_analytics_consent",
-    "edition": "v4_release_20261207r"
+    "edition": "v4_release_20261207s"
   },
-  "offerRevision": "2026_11"
+  "offerRevision": "2026_11",
+  "offerSource": {
+    "repository": "grewaal/evisorv4",
+    "commit": "b4f12d7eca113486347a3ea3378bce863bbae52c",
+    "path": "frontend/src/lib/launchOffer.generated.json",
+    "blobSha": "ffa3cff1e83242a0f4ffd936cec95cfd5c3360a9"
+  }
 };
