@@ -1,5 +1,5 @@
 {
-  "_generated_by": "scripts/sync_pricing_js.py \u2014 DO NOT EDIT BY HAND",
+  "_generated_by": "scripts/sync_pricing_js.py — DO NOT EDIT BY HAND",
   "_source": "backend/config/plans.json",
   "_revisions": {
     "limits": "2026_11",
@@ -9,7 +9,7 @@
     "free": {
       "key": "free",
       "displayName": "Free",
-      "tagline": "Send your first signed document \u2014 free",
+      "tagline": "Send your first signed document — free",
       "currency": "USD",
       "monthly": 0,
       "annualMonthly": 0,
@@ -67,7 +67,7 @@
     },
     "starter": {
       "key": "starter",
-      "displayName": "Solo",
+      "displayName": "Essentials",
       "tagline": "Core professional tools for solo practitioners",
       "currency": "USD",
       "monthly": 39,
@@ -242,5 +242,11 @@
         "tracking": true
       }
     }
+  },
+  "_liveDisplayOverride": {
+    "starter": "Essentials",
+    "source": "https://my.evisor.app/choose-plan",
+    "evidenceRun": 47802180165,
+    "verifiedAt": "2026-12-07"
   }
 }

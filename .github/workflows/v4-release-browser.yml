@@ -38,7 +38,10 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
+      - run: pip install pillow==11.2.1
       - run: python -u tests/render_release_brand.py
+        env:
+          EMIT_BRAND_BYTES: '1'
       - uses: actions/upload-artifact@v4
         with:
           name: release-brand-assets

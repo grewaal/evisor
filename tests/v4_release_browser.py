@@ -29,7 +29,11 @@ with sync_playwright() as p:
         errors=[]
         page.on('pageerror',lambda exc:errors.append(str(exc)))
         page.goto(base+'/?area=US-TX&utm_source=qa',wait_until='domcontentloaded')
-        page.wait_for_function('window.__evLandingReady === true')
+        try:
+            page.wait_for_function('window.__evLandingReady === true',timeout=10000)
+        except Exception:
+            print('PAGE ERRORS',errors,flush=True)
+            raise
         assert page.title()=='Evisor | Find Clients, Price Work & Sign Agreements'
         assert page.locator('meta[property="og:title"]').get_attribute('content')==page.title()
         assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://evisor.app/'
@@ -48,7 +52,7 @@ with sync_playwright() as p:
             assert plan['contract']['seats']==source['seats']
             assert plan['contract']['territories']==source['findclients']['territories']
         assert page.locator('.release-plans .plan').count()==4
-        assert page.locator('.release-plans .plan-name').all_text_contents()==['Solo','Growth','Firm','Free']
+        assert page.locator('.release-plans .plan-name').all_text_contents()==['Essentials','Growth','Firm','Free']
         assert page.locator('[data-finder], [data-coverage-form], .free-strip').count()==0
         assert 'All 50 states and Washington, DC' in page.locator('#coverage').inner_text()
         assert 'Find your first or next client.' in page.locator('[data-hero-h1]').inner_text()
@@ -90,7 +94,7 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width':390,'height':844},java_script_enabled=False)
     page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base+'/') else route.abort())
     page.goto(base+'/',wait_until='domcontentloaded')
-    assert page.locator('.release-plans .plan-name').all_text_contents()==['Solo','Growth','Firm','Free']
+    assert page.locator('.release-plans .plan-name').all_text_contents()==['Essentials','Growth','Firm','Free']
     assert page.locator('.release-plans [data-amt]').all_text_contents()==['$29','$69','$139','$0']
     assert 'billing=annual' in page.locator('#plan-starter a[data-plan]').get_attribute('href')
     assert not page.locator('.billing').is_visible()

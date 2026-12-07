@@ -1,4 +1,4 @@
-/* V4 new-customer offer 2026_11, source-bound. No premium trial. */
+/* V4 new customer offer with verified public display name override. */
 window.EVISOR_CONFIG = {
   "PROOF_PLACEHOLDER": false,
   "links": {
@@ -63,7 +63,7 @@ window.EVISOR_CONFIG = {
     },
     {
       "key": "starter",
-      "name": "Solo",
+      "name": "Essentials",
       "audience": "For independent bookkeepers",
       "tagline": "Send branded documents and research prospects.",
       "features": [
@@ -84,7 +84,7 @@ window.EVISOR_CONFIG = {
         }
       ],
       "footnote": "1 seat · 1 saved territory",
-      "cta": "Choose Solo",
+      "cta": "Choose Essentials",
       "price": {
         "monthly": 39,
         "annualMonthly": 29,
@@ -124,7 +124,7 @@ window.EVISOR_CONFIG = {
           "text": "Renewals, quick charges and premium templates"
         }
       ],
-      "footnote": "1 seat · 3 saved territories · everything in Solo",
+      "footnote": "1 seat · 3 saved territories · everything in Essentials",
       "cta": "Choose Growth",
       "price": {
         "monthly": 89,
@@ -415,13 +415,18 @@ window.EVISOR_CONFIG = {
   "analytics": {
     "gaId": "G-B4347EDBV9",
     "consentKey": "evisor_analytics_consent",
-    "edition": "v4_release_20261207s"
+    "edition": "v4_release_20261207t"
   },
   "offerRevision": "2026_11",
   "offerSource": {
     "repository": "grewaal/evisorv4",
     "commit": "b4f12d7eca113486347a3ea3378bce863bbae52c",
     "path": "frontend/src/lib/launchOffer.generated.json",
-    "blobSha": "ffa3cff1e83242a0f4ffd936cec95cfd5c3360a9"
+    "blobSha": "ffa3cff1e83242a0f4ffd936cec95cfd5c3360a9",
+    "liveDisplayVerifiedAt": "2026-12-07",
+    "liveDisplayNameOverride": {
+      "starter": "Essentials"
+    },
+    "liveEvidenceRun": 47802180165
   }
 };

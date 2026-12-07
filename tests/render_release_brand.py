@@ -1,5 +1,6 @@
 """Render release assets from the canonical SVGs. Output public PNG bytes in chunks for the release commit."""
 import base64, pathlib, os
+from PIL import Image
 from playwright.sync_api import sync_playwright
 root=pathlib.Path(__file__).resolve().parents[1]
 assets=root/'assets/v4-release'
@@ -8,6 +9,7 @@ out.mkdir(exist_ok=True)
 with sync_playwright() as p:
     browser=p.chromium.launch()
     for name,source,w,h in [
+        ('favicon-16.png','favicon.svg',16,16),
         ('favicon-32.png','favicon.svg',32,32),
         ('apple-touch-icon.png','favicon.svg',180,180),
         ('icon-192.png','favicon.svg',192,192),
@@ -29,3 +31,11 @@ with sync_playwright() as p:
             print(f'BRANDEND {name} {len(encoded)}',flush=True)
         print(f'BRAND ASSET PASS {name} {w}x{h}',flush=True)
     browser.close()
+    Image.open(out/'icon-192.png').save(out/'favicon.ico',format='ICO',sizes=[(16,16),(32,32),(48,48)])
+    raw=(out/'favicon.ico').read_bytes()
+    assert raw[:4]==b'\x00\x00\x01\x00'
+    if os.environ.get('EMIT_BRAND_BYTES') == '1':
+        encoded=base64.b64encode(raw).decode()
+        for i in range(0,len(encoded),2000):
+            print(f'BRANDPNG favicon.ico {i//2000} {encoded[i:i+2000]}',flush=True)
+        print(f'BRANDEND favicon.ico {len(encoded)}',flush=True)
