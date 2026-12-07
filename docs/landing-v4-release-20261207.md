@@ -25,3 +25,6 @@ Prior production preserved at archive/pre-state-search-20261207 (d2ca7bc14fef3d9
 ## Edition V — horizontal Free card
 
 Owner requested horizontal rather than vertical Free card below the paid grid. Neutral disclosure: Free includes masked business previews. Full Find Clients access, including business-detail unlocks, is available on paid plans. No entitlement, price, CTA destination or location-flow changes. Prior production preserved at archive/pre-horizontal-free-20261207. Desktop horizontal layout, responsive compact stacking on narrow phones. Verify with existing browser and live-offer checks before promotion.
+
+Final owner-directed wording: Explore Evisor at your own pace. Ready to find potential clients? Find Clients starts with Essentials.
+Only card copy, matching config and regression expectations changed after successful full qualification of edition V. Free masked previews remain accurately documented in the comparison and FAQ. No entitlement or billing change.

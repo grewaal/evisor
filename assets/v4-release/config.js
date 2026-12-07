@@ -41,7 +41,7 @@ window.EVISOR_CONFIG = {
           "text": "Fee calculator and e-signatures"
         }
       ],
-      "footnote": "Free includes masked business previews. Full Find Clients access, including business-detail unlocks, is available on paid plans.",
+      "footnote": "Explore Evisor at your own pace. Ready to find potential clients? Find Clients starts with Essentials.",
       "cta": "Create free account",
       "price": {
         "monthly": 0,

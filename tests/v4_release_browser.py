@@ -58,7 +58,7 @@ with sync_playwright() as p:
         assert page.locator('.release-plans .plan').count()==3
         assert page.locator('#plan-free').evaluate("e=>!e.closest('.release-plans') && e.getBoundingClientRect().top>document.querySelector('.release-plans').getBoundingClientRect().bottom")
         free=page.locator('#plan-free')
-        expect(free.locator('.free-access-note')).to_have_text("Free includes masked business previews. Full Find Clients access, including business-detail unlocks, is available on paid plans.")
+        expect(free.locator('.free-access-note')).to_have_text("Explore Evisor at your own pace. Ready to find potential clients? Find Clients starts with Essentials.")
         assert free.evaluate("e=>getComputedStyle(e).display==='grid'")
         if width>800:
             assert free.evaluate("e=>Math.abs(e.getBoundingClientRect().width-document.querySelector('.release-plans').getBoundingClientRect().width)<3 && e.getBoundingClientRect().width>e.getBoundingClientRect().height*2")
@@ -137,7 +137,7 @@ with sync_playwright() as p:
     assert page.locator('.pricing .plan-name').all_text_contents()==['Essentials','Growth','Firm','Free']
     assert page.locator('.pricing [data-amt]').all_text_contents()==['$29','$69','$139','$0']
     assert 'billing=annual' in page.locator('#plan-starter a[data-plan]').get_attribute('href')
-    assert 'Full Find Clients access' in page.locator('#plan-free').inner_text()
+    assert 'Find Clients starts with Essentials' in page.locator('#plan-free').inner_text()
     assert not page.locator('.billing').is_visible()
     assert page.locator('#coverage').is_visible()
     assert page.locator('[data-location-ui]').is_hidden()
