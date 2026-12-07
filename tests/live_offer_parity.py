@@ -12,6 +12,13 @@ with sync_playwright() as p:
     page.get_by_test_id('plan-card-starter').wait_for(timeout=30000)
     for period in ['annual','monthly']:
         page.get_by_test_id('billing-'+period).click()
+        for key in ['starter','practice','firm','free']:
+            card=page.get_by_test_id('plan-card-'+key)
+            print('LIVE_CARD '+json.dumps({'period':period,'key':key,'text':card.inner_text(),'name':card.locator('h2,h3').first.inner_text(),'price':page.get_by_test_id('price-'+key).inner_text() if key!='free' else '$0'},ensure_ascii=False),flush=True)
+        print('LIVE_MATRIX '+json.dumps({'period':period,'rows':page.get_by_test_id('plan-comparison').locator('tr').evaluate_all('rows=>rows.map(r=>Array.from(r.cells).map(c=>c.innerText))')},ensure_ascii=False),flush=True)
+    print('LIVE_TITLE '+page.title(),flush=True)
+    for period in ['annual','monthly']:
+        page.get_by_test_id('billing-'+period).click()
         for key in ['starter','practice','firm']:
             plan=catalog[key]
             card=page.get_by_test_id('plan-card-'+key)
