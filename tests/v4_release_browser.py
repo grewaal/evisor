@@ -10,10 +10,14 @@ from playwright.sync_api import sync_playwright, expect
 
 root=pathlib.Path(__file__).resolve().parents[1]
 catalog=json.loads((root/'assets/v4-release/launch-offer.json').read_text())['plans']
-for name,w,h in [('favicon-32.png',32,32),('apple-touch-icon.png',180,180),('icon-192.png',192,192),('icon-512.png',512,512),('og.png',1200,630)]:
+for name,w,h in [('favicon-16.png',16,16),('favicon-32.png',32,32),('apple-touch-icon.png',180,180),('icon-192.png',192,192),('icon-512.png',512,512),('og.png',1200,630)]:
     data=(root/'assets/v4-release'/name).read_bytes()
     assert data[:8]==b'\x89PNG\r\n\x1a\n'
     assert int.from_bytes(data[16:20],'big')==w and int.from_bytes(data[20:24],'big')==h
+assert (root/'favicon.ico').read_bytes()[:4]==b'\x00\x00\x01\x00'
+assert (root/'favicon.svg').read_bytes()==(root/'assets/v4-release/favicon.svg').read_bytes()
+for alias,source in [('favicon-16x16.png','favicon-16.png'),('favicon-32x32.png','favicon-32.png'),('apple-touch-icon.png','apple-touch-icon.png'),('og-image.png','og.png'),('favicon.ico','favicon.ico')]:
+    assert (root/alias).read_bytes()==(root/'assets/v4-release'/source).read_bytes()
 screens=root/'qa-screens'
 screens.mkdir(exist_ok=True)
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
