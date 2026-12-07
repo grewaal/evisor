@@ -99,7 +99,7 @@
   /** Sends an event only when the visitor has accepted analytics. */
   function track(name, data) {
     if (!gaLoaded || typeof window.gtag !== 'function') return;
-    var payload = Object.assign({ landing_edition: 'v4_release_20261207u' }, data || {});
+    var payload = Object.assign({ landing_edition: 'v4_release_20261207v' }, data || {});
     if (angle) payload.angle = angle;
     window.gtag('event', name, payload);
   }

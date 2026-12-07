@@ -1,7 +1,7 @@
 name: V4 release candidate browser QA
 on:
   push:
-    branches: [marketing/v4-nationwide-release-20261207, marketing/v4-location-conversion-20261207]
+    branches: [marketing/v4-nationwide-release-20261207, marketing/v4-location-conversion-20261207, marketing/v4-horizontal-free-20261207]
 permissions:
   contents: read
 jobs:

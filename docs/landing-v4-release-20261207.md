@@ -21,3 +21,7 @@ Exact candidate 40f76c9b8e770a7fc413b96457831e9861c99c43 passed Chromium (5 view
 ## Edition U — location-led conversion
 
 Prior production preserved at archive/pre-state-search-20261207 (d2ca7bc14fef3d9b2538f84f80710f31a0823595). User requested state autocomplete with confirmation after selection, all general Start free CTAs to pricing, paid cards first and Free as separate vertical card below. Client-side state list from owner-confirmed US coverage; ZIP search supported in application source, no inventory lookup or guarantee, no automatic state transfer to registration. Consent-gated state selection analytics. Paid plan signup routes and annual default unchanged. Free signup direct. No app changes. Existing versions preserved via backup branch. Public pricing readback and browser regression required before main promotion.
+
+## Edition V — horizontal Free card
+
+Owner requested horizontal rather than vertical Free card below the paid grid. Neutral disclosure: Free includes masked business previews. Full Find Clients access, including business-detail unlocks, is available on paid plans. No entitlement, price, CTA destination or location-flow changes. Prior production preserved at archive/pre-horizontal-free-20261207. Desktop horizontal layout, responsive compact stacking on narrow phones. Verify with existing browser and live-offer checks before promotion.

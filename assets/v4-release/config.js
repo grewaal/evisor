@@ -1,4 +1,4 @@
-/* V4 new customer offer with verified public display name override. */
+/* Verified V4 public pricing and plan information. */
 window.EVISOR_CONFIG = {
   "PROOF_PLACEHOLDER": false,
   "links": {
@@ -41,8 +41,8 @@ window.EVISOR_CONFIG = {
           "text": "Fee calculator and e-signatures"
         }
       ],
-      "footnote": "Evisor-branded documents. No card or time limit.",
-      "cta": "Start free",
+      "footnote": "Free includes masked business previews. Full Find Clients access, including business-detail unlocks, is available on paid plans.",
+      "cta": "Create free account",
       "price": {
         "monthly": 0,
         "annualMonthly": 0,
@@ -415,7 +415,7 @@ window.EVISOR_CONFIG = {
   "analytics": {
     "gaId": "G-B4347EDBV9",
     "consentKey": "evisor_analytics_consent",
-    "edition": "v4_release_20261207u"
+    "edition": "v4_release_20261207v"
   },
   "offerRevision": "2026_11",
   "offerSource": {
