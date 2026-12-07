@@ -415,7 +415,7 @@ window.EVISOR_CONFIG = {
   "analytics": {
     "gaId": "G-B4347EDBV9",
     "consentKey": "evisor_analytics_consent",
-    "edition": "v4_release_20261207t"
+    "edition": "v4_release_20261207u"
   },
   "offerRevision": "2026_11",
   "offerSource": {

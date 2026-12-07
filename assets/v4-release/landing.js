@@ -53,7 +53,7 @@
     var a = e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented) return;
     var id = a.getAttribute('href').slice(1);
-    if (goTo(id, true)) { e.preventDefault(); if (history.pushState) history.pushState(null, '', '#' + id); }
+    if (goTo(id, true)) { e.preventDefault(); if (history.pushState) history.pushState(null, '', '#' + id); if(id==='pricing'){var heading=doc.getElementById('pricing-title');if(heading)heading.focus({preventScroll:true});} }
   });
   if (location.hash.length > 1) {
     var initialId = location.hash.slice(1); try { initialId = decodeURIComponent(initialId); } catch (e) {}
@@ -99,7 +99,7 @@
   /** Sends an event only when the visitor has accepted analytics. */
   function track(name, data) {
     if (!gaLoaded || typeof window.gtag !== 'function') return;
-    var payload = Object.assign({ landing_edition: 'v4_release_20261207t' }, data || {});
+    var payload = Object.assign({ landing_edition: 'v4_release_20261207u' }, data || {});
     if (angle) payload.angle = angle;
     window.gtag('event', name, payload);
   }
@@ -163,7 +163,7 @@
   params.forEach(function (v, k) { if (/^utm_/i.test(k) && v) utm.push([k, v]); });
 
   function registerUrl(plan) { var u=new URL(REGISTER,location.href); if(plan&&plan!=='free'){u.searchParams.set('plan',plan);u.searchParams.set('billing',billing)} utm.forEach(function(pair){u.searchParams.set(pair[0],pair[1])}); return u.href; }
-  function syncCtaLinks() { $$('a[data-signup]').forEach(function(a){a.href=registerUrl(null)}); $$('a[data-plan]').forEach(function(a){a.href=registerUrl(a.getAttribute('data-plan'))}); }
+  function syncCtaLinks() { $$('a[data-start-plans]').forEach(function(a){a.setAttribute('href','#pricing')}); $$('a[data-plan]').forEach(function(a){a.href=registerUrl(a.getAttribute('data-plan'))}); }
   $$('a[data-link]').forEach(function (a) { var k = a.getAttribute('data-link'); if (LINKS[k]) a.href = LINKS[k]; });
 
   doc.addEventListener('click', function (e) {
@@ -182,6 +182,33 @@
     return n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1];
   }
   if (coverage.length) $$('[data-coverage-list]').forEach(function (el) { el.textContent = listNames(coverage); });
+
+  /* Accessible state autocomplete; coverage describes supported geography, not live inventory. */
+  (function locationSearch(){
+    var ui=$('[data-location-ui]'), input=$('#location-state'), list=$('#location-suggestions'), clear=$('[data-location-clear]'), confirm=$('[data-location-confirm]'), status=$('[data-location-status]'), copy=$('[data-location-copy]'), help=$('#location-help'), announce=$('[data-location-announcement]'), pricing=$('[data-pricing-location]');
+    if(!ui||!input||!list||!coverage.length)return;
+    var selected=null, matches=[], active=-1;
+    var norm=function(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');};
+    function code(s){return s.code.slice(3).toLowerCase();}
+    function find(q){
+      var n=norm(q);if(!n)return [];
+      return coverage.map(function(s){var name=norm(s.name),abbr=code(s),alias=abbr==='dc'?'washingtondc':'';var score=(n===abbr||n===name||n===alias)?0:name.indexOf(n)===0||alias.indexOf(n)===0&&alias?1:name.indexOf(n)!==-1?2:99;return {state:s,score:score};}).filter(function(s){return s.score<99;}).sort(function(a,b){return a.score-b.score||a.state.name.localeCompare(b.state.name);}).map(function(s){return s.state;});
+    }
+    function close(){list.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;}
+    function unset(){selected=null;confirm.hidden=true;pricing.hidden=true;pricing.textContent='';clear.hidden=!input.value;input.removeAttribute('aria-invalid');}
+    function setActive(i){active=i;Array.from(list.children).forEach(function(el,k){el.setAttribute('aria-selected',String(k===i));});if(i>=0){var el=list.children[i];input.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'});}else input.removeAttribute('aria-activedescendant');}
+    function choose(s,report){selected=s;input.value=s.name;clear.hidden=false;close();input.removeAttribute('aria-invalid');help.textContent='State selected. You can change it any time.';status.textContent=s.name+' is covered.';copy.textContent='Your next step: create your Evisor account and explore potential clients around your ZIP code.';confirm.hidden=false;pricing.textContent='Ready to explore '+s.name+'? Choose a plan to start your search.';pricing.hidden=false;announce.textContent=s.name+' is covered. Continue to plans to get started.';if(report)track('coverage_selected',{area:s.code});}
+    function update(){unset();matches=find(input.value);list.replaceChildren();if(!input.value.trim()){help.textContent='Type a state name or abbreviation.';announce.textContent='';close();return;}if(!matches.length){help.textContent='No matching US state. Try a full state name or two-letter abbreviation.';announce.textContent='No matching state.';close();return;}
+      matches.forEach(function(s,i){var li=doc.createElement('li');li.id='state-option-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');var name=doc.createElement('span');name.textContent=s.name;var abbr=doc.createElement('span');abbr.className='location-abbr';abbr.textContent=s.code.slice(3);li.append(name,abbr);li.addEventListener('pointerdown',function(e){e.preventDefault();});li.addEventListener('click',function(){choose(s,true);input.focus();});list.appendChild(li);});list.hidden=false;input.setAttribute('aria-expanded','true');active=-1;help.textContent='Choose your state from the suggestions.';announce.textContent=matches.length+' matching states.';
+    }
+    input.addEventListener('input',update);
+    input.addEventListener('focus',function(){if(!selected&&input.value.trim())update();});
+    input.addEventListener('blur',close);
+    input.addEventListener('keydown',function(e){if(e.key==='Escape'){close();return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(selected)return;if(list.hidden){update();}if(!matches.length)return;e.preventDefault();setActive(active===-1?(e.key==='ArrowDown'?0:matches.length-1):(active+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length);return;}if(e.key==='Enter'&&!selected){e.preventDefault();var exact=matches.find(function(s){return norm(s.name)===norm(input.value)||code(s)===norm(input.value)||(code(s)==='dc'&&norm(input.value)==='washingtondc');});if(active>=0)choose(matches[active],true);else if(exact)choose(exact,true);else if(matches.length===1)choose(matches[0],true);else{help.textContent='Select a matching state to continue.';input.setAttribute('aria-invalid','true');}}});
+    clear.addEventListener('click',function(){input.value='';update();input.focus();});
+    ui.hidden=false;
+    var initial=coverage.find(function(s){return s.code===area;});if(initial){input.value=initial.name;clear.hidden=false;help.textContent='Select your state to confirm coverage.';}
+  })();
 
   var plans = C.plans || [];
   function plan(key) { for (var i = 0; i < plans.length; i++) if (plans[i].key === key) return plans[i]; return null; }
@@ -240,7 +267,7 @@
   var CROSS = '<svg aria-hidden="true"><use href="#i-x"/></svg>';
   function renderPlans() {
     if (!plansEl || !plans.length) return;
-    plansEl.innerHTML = paid.concat(plans.filter(function(p){return p.price && p.price.monthly===0;})).map(function (p) {
+    plansEl.innerHTML = paid.map(function (p) {
       var isFree = !p.price || p.price.monthly === 0;
       var btnClass = 'btn '+(isFree?'btn-secondary':'btn-primary')+' btn-plain';
       return '<article class="plan' + (isFree ? ' plan-free-quiet' : '') + '" id="plan-' + p.key + '" data-plan-card="' + p.key + '">' +
