@@ -76,7 +76,7 @@ with sync_playwright() as p:
                 if guide:
                     page.locator(f'[data-sample="{idx}"]').tap()
                     page.locator('.answer .jump').tap()
-                    page.wait_for_url('**/#example')
+                    page.wait_for_url(site+'/'+path+'?utm_source=facebook#example')
                 else:
                     page.locator('.pins button').nth(idx).tap()
                 toggle=page.locator('#reveal')
@@ -89,6 +89,7 @@ with sync_playwright() as p:
                 expect(action).to_be_in_viewport()
                 state=page.evaluate(snapshot)
                 old_url=page.url
+                print('CHECK',engine,path,idx,flush=True)
                 round_trip(page,action)
                 persisted+=int(page.evaluate('window.restored'))
                 expect(action).to_be_in_viewport()

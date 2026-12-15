@@ -23,12 +23,12 @@ jobs:
       - run: python -m playwright install --with-deps ${{ matrix.engine }}
       - run: python tests/render_plans.py
       - run: python tests/render_campaigns.py
+      - run: python -u tests/sample_return.py
       - if: matrix.engine == 'chromium'
         run: |
           npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund axe-core@4.11.0
           AXE_PATH="$RUNNER_TEMP/node_modules/axe-core/axe.min.js" python -u tests/resource_screens.py
       - run: python -u tests/v4_release_browser.py
-      - run: python -u tests/sample_return.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
