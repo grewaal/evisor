@@ -73,7 +73,10 @@ with sync_playwright() as p:
     opts = {'ignore_default_args':['--disable-back-forward-cache']} if engine=='chromium' else {}
     with getattr(p,engine).launch(**opts) as browser:
         ctx=browser.new_context(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce')
-        ctx.add_init_script("""window.restored=false; addEventListener('pageshow',e=>window.restored=e.persisted)""")
+        ctx.add_init_script("""window.restored=false;
+          window.visits=[history.state];
+          addEventListener('pageshow',e=>{window.restored=e.persisted;window.visits.push(history.state)});
+          addEventListener('popstate',e=>window.visits.push(e.state))""")
         page=ctx.new_page()
         page.set_default_timeout(7000)
         persisted=0
@@ -113,7 +116,12 @@ with sync_playwright() as p:
                     expect(page).to_have_url(old_url)
                     expect(page.locator('#reveal')).to_have_attribute('aria-expanded','true')
                     same_sample(page,state)
-                    page.reload()
+                    page.evaluate('document.fonts.ready')
+                    assert page.evaluate('history.state.evisorSample.selected')==idx
+                    with page.expect_navigation(wait_until='load'):
+                        page.evaluate('location.reload()')
+                    page.wait_for_function('window.visits.length>1')
+                    print('RELOAD',engine,page.evaluate('window.visits'),flush=True)
                     same_sample(page,state)
                     other=ctx.new_page()
                     other.goto(old_url)

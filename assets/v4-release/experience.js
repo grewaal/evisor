@@ -136,7 +136,7 @@
     try {
       const state = history.state;
       if (state != null && (typeof state !== 'object' || Array.isArray(state))) return;
-      history.replaceState({ ...state, evisorSample: { version: 1, selected, opened } }, '');
+      history.replaceState({ ...state, evisorSample: { version: 1, selected, opened } }, '', location.href);
     } catch { /* A restricted webview can refuse writes. The demo still works. */ }
   }
   function restoreExample() {
@@ -220,14 +220,13 @@
   };
   renderProfile();
   restoreExample();
-  saveExample();
   // A fragment link can create a fresh entry without a document load.
   // Commit its inherited selection there, including immediately before exit.
   window.addEventListener('hashchange', saveExample);
   window.addEventListener('popstate', restoreExample);
   window.addEventListener('pageshow', restoreExample);
   document.addEventListener('click', (event) => {
-    if (event.target.closest('a[data-plan]')) saveExample();
+    if (event.target.closest('a[data-plan], a[href^="#"]')) saveExample();
   }, true);
   const feeInputs = all('.controls input');
   let letter = false,
