@@ -107,6 +107,9 @@ if __name__ == '__main__':
                             group.evaluate("el=>el.scrollIntoView({block:'start'})")
                             active = group.locator('.story:visible')
                             active.evaluate("el=>Promise.all([...el.querySelectorAll('img')].map(i=>i.decode()))")
+                            if active.locator('.story-portrait').count():
+                                size = active.locator('.story-portrait').evaluate('el=>[el.offsetWidth,el.offsetHeight]')
+                                assert size == ([64,64] if width <= 740 else [88,88]), (width, index, size)
                             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
                             group.screenshot(path=str(screens/f'story-{width}-{index+1}.jpg'), type='jpeg',quality=92)
             if errors: print('REVIEW',errors)

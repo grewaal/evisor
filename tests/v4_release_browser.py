@@ -364,8 +364,9 @@ with sync_playwright() as p:
                     assert not current.locator('blockquote').count()
                 if 'portrait' in record:
                     frame=current.locator('.story-portrait')
-                    box=frame.bounding_box()
-                    assert box and box['width']==box['height'] and box['width']<=88
+                    dimensions='el=>[el.offsetWidth,el.offsetHeight]'
+                    size=frame.evaluate(dimensions)
+                    assert size==[64,64], (slug, size)
                     photo=frame.locator('img')
                     assert photo.get_attribute('src')=='/assets/v4-release/stories/'+record['portrait']
                     assert photo.get_attribute('loading')=='lazy'
@@ -375,6 +376,7 @@ with sync_playwright() as p:
                     page.wait_for_function('img=>img.complete && img.naturalWidth>0',
                                            arg=photo.element_handle(), timeout=6500)
                     assert photo.evaluate('async img=>{await img.decode();return img.naturalWidth>0}')
+                    assert frame.evaluate(dimensions)==size, slug
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
             if len(group_items)>1:
                 button=nav.get_by_role('button',name='Next story')

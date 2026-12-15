@@ -45,8 +45,10 @@
 }
 .story-portrait {
   display: block;
-  width: 88px;
-  aspect-ratio: 1;
+  --portrait-size: 88px;
+  flex: none;
+  width: var(--portrait-size);
+  height: var(--portrait-size);
   overflow: hidden;
   border-radius: 50%;
   background: #efeae1;
@@ -217,8 +219,7 @@
     text-align: left;
   }
   .story-portrait {
-    flex: none;
-    width: 64px;
+    --portrait-size: 64px;
   }
   .story-copy {
     padding-left: 0;
