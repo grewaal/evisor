@@ -67,7 +67,8 @@ if __name__ == '__main__':
         for slug in entries:
             p.goto(base+'/tests/cards.html?'+slug)
             p.wait_for_selector('body[data-ready]',timeout=3500)
-            p.screenshot(path=str(screens/f'{slug}-v4.jpg'),type="jpeg",quality=93)
+            version = entries[slug].get('cardVersion', 'v4')
+            p.screenshot(path=str(screens/f'{slug}-{version}.jpg'),type="jpeg",quality=93)
             print("ART",slug,p.evaluate("document.querySelector('h1').getBoundingClientRect().width"))
         p.close()
         for width, height in [(390,844),(430,932),(360,800),(1440,920),(320,720),(640,450)]:

@@ -511,7 +511,7 @@ with sync_playwright() as p:
             expect(page.locator('[data-document=letter]')).to_have_attribute('aria-pressed','true')
         image=page.locator('meta[property="og:image"]').get_attribute('content')
         assert image==page.locator('meta[name="twitter:image"]').get_attribute('content')
-        assert image.endswith('/'+slug+'-v4.jpg')
+        assert image.endswith('/'+slug+('-v5.jpg' if slug=='fee-calculator' else '-v4.jpg'))
         assert page.evaluate('''async src=>{const i=new Image();i.src=src;await i.decode();return i.naturalWidth===1200 && i.naturalHeight===630}''',urlparse(image).path)
     print(f'PASS {engine} approved stories and {len(entries)*len(profiles)} sample states',flush=True)
     for slug in entries:

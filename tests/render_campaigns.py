@@ -54,7 +54,8 @@ def render_guide(html, slug, config):
 def render(html, slug, config):
     home = slug == 'home'
     canonical = DOMAIN if home else DOMAIN + slug + '/'
-    image = f'{DOMAIN}assets/v4-release/share/{slug}-v4.jpg'
+    version = config.get('cardVersion', 'v4')
+    image = f'{DOMAIN}assets/v4-release/share/{slug}-{version}.jpg'
     title, description = config['title'], config['description']
     html = sub(html, r'<title>.*?</title>', f'<title>{escape(title)}</title>')
     html = sub(html, r'<link rel="canonical" .*?>', f'<link rel="canonical" href="{canonical}">')
@@ -148,5 +149,6 @@ if __name__ == '__main__':
         elif not path.exists() or path.read_text() != content:
             raise SystemExit(f'Stale {path}. Run python3 tests/render_campaigns.py --write')
         assert content.count('<h1 ') == 1
-        assert (ROOT / f'assets/v4-release/share/{key}-v4.jpg').is_file()
+        version = cfg.get('cardVersion', 'v4')
+        assert (ROOT / f'assets/v4-release/share/{key}-{version}.jpg').is_file()
     print(f'PASS {len(CAMPAIGNS)} static entries')
