@@ -259,15 +259,19 @@ with sync_playwright() as p:
     assert 'billing=monthly' in page.locator('#plan-starter a[data-plan]').get_attribute('href')
     assert '$348' in page.locator('#plan-starter').inner_text()
     assert 'Masked business previews' in page.locator('#plan-free').inner_text()
-    assert not page.locator('.billing').is_visible()
-    assert page.locator('#coverage').is_visible()
-    assert page.locator('[data-location-ui]').is_hidden()
+    expect(page.locator('.billing')).to_be_hidden()
+    coverage=page.locator('#coverage')
+    coverage.scroll_into_view_if_needed()
+    expect(coverage).to_be_visible()
+    expect(coverage).to_be_in_viewport()
+    expect(coverage).to_contain_text('all 50 states and DC')
+    expect(page.locator('[data-location-ui]')).to_be_hidden()
     for link in page.locator('a[data-plan=free]').all():
         assert link.get_attribute('href')=='https://my.evisor.app/register'
     assert page.locator('a[href$=".mp4"]').count()==0
     assert page.locator('video').count()==0
     stories=json.loads((root/'tests/stories.json').read_text())
-    assert page.locator('[data-stories] .story:visible').count()==sum('home' in s['pages'] for s in stories)
+    expect(page.locator('[data-stories] .story:visible')).to_have_count(sum('home' in s['pages'] for s in stories))
     assert not page.locator('.story-nav:visible').count()
     print('PASS no-JavaScript',flush=True)
     page.close()
