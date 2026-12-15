@@ -156,7 +156,7 @@
       '#document-intro',
       letter
         ? 'We’ll provide the following services each month for the fee below.'
-        : 'For a plumbing contractor with two bank accounts and one credit card.',
+        : 'Sample client · Two bank accounts and one credit card.',
     );
     $('#letter-note').hidden = !letter;
     $('.scope-choice').hidden = letter;

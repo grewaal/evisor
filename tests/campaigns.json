@@ -27,8 +27,8 @@
     "section": "guide",
     "label": "Building on referrals",
     "heading": "Who else could you help like your last client?",
-    "intro": "Their tax preparer made the introduction. What made the work a good fit for you?",
-    "prompt": "Pick a reason to see a search example",
+    "intro": "Their tax preparer made the introduction. You’d happily work with another client like them. Where would you look?",
+    "prompt": "What made the work click?",
     "choices": [
       "Job costs",
       "Local visits",
@@ -43,7 +43,7 @@
     "section": "guide",
     "label": "Bookkeeping outreach",
     "heading": "What would you ask the owner?",
-    "intro": "You type “I offer bookkeeping services” and stop. Would the same line work for a plumber and a café? Try something only that owner could answer.",
+    "intro": "You type “I offer bookkeeping services” and stop. Would that line work for both a plumber and a café? Start with a question about their work.",
     "prompt": "Choose a business",
     "choices": [
       "Contractor",

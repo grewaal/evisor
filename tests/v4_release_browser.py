@@ -267,6 +267,8 @@ with sync_playwright() as p:
     page.close()
 
     page=browser.new_page(viewport={'width':360,'height':780})
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
     external=[]
     def offline(route):
         if route.request.url.startswith(base+'/'):
@@ -301,6 +303,7 @@ with sync_playwright() as p:
     page.locator('#reveal').click()
     assert page.evaluate('window.dataLayer.length')==before
     assert page.locator('.hero [data-plan]').get_attribute('href')=='https://my.evisor.app/register'
+    stories=json.loads((root/'tests/stories.json').read_text())
     entries=json.loads((root/'tests/campaigns.json').read_text())
     for slug,cfg in entries.items():
         path='/' if slug=='home' else '/'+slug+'/'
@@ -316,9 +319,10 @@ with sync_playwright() as p:
         assert page.locator('a[href^="#"]').evaluate_all("links=>links.every(a=>document.getElementById(a.hash.slice(1)))")
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         assert page.locator('a[data-plan=free]').evaluate_all("els=>els.length===6 && els.every(e=>e.href==='https://my.evisor.app/register')")
-        assert not page.locator('#clips,#viewer,video,[data-video],a[href$=".mp4"],[data-stories]').count()
+        assert not page.locator('#clips,#viewer,video,[data-video],a[href$=".mp4"]').count()
+        assert page.locator('[data-stories] .story').count()==sum(slug in s['pages'] for s in stories)
         assert page.locator('.resource-links a').count()==9
-        assert page.locator('#watch #reveal').inner_text()=='Show sample details'
+        expect(page.locator('#watch #reveal span')).to_have_text('Show sample details')
         assert page.locator('header a[href="#watch"]').count()==0
         assert 'No credit used' in page.locator('.demo-action').inner_text()
         assert page.evaluate("!document.body.innerText.includes('Playback unavailable')")
@@ -369,6 +373,7 @@ with sync_playwright() as p:
         page.locator('[data-consent=denied]').click()
         assert link.get_attribute('href')=='https://my.evisor.app/register'
     assert not media
+    assert not errors, errors
     print('PASS campaign entry, CTA and card parity',flush=True)
     for target in ['watch','example','find','quote','fee-calculator','sign','pricing','coverage','outreach','after','journey','practice','asking','plan-free','contact']:
         page.goto(base+'/#'+target)

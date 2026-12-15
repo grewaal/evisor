@@ -1,0 +1,119 @@
+// Loaded only for published stories. Reading and transcripts work without JavaScript.
+(() => {
+  const track = window.EvisorTrack;
+  for (const group of document.querySelectorAll('[data-stories]')) {
+    const articles = [...group.querySelectorAll('.story')];
+    const nav = group.querySelector('.story-nav');
+    if (nav) {
+      let current = 0;
+      const show = (n) => {
+        current = (n + articles.length) % articles.length;
+        articles.forEach((story, i) => {
+          story.hidden = i !== current;
+          if (story.hidden) story.querySelector('video')?.pause();
+        });
+        nav.querySelector('span').textContent = current + 1 + ' of ' + articles.length;
+      };
+      const [prev, next] = nav.querySelectorAll('button');
+      prev.onclick = () => show(current - 1);
+      next.onclick = () => show(current + 1);
+      nav.onkeydown = (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          show(current + (e.key === 'ArrowLeft' ? -1 : 1));
+        }
+      };
+      show(0);
+    }
+  }
+  for (const button of document.querySelectorAll('[data-film]')) {
+    const box = button.closest('.story-film');
+    const status = box.querySelector('[role=status]');
+    const transcript = box.querySelector('details');
+    let active,
+      started = false;
+    button.onclick = () => {
+      if (active) return;
+      const video = document.createElement('video');
+      active = video;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'none';
+      video.poster = button.querySelector('img').src;
+      video.setAttribute('aria-label', button.querySelector('span').textContent);
+      const captions = document.createElement('track');
+      Object.assign(captions, {
+        kind: 'captions',
+        label: 'English',
+        srclang: 'en',
+        default: true,
+        src: button.dataset.captions,
+      });
+      video.append(captions);
+      button.hidden = true;
+      button.after(video);
+      video.focus({ preventScroll: true });
+      let timeout;
+      function fail() {
+        if (active !== video) return;
+        clearTimeout(timeout);
+        timeout = null;
+        active = null;
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        video.remove();
+        button.hidden = false;
+        button.querySelector('span').textContent = 'Try the clip again';
+        status.textContent = 'The clip couldn’t load. The transcript is open below.';
+        transcript.open = true;
+      }
+      function waiting() {
+        if (active !== video) return;
+        if (timeout) return;
+        status.textContent = 'Loading clip. You can read the transcript below.';
+        timeout = setTimeout(fail, 12000);
+      }
+      captions.onerror = fail;
+      video.onerror = fail;
+      video.onwaiting = waiting;
+      video.onstalled = () => {
+        if (!video.paused && video.readyState < 3) waiting();
+      };
+      video.onplay = () => {
+        if (video.readyState < 3) waiting();
+      };
+      video.onplaying = () => {
+        clearTimeout(timeout);
+        timeout = null;
+        if (active !== video) return;
+        status.textContent = '';
+        if (!started) {
+          track('testimonial_play');
+          started = true;
+        }
+      };
+      video.onpause = () => {
+        clearTimeout(timeout);
+        timeout = null;
+        if (active === video) status.textContent = '';
+      };
+      video.src = button.dataset.film;
+      waiting();
+      video.play().catch((e) => {
+        if (active !== video) return;
+        if (e.name === 'NotAllowedError') {
+          clearTimeout(timeout);
+          timeout = null;
+          status.textContent = 'Press Play on the video to start. You can also read the transcript.';
+          transcript.open = true;
+        } else if (e.name !== 'AbortError' || !video.paused) fail();
+      });
+    };
+    const pause = () => active?.pause();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pause();
+    });
+    window.addEventListener('pagehide', pause);
+  }
+})();

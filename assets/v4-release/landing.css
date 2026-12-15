@@ -2149,3 +2149,24 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 800px) {
+  body[data-intent='engagement-letters']
+    .letter:has([data-document='letter'][aria-pressed='true'])
+    #document-intro,
+  body:is([data-intent='proposals'], [data-intent='engagement-letters']) .letter .mini {
+    display: none;
+  }
+  body:is([data-intent='proposals'], [data-intent='engagement-letters']) .terms > div {
+    padding-block: 9px;
+  }
+  body:is([data-intent='proposals'], [data-intent='engagement-letters']) #document-title {
+    font-size: 22px;
+  }
+  body[data-intent='engagement-letters'] #letter-note {
+    margin: 10px 0;
+  }
+  .letter .terms {
+    font-size: 16px;
+  }
+}

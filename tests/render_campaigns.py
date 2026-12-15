@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 from string import Template
+from render_stories import clean, publish
 
 ROOT = Path(__file__).resolve().parents[1]
 CAMPAIGNS = json.loads((ROOT / 'tests/campaigns.json').read_text())
@@ -124,10 +125,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    source = (ROOT / 'index.html').read_text()
+    source = clean((ROOT / 'index.html').read_text())
+    stories = json.loads((ROOT/'tests/stories.json').read_text())
+    for story in stories:
+        if not story['pages'] or set(story['pages']) - CAMPAIGNS.keys():
+            raise ValueError('List the exact approved pages')
+
     for key, cfg in CAMPAIGNS.items():
         path = (ROOT if key == 'home' else ROOT / key) / 'index.html'
-        content = render(source, key, cfg)
+        content = publish(render(source, key, cfg), key, stories, ROOT)
         if args.write:
             path.parent.mkdir(exist_ok=True)
             path.write_text(content)
