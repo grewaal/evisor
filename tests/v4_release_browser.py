@@ -105,21 +105,31 @@ with sync_playwright() as p:
             expect(page.locator('#mobile-menu')).to_be_hidden()
             expect(page.locator('#find-title')).to_be_in_viewport()
         pins = page.locator('.pins button')
-        for idx, (methods, domain, phone) in enumerate([
-            ('EmailPhoneWebsite', 'copperbend', '0142'), ('Website', 'bluecup', None),
-            ('Phone', None, '0168'), ('EmailPhoneWebsite', 'juniperlane', '0116'),
-            ('EmailPhoneWebsite', 'brightelm', '0187'), ('EmailPhoneWebsite', 'oakframe', '0124'),
+        methods=['Phone','Email','Website','Social media']
+        for idx, (domain, email, phone) in enumerate([
+            ('copperbend','office','0142'), ('bluecup','hello','0153'),
+            ('southbend','info','0168'), ('juniperlane','frontdesk','0116'),
+            ('brightelm','hello','0187'), ('oakframe','office','0124'),
         ]):
             pins.nth(idx).click()
             expect(pins.nth(idx)).to_have_attribute('aria-pressed','true')
             expect(page.locator('#reveal')).to_have_attribute('aria-expanded','false')
-            assert page.locator('#routes').text_content() == methods
+            labels=page.locator('#routes strong')
+            assert labels.all_text_contents()==methods
+            assert page.locator('#routes').text_content()==''.join(methods)
+            assert not page.locator('#routes bdi').count()
             page.locator('#reveal').click()
             expect(page.locator('#reveal')).to_have_attribute('aria-expanded','true')
-            contacts = page.locator('#routes').inner_text()
-            assert ('@' in contacts) == ('Email' in methods)
-            assert (domain + '.example' in contacts) if domain else '.example' not in contacts
-            assert ('(512) 555-' + phone in contacts) if phone else '555-' not in contacts
+            assert labels.all_text_contents()==methods
+            values=page.locator('#routes bdi')
+            assert values.all_text_contents()==[
+                '(512) 555-'+phone, f'{email}@{domain}.example', domain+'.example', 'Presence reported'
+            ]
+            assert not page.locator('#routes a').count()
+            assert values.evaluate_all('els=>els.every(e=>e.scrollWidth<=e.clientWidth+1 && e.offsetHeight>0)')
+            # The toggle and the last field must remain visible without another scroll.
+            expect(page.locator('#reveal'), f'{engine} {width}px sample {idx+1}').to_be_in_viewport()
+            expect(values.last).to_be_in_viewport()
             expect(page.locator('#starter')).to_be_visible()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         page.locator('#next-example').click()
@@ -242,6 +252,8 @@ with sync_playwright() as p:
     expect(touch.locator('#position')).to_have_text('2 of 6')
     touch.locator('#reveal').tap()
     expect(touch.locator('#routes')).to_contain_text('bluecup.example')
+    expect(touch.locator('#routes bdi').last).to_have_text('Presence reported')
+    expect(touch.locator('#routes bdi').last).to_be_in_viewport()
     touch.goto(base+'/outreach/')
     touch.locator('[data-sample="1"]').tap()
     expect(touch.locator('#question')).to_contain_text('processing fees')
@@ -270,6 +282,7 @@ with sync_playwright() as p:
         assert link.get_attribute('href')=='https://my.evisor.app/register'
     assert page.locator('a[href$=".mp4"]').count()==0
     assert page.locator('video').count()==0
+    assert page.locator('#routes span').all_text_contents()==methods
     stories=json.loads((root/'tests/stories.json').read_text())
     expect(page.locator('[data-stories] .story:visible')).to_have_count(sum('home' in s['pages'] for s in stories))
     assert not page.locator('.story-nav:visible').count()
@@ -332,6 +345,8 @@ with sync_playwright() as p:
         expected=[s for s in stories if slug in s['pages']]
         assert page.locator('[data-stories] .story').count()==len(expected)
         assert page.locator('link[href*="stories.css"]').count()==int(bool(expected))
+        multiple=len(expected)>1 and len({s['pages'][slug] for s in expected})==1
+        assert page.locator('#mobile-menu a[href="#stories"]').count()==int(multiple)
         interactive=any('clip' in s for s in expected)
         for group in page.locator('[data-stories]').all():
             section=group.evaluate("s=>s.previousElementSibling.closest('aside')?.previousElementSibling.dataset.section || s.previousElementSibling.dataset.section")
@@ -349,10 +364,23 @@ with sync_playwright() as p:
                 expect(current.locator('.byline strong')).to_have_text(record['credit'])
                 if 'statement' in record:
                     expect(current.locator('.story-statement')).to_have_text(record['statement'])
-                    expect(current.locator('.byline')).to_contain_text('Written by Evisor with customer approval.')
+                    lead=current.locator('.story-lead')
+                    expect(lead).to_be_visible()
+                    assert record['statement'].startswith(lead.inner_text())
+                    if 'emphasis' in record:
+                        expect(lead.locator('em')).to_have_text(record['emphasis'])
+                    note=current.locator('.story-note')
+                    expect(note).to_contain_text('Written by Evisor with customer approval.')
+                    if record.get('disclosure'):
+                        expect(note).to_contain_text(record['disclosure'])
+                    expect(note).to_be_visible()
                     assert not current.locator('blockquote').count()
                 if 'portrait' in record:
-                    photo=current.locator('.story-feature > img')
+                    frame=current.locator('.story-portrait')
+                    dimensions='el=>[el.offsetWidth,el.offsetHeight]'
+                    size=frame.evaluate(dimensions)
+                    assert size==[64,64], (slug, size)
+                    photo=frame.locator('img')
                     assert photo.get_attribute('src')=='/assets/v4-release/stories/'+record['portrait']
                     assert photo.get_attribute('loading')=='lazy'
                     photo.scroll_into_view_if_needed()
@@ -361,6 +389,7 @@ with sync_playwright() as p:
                     page.wait_for_function('img=>img.complete && img.naturalWidth>0',
                                            arg=photo.element_handle(), timeout=6500)
                     assert photo.evaluate('async img=>{await img.decode();return img.naturalWidth>0}')
+                    assert frame.evaluate(dimensions)==size, slug
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
             if len(group_items)>1:
                 button=nav.get_by_role('button',name='Next story')
@@ -374,6 +403,8 @@ with sync_playwright() as p:
         expect(page.locator('#watch #reveal span')).to_have_text('Show sample details')
         assert page.locator('header a[href="#watch"]').count()==0
         assert 'No credit used' in page.locator('.demo-action').inner_text()
+        assert page.locator('#routes strong').all_text_contents()==methods
+        assert 'phone number, email address, website or social media presence' in page.locator('#find').text_content()
         assert page.evaluate("!document.body.innerText.includes('Playback unavailable')")
         if cfg.get('section')=='guide':
             page.locator('[data-sample="4"]').click()
@@ -430,7 +461,11 @@ with sync_playwright() as p:
         page.locator('[data-consent=denied]').click()
         assert link.get_attribute('href')=='https://my.evisor.app/register'
     if sum('home' in s['pages'] for s in stories)>1:
-        page.goto(base+'/#stories')
+        page.goto(base+'/')
+        if page.locator('#menu').is_visible():
+            page.locator('#menu').click()
+        page.locator('#mobile-menu a[href="#stories"]').click()
+        expect(page).to_have_url(base+'/#stories')
         expect(page.locator('#stories')).to_be_in_viewport()
         next_story=page.get_by_role('button',name='Next story')
         next_story.click()

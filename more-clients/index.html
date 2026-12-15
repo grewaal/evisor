@@ -37,12 +37,12 @@
   <link rel="manifest" href="/assets/v4-release/site.webmanifest?v=20261215v4">
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/v4-release/landing.css?v=20261215v4">
+  <link rel="stylesheet" href="/assets/v4-release/landing.css?v=20261215v5">
   <script src="/assets/v4-release/config.js?v=20261215v4" defer></script>
   <script src="/assets/v4-release/landing.js?v=20261215v4" defer></script>
-  <script src="/assets/v4-release/experience.js?v=20261215v4" defer></script>
+  <script src="/assets/v4-release/experience.js?v=20261215v5" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://evisor.app/#website","url":"https://evisor.app/","name":"Evisor","description":"Explore businesses near you, calculate a bookkeeping fee and send proposals and engagement letters for signature. Start free with masked previews. No card required.","inLanguage":"en-US","publisher":{"@id":"https://evisor.app/#organization"}},{"@type":"Organization","@id":"https://evisor.app/#organization","name":"Evisor","url":"https://evisor.app/","logo":{"@type":"ImageObject","url":"https://evisor.app/assets/v4-release/icon-512.png","width":512,"height":512}}]}</script>
-<!-- published stories --><link rel="stylesheet" href="/assets/v4-release/stories.css?v=2">
+<!-- published stories --><link rel="stylesheet" href="/assets/v4-release/stories.css?v=3">
 <!-- end stories --></head>
 <body data-intent="more-clients">
 <!-- Icon sprite: 1.5px strokes, round joins — lighter than the app's 2px Lucide so they read as print, not UI. -->
@@ -58,6 +58,7 @@
     <symbol id="i-email" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h3l2 5-2 2a15 15 0 0 0 6 6l2-2 5 2v3q0 2-2 2C11 21 3 13 3 5q0-2 2-2Z"/></symbol>
     <symbol id="i-site" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-social" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   </defs>
 </svg>
@@ -115,9 +116,9 @@
           <div aria-live="polite" aria-atomic="true">
             <div class="line caption"><span id="where">Austin, TX · 78704</span><span class="sample-state">Free preview</span></div>
             <h2 id="business">Plumbing contractor</h2>
-            <p id="reason">A plumbing business in a sample search for construction trades in South Austin.</p>
+            <p id="reason">A South Austin plumber who handles repairs and remodels.</p>
             <p id="route-label">Contact methods on file</p>
-            <div id="routes"><span>Email</span><span>Phone</span><span>Website</span></div>
+            <div id="routes"><span>Phone</span><span>Email</span><span>Website</span><span>Social media</span></div>
           </div>
           <div class="line demo-action enhanced">
             <button id="reveal" type="button" aria-expanded="false" aria-controls="routes suggested"><svg aria-hidden="true"><use href="#i-lock"/></svg><span>Show sample details</span></button>
@@ -154,11 +155,14 @@
           <h2 id="stories">How bookkeepers use Evisor</h2>
           <article class="story">
       <div class="story-feature">
-        <img loading="lazy" decoding="async" fetchpriority="low" srcset="/assets/v4-release/stories/discovery-small-01.webp 192w, /assets/v4-release/stories/discovery-01.webp 384w" sizes="(max-width: 740px) 85px, 184px" src="/assets/v4-release/stories/discovery-01.webp" width="156" height="208" alt="">
+        <div class="byline">
+          <span class="story-portrait"><img loading="lazy" decoding="async" fetchpriority="low" srcset="/assets/v4-release/stories/discovery-small-01.webp 192w, /assets/v4-release/stories/discovery-01.webp 384w" sizes="(max-width: 740px) 64px, 88px" src="/assets/v4-release/stories/discovery-01.webp" width="192" height="256" alt=""></span>
+          <strong>Sarah Jenkins</strong>
+        </div>
         <div class="story-copy">
-          <h3>Deciding who to contact</h3>
-          <p class="story-statement">I’m quite happy doing the bookkeeping. It’s finding people to do it for that I’ve always found difficult. What I like about Evisor is that I can sit down with a cup of coffee, look through businesses in my area and actually have an idea of who I want to reach out to.</p>
-          <div class="byline"><strong>Sarah Jenkins</strong><p>Written by Evisor with customer approval. Illustrative portrait.</p></div>
+          <h3>Who do you reach out to first?</h3>
+          <p class="story-statement"><span class="story-lead">I’m quite happy doing the bookkeeping. It’s <em>finding people to do it for</em> that I’ve always found difficult.</span> What I like about Evisor is that I can sit down with a cup of coffee, look through businesses in my area and actually have an idea of who I want to reach out to.</p>
+          <p class="story-note">Written by Evisor with customer approval. <span>AI-edited portrait.</span></p>
         </div>
       </div>
 
@@ -170,7 +174,7 @@
         <p class="label">Find clients</p>
         <h2 id="find-title">Which business would you call first?</h2>
         <p>You sit down to find a client. An hour later, you’ve got a dozen tabs open, a half-filled spreadsheet and no one you’re ready to email.</p>
-        <p>Start with work you know. If you handle job costing, look for contractors nearby. Check the fit and listed contact methods together, then decide whose details are worth an unlock.</p>
+        <p>Start with work you know. If you handle job costing, look for nearby contractors. Check how you could reach them before you spend an unlock.</p>
         <details id="outreach">
           <summary>What could I say to a contractor?</summary>
           <blockquote>Hi [name], I help contractors track what’s left on a job after materials and subcontractors. How do you check what each job earned once the last bills come in?</blockquote>
@@ -195,7 +199,7 @@
           </div>
           <p class="sr-only" role="status" data-location-announcement></p>
         </div>
-        <p class="small">This checks state coverage only. Open Find Clients on Free and set your area to see masked previews. A paid unlock shows the full name and available contact details.</p>
+        <p class="small">This checks state coverage only. Free previews show whether a phone number, email address, website or social media presence is listed. A paid unlock reveals the business name and available contact details.</p>
         <div class="links"><a class="btn" data-cta="preview" data-plan="free" href="https://my.evisor.app/register">Start free</a><a href="#pricing" data-cta="location_continue">Compare plans</a></div>
         <a class="textlink" href="#example">Explore the sample profiles</a>
       </div>
@@ -509,7 +513,7 @@
     </form>
     </details>
   </section>
-  <script id="guide-data" type="application/json">[{"category":"Plumbing contractor","reason":"Construction trades in South Austin. A job-costing example for a contractor who buys materials by project.","question":"Once the last supplier bills come in, how do you check what you actually made on a job?","why":"If you handle job costing, this gives you a way to talk about labor and materials without assuming anything’s wrong.","search":"Construction trades · South Austin","referral":"Try another contractor if you’re comfortable matching bills and labor to individual jobs.","cue":"Look for a plumber who lists remodels or installations. If you know job costing, ask about one finished job."},{"category":"Neighborhood café","reason":"Food service in East Austin. Only a website is listed for this café.","question":"When a deposit hits the bank, how do you match it to sales, tips and processing fees?","why":"A café might receive one deposit for dozens of sales. This opens a conversation about reconciling the difference.","search":"Food service · East Austin","referral":"If visits made it easier to collect records, look for another café within the area you already serve.","cue":"Look for a café that takes orders in person and online. If you reconcile card deposits, ask how the two channels show up."},{"category":"Landscaping service","reason":"Outdoor services in South Austin. A phone number is on file, but there’s no email.","question":"Do you track regular maintenance separately from one-off landscaping projects?","why":"The same crew may do both kinds of work at different margins.","search":"Outdoor services · South Austin","referral":"Try businesses with both recurring and project work.","cue":"Look for a landscaper who offers both weekly mowing and one-time projects."},{"category":"Dental practice","reason":"Dental practices in Northwest Austin. Three business contact methods are listed.","question":"How do you match deposits from insurers and card payments to your practice reports?","why":"Use this only if you know how to reconcile payments across different sources.","search":"Dental practices · Northwest Austin","referral":"Look for a similar mix of payment sources.","cue":"Look for a practice that takes insurance as well as card payments."},{"category":"Cleaning service","reason":"A service business in Southeast Austin. Use this example if you work with recurring jobs.","question":"How do you tell when a regular job is taking longer than you priced it for?","why":"This lets the owner talk about time per visit before you bring up pricing or margins.","search":"Cleaning services · Southeast Austin","referral":"If recurring work suits you, try cleaning companies. Ask how they track time across regular visits.","cue":"Look for a cleaning service that offers weekly visits. If you track crew hours, ask about one regular job."},{"category":"General contractor","reason":"A construction business in West Austin with office email and phone details.","question":"When a change order comes in, how do you track the extra materials and labor against the revised budget?","why":"This works if you can help the owner compare actual costs with an updated estimate.","search":"Construction · West Austin","referral":"Try contractors whose projects involve change orders.","cue":"Look for a builder who does custom work. Ask how a mid-project change affects the budget."}]</script>
+  <script id="guide-data" type="application/json">[{"category":"Plumbing contractor","reason":"A South Austin plumber who handles repairs and remodels.","question":"Once the last supplier bills come in, how do you check what you actually made on a job?","why":"If you handle job costing, this gives you a way to talk about labor and materials without assuming anything’s wrong.","search":"Construction trades · South Austin","referral":"Try another contractor if you’re comfortable matching bills and labor to individual jobs.","cue":"Look for a plumber who lists remodels or installations. If you know job costing, ask about one finished job."},{"category":"Neighborhood café","reason":"An East Austin café taking orders in person and online.","question":"When a deposit hits the bank, how do you match it to sales, tips and processing fees?","why":"A café might receive one deposit for dozens of sales. This opens a conversation about reconciling the difference.","search":"Food service · East Austin","referral":"If visits made it easier to collect records, look for another café within the area you already serve.","cue":"Look for a café that takes orders in person and online. If you reconcile card deposits, ask how the two channels show up."},{"category":"Landscaping service","reason":"A South Austin crew offering weekly mowing and garden projects.","question":"Do you track regular maintenance separately from one-off landscaping projects?","why":"The same crew may do both kinds of work at different margins.","search":"Outdoor services · South Austin","referral":"Try businesses with both recurring and project work.","cue":"Look for a landscaper who offers both weekly mowing and one-time projects."},{"category":"Dental practice","reason":"A Northwest Austin practice taking insurance and card payments.","question":"How do you match deposits from insurers and card payments to your practice reports?","why":"Use this only if you know how to reconcile payments across different sources.","search":"Dental practices · Northwest Austin","referral":"Look for a similar mix of payment sources.","cue":"Look for a practice that takes insurance as well as card payments."},{"category":"Cleaning service","reason":"A Southeast Austin cleaning crew with recurring weekly jobs.","question":"How do you tell when a regular job is taking longer than you priced it for?","why":"This lets the owner talk about time per visit before you bring up pricing or margins.","search":"Cleaning services · Southeast Austin","referral":"If recurring work suits you, try cleaning companies. Ask how they track time across regular visits.","cue":"Look for a cleaning service that offers weekly visits. If you track crew hours, ask about one regular job."},{"category":"General contractor","reason":"A West Austin builder handling changes to custom home projects.","question":"When a change order comes in, how do you track the extra materials and labor against the revised budget?","why":"This works if you can help the owner compare actual costs with an updated estimate.","search":"Construction · West Austin","referral":"Try contractors whose projects involve change orders.","cue":"Look for a builder who does custom work. Ask how a mid-project change affects the budget."}]</script>
 </main>
 <footer>
   <div class="wrap">

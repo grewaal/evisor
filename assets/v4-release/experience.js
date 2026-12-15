@@ -19,16 +19,23 @@
       name: 'Copper Bend Plumbing',
       site: 'copperbend.example',
       email: 'office',
+      social: true,
       phone: '0142',
     },
     {
       zip: '78702',
       name: 'Blue Cup Café',
       site: 'bluecup.example',
+      email: 'hello',
+      social: true,
+      phone: '0153',
     },
     {
       zip: '78745',
       name: 'South Bend Gardens',
+      site: 'southbend.example',
+      email: 'info',
+      social: true,
       phone: '0168',
     },
     {
@@ -36,6 +43,7 @@
       name: 'Juniper Lane Dental',
       site: 'juniperlane.example',
       email: 'frontdesk',
+      social: true,
       phone: '0116',
     },
     {
@@ -43,6 +51,7 @@
       name: 'Bright Elm Cleaning',
       site: 'brightelm.example',
       email: 'hello',
+      social: true,
       phone: '0187',
     },
     {
@@ -50,6 +59,7 @@
       name: 'Oak Frame Builders',
       site: 'oakframe.example',
       email: 'office',
+      social: true,
       phone: '0124',
     },
   ].map((record, index) => ({ ...record, ...examples[index] }));
@@ -59,9 +69,11 @@
   function renderProfile() {
     const sample = samples[selected];
     const methods = [
-      ['Email', 'email', sample.email && sample.email + '@' + sample.site],
       ['Phone', 'phone', sample.phone && '(512) 555-' + sample.phone],
+      ['Email', 'email', sample.email && sample.site && sample.email + '@' + sample.site],
       ['Website', 'site', sample.site],
+      // A reported social presence does not supply a confirmed handle or profile URL.
+      ['Social media', 'social', sample.social && 'Presence reported'],
     ].filter(([, , value]) => value);
     select('.pins button', pins[selected]);
     write('#position', selected + 1 + ' of ' + samples.length);
@@ -83,7 +95,11 @@
       icon.append(use);
       key.append(icon, label);
       row.append(key);
-      if (opened) row.append(document.createTextNode(value));
+      if (opened) {
+        const detail = document.createElement('bdi');
+        detail.textContent = value;
+        row.append(detail);
+      }
       list.append(row);
     }
 
@@ -153,6 +169,25 @@
   $('#reveal').onclick = () => {
     opened = !opened;
     renderProfile();
+    // Measure after the browser has anchored the expanded card. A pin selection
+    // can leave its first rows above the sticky header on a narrow screen.
+    if (opened) {
+      requestAnimationFrame(() => {
+        if (!opened) return;
+        const rows = $('#routes');
+        const toggle = $('#reveal');
+        const top = rows.getBoundingClientRect().top;
+        const bottom = toggle.getBoundingClientRect().bottom;
+        const header = $('.nav').getBoundingClientRect().bottom;
+        if (top < header || bottom > window.innerHeight) {
+          if (bottom - top + header + 14 <= window.innerHeight) {
+            rows.scrollIntoView({ block: 'center' });
+          } else {
+            toggle.scrollIntoView({ block: 'nearest' });
+          }
+        }
+      });
+    }
     track('demo_interaction', { action: opened ? 'sample_unlock' : 'sample_reset', sample: selected });
   };
   renderProfile();
