@@ -35,3 +35,20 @@ with sync_playwright() as p:
     assert '3 proposal and engagement-letter sends a month' in page.get_by_test_id('plan-card-free').inner_text()
     print('LIVE NEW-CUSTOMER DISPLAY PARITY PASS; no checkout or payment attempted',flush=True)
     browser.close()
+
+# GET the registration summary for each destination. Never fill a field or submit a form.
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(viewport={'width': 390, 'height': 844})
+    for key, name in [('free','Free'),('starter','Essentials'),('practice','Growth'),('firm','Firm')]:
+        for billing in (['monthly','annual'] if key != 'free' else ['monthly']):
+            query = f'?plan={key}&billing={billing}' if key != 'free' else ''
+            url = 'https://my.evisor.app/register'+query
+            response = page.goto(url, wait_until='domcontentloaded')
+            assert response and response.ok
+            expect(page.locator('input[type=email]').first).to_be_visible(timeout=20000)
+            expect(page.locator('body')).to_contain_text(
+                'Start on Free. No credit card required.' if not query else 'continue with '+name)
+            assert page.url==url
+            print('PASS live signup',name,billing)
+    browser.close()

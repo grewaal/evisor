@@ -11,72 +11,48 @@
   function select(selector, button) {
     all(selector).forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
   }
-  // Fictional records. A reported social presence is only a preview signal.
+  // Fictional records. The same selection drives the guide and the profile.
+  const examples = JSON.parse($('#guide-data').textContent);
   const samples = [
     {
-      category: 'Plumbing contractor',
       zip: '78704',
       name: 'Copper Bend Plumbing',
-      reason: 'You work with construction trades and this contractor is in your search area.',
       site: 'copperbend.example',
       email: 'office',
       phone: '0142',
-      social: true,
-      question:
-        'How do you check what a job earned once the last parts invoices and subcontractor bills come in?',
     },
     {
-      category: 'Neighborhood café',
       zip: '78702',
       name: 'Blue Cup Café',
-      reason: 'You selected food service in East Austin. Only a website is listed for this café.',
       site: 'bluecup.example',
-      question:
-        'Do the deposits from your card processor and delivery apps line up with your daily sales reports?',
     },
     {
-      category: 'Landscaping service',
       zip: '78745',
       name: 'South Bend Gardens',
-      reason: 'You selected outdoor services in South Austin. There’s a phone number on file, but no email.',
       phone: '0168',
-      question:
-        'Do you track maintenance routes separately from one-off landscaping projects when you look at margins?',
     },
     {
-      category: 'Dental practice',
       zip: '78731',
       name: 'Juniper Lane Dental',
-      reason: 'You selected dental practices in Northwest Austin. Three contact methods are listed.',
       site: 'juniperlane.example',
       email: 'frontdesk',
       phone: '0116',
-      question:
-        'How do you reconcile deposits from insurers and card payments with your practice reports each month?',
     },
     {
-      category: 'Cleaning service',
       zip: '78741',
       name: 'Bright Elm Cleaning',
-      reason: 'You work with local service businesses and this company is in your selected ZIP code.',
       site: 'brightelm.example',
       email: 'hello',
       phone: '0187',
-      social: true,
-      question: 'How do you check which recurring jobs still cover crew time, supplies and travel?',
     },
     {
-      category: 'General contractor',
       zip: '78703',
       name: 'Oak Frame Builders',
-      reason: 'You selected construction in West Austin. The listing includes an office email and phone.',
       site: 'oakframe.example',
       email: 'office',
       phone: '0124',
-      question:
-        'When a change order comes in, how do you track the extra materials and labor against the revised budget?',
     },
-  ];
+  ].map((record, index) => ({ ...record, ...examples[index] }));
   let selected = 0,
     opened = false;
   const pins = all('.pins button');
@@ -91,8 +67,8 @@
     write('#position', selected + 1 + ' of ' + samples.length);
     write('#business', opened ? sample.name : sample.category);
     write('#where', 'Austin, TX · ' + sample.zip);
-    write('#reason', opened ? sample.category + ' · ' + sample.reason : sample.reason);
-    write('.sample-state', opened ? 'Paid unlock example' : 'Free preview');
+    write('#reason', sample.reason);
+    write('.sample-state', opened ? 'Paid view' : 'Free preview');
     write('#route-label', opened ? 'Sample contact details' : 'Contact methods on file');
     const list = $('#routes');
     list.classList.toggle('revealed', opened);
@@ -110,11 +86,26 @@
       if (opened) row.append(document.createTextNode(value));
       list.append(row);
     }
-    $('#social-note').hidden = !sample.social;
-    write('#social-note', sample.social ? 'Social presence reported. Profile link unconfirmed.' : '');
+
+    if ($('#question')) {
+      const referral = document.body.dataset.intent === 'more-clients';
+      write('#guide-context', referral ? 'Search example' : sample.category);
+      write('#question', referral ? sample.search : sample.question);
+      const first = document.body.dataset.intent === 'first-client';
+      write('#why', referral ? sample.referral : first ? sample.cue : sample.why);
+      if ($('#other-trade')) {
+        const other = samples[selected === 0 ? 1 : 0];
+        write('#other-trade', other.category);
+        write('#other-question', other.question);
+      }
+      all('[data-sample]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(Number(b.dataset.sample) === selected)),
+      );
+      if ($('#copy-status')) write('#copy-status', '');
+    }
     $('#suggested').hidden = !opened;
     write('#starter', '“' + sample.question + '”');
-    write('#reveal span', opened ? 'Back to free preview' : 'Show sample unlock');
+    write('#reveal span', opened ? 'Back to free preview' : 'Show sample details');
     $('#reveal use').setAttribute('href', opened ? '#i-eye' : '#i-lock');
     $('#reveal').setAttribute('aria-expanded', String(opened));
   }
@@ -124,6 +115,38 @@
     renderProfile();
     track('demo_interaction', { action: 'profile_select', sample: selected });
   }
+  all('[data-sample]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const index = Number(b.dataset.sample);
+        if (index === selected && !opened) return;
+        chooseProfile(index);
+        track('resource_use', { action: 'guide_choice', sample: selected });
+      }),
+  );
+  if ($('.compare-opening')) {
+    $('.compare-opening').ontoggle = (event) => {
+      if (event.target.open) track('resource_use', { action: 'compare_openings' });
+    };
+  }
+  if ($('#copy-question'))
+    $('#copy-question').onclick = async () => {
+      const source = $('#question');
+      const value = source.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        if (value === source.textContent) write('#copy-status', 'Question copied.');
+        track('question_copy');
+      } catch {
+        if (value !== source.textContent) return;
+        const range = document.createRange();
+        range.selectNodeContents(source);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        write('#copy-status', 'Use Copy on the selected question, or press and hold the text.');
+      }
+    };
   pins.forEach((button, i) => (button.onclick = () => chooseProfile(i)));
   $('#prev-example').onclick = () => chooseProfile(selected - 1);
   $('#next-example').onclick = () => chooseProfile(selected + 1);
@@ -144,9 +167,11 @@
       '#document-intro',
       letter
         ? 'We’ll provide the following services each month for the fee below.'
-        : 'For a plumbing contractor with two bank accounts and one credit card.',
+        : 'Sample client · Two bank accounts and one credit card.',
     );
     $('#letter-note').hidden = !letter;
+    $('.scope-choice').hidden = letter;
+
     write(
       '#sign-example',
       letter ? (signed ? 'Reset example' : 'Try a sample signature') : 'Preview engagement letter',
@@ -167,6 +192,23 @@
     track('demo_interaction', { action: signed ? 'sample_signature' : letter ? 'letter' : 'proposal' });
   }
   all('[data-document]').forEach((b) => (b.onclick = () => changeDocument(b.dataset.document === 'letter')));
+  $('#payroll').onchange = () => {
+    const include = $('#payroll').checked;
+    write(
+      '#included',
+      'Monthly reconciliations, profit and loss statement and balance sheet' +
+        (include ? ', plus payroll' : ''),
+    );
+    write('#separate', (include ? 'Tax' : 'Payroll, tax') + ' returns and prior months’ cleanup');
+    $('#review-fee').hidden = !include;
+    signed = false;
+    renderDocument();
+    track('resource_use', { action: 'scope_change' });
+  };
+  $('[data-use-fee]').onclick = () => {
+    changeDocument(false);
+    track('resource_use', { action: 'fee_to_proposal' });
+  };
   $('#sign-example').onclick = () => changeDocument(true, letter && !signed);
   if (
     (
@@ -186,6 +228,19 @@
     all('[data-fee-total]').forEach((el) => (el.textContent = fee));
     write('[data-fee-formula]', hours + ' × ' + money(rate) + ' × ' + (1 + buffer / 100).toFixed(2));
     write('[data-fee-copy-status]', '');
+    const extra = Math.min(2, Number($('#fee-hours').max) - hours);
+    write(
+      '#hours-impact',
+      extra
+        ? 'With ' +
+            extra +
+            ' more hour' +
+            (extra === 1 ? '' : 's') +
+            ' a month, the estimate would be ' +
+            money(((hours + extra) * rate * (100 + buffer)) / 100) +
+            '.'
+        : 'This example covers up to 40 hours a month.',
+    );
     if (signed) {
       signed = false;
       renderDocument();
@@ -344,88 +399,4 @@
     scenario();
   };
   scenario();
-})();
-
-// Links remain playable without scripting. Create one player only on activation.
-(function () {
-  const rail = document.querySelector('#clips');
-  const [prev, next] = document.querySelectorAll('.rail-buttons button');
-  function sync() {
-    prev.disabled = rail.scrollLeft < 2;
-    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
-  }
-  [prev, next].forEach((button, i) => {
-    button.onclick = () => {
-      const step = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
-      rail.scrollBy({
-        left: i ? step : -step,
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      });
-    };
-  });
-  rail.addEventListener('scroll', sync, { passive: true });
-  window.addEventListener('resize', sync);
-  sync();
-  const dialog = document.querySelector('#viewer');
-  if (!dialog.showModal) return;
-  const player = dialog.querySelector('#player');
-  const status = dialog.querySelector('[role=status]');
-  const title = dialog.querySelector('h3');
-  let opener;
-  dialog.querySelector('button').onclick = () => dialog.close();
-  dialog.addEventListener('close', () => {
-    const video = player.querySelector('video');
-    if (video) {
-      video.pause();
-      video.replaceChildren();
-      video.load();
-      video.remove();
-    }
-    opener?.focus({ preventScroll: true });
-  });
-  for (const link of rail.querySelectorAll('[data-video]')) {
-    link.setAttribute('aria-haspopup', 'dialog');
-    link.onclick = (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      opener = link;
-      const log = (name) => window.EvisorTrack(name, { video_id: link.dataset.video });
-      title.textContent = link.querySelector('strong').textContent;
-      status.hidden = true;
-      const video = document.createElement('video');
-      video.controls = true;
-      video.playsInline = true;
-      video.setAttribute('aria-labelledby', title.id);
-      video.setAttribute('aria-describedby', 'video-text');
-      dialog.querySelector('#video-text')?.remove();
-      const transcript = link.nextElementSibling.querySelector('p').cloneNode(true);
-      transcript.id = 'video-text';
-      transcript.className = 'sr-only';
-      dialog.append(transcript);
-      for (const format of ['mp4', 'webm']) {
-        const source = document.createElement('source');
-        source.src = link.href.replace(/\.mp4$/, '.' + format);
-        source.type = 'video/' + format;
-        video.append(source);
-      }
-      let failed = false;
-      function error() {
-        if (failed || !video.isConnected || !dialog.open) return;
-        failed = true;
-        status.hidden = false;
-        log('video_error');
-      }
-      video.lastElementChild.addEventListener('error', error);
-      video.addEventListener('error', error);
-      video.addEventListener('playing', () => log('video_started'), { once: true });
-      video.addEventListener('ended', () => log('video_completed'), { once: true });
-      player.append(video);
-      dialog.showModal();
-      log('video_opened');
-      video.play().catch((e) => {
-        // Autoplay restrictions still allow the native Play control.
-        if (!['NotAllowedError', 'AbortError'].includes(e.name)) error();
-      });
-    };
-  }
 })();

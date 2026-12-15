@@ -93,6 +93,7 @@
     link.href = '#' + anchor;
     link.textContent = label;
   }
+  // Old bookmarks now land on the interactive profile.
   const menu = $('#menu');
   const nav = $('#mobile-menu');
   function setMenu(open) {
@@ -115,7 +116,10 @@
   });
   matchMedia('(min-width: 961px)').addEventListener('change', () => setMenu(false));
   function showAnchor(focus) {
-    const target = doc.getElementById(location.hash.slice(1));
+    const key = location.hash.slice(1);
+    const target = doc.getElementById(
+      ['demo', 'demos', 'clips', 'watch-title'].includes(key) ? 'watch' : key,
+    );
     // A delayed hashchange must not take focus back from a field the visitor just reached.
     if (!target || (target !== doc.activeElement && target.contains(doc.activeElement))) return;
     const panel = target.closest('details');
@@ -166,6 +170,13 @@
       'find',
       'find_clients',
       'find-clients',
+      'first-client',
+      'more-clients',
+      'outreach',
+      'coverage',
+      'fee-calculator',
+      'proposals',
+      'engagement-letters',
       'new',
       'referrals',
       'pricing',
@@ -197,7 +208,7 @@
   let demoUsed = false;
   function track(name, data = {}) {
     if (!allowedAnalytics() || !loaded) return;
-    if (name === 'demo_interaction' || name === 'video_started' || name === 'fee_calculator') demoUsed = true;
+    if (name === 'demo_interaction' || name === 'resource_use' || name === 'fee_calculator') demoUsed = true;
     if (name === 'cta_click') data = { ...data, after_demo: demoUsed };
     window.gtag('event', name, { landing_edition: edition, ...data });
   }
@@ -222,7 +233,7 @@
     });
     track('page_view', { page_title: document.title });
     track('landing_context', {
-      entry: campaignPage,
+      entry: new URL(source).pathname,
       angle: intents.has(angle) ? angle : campaignPage,
       ...campaign,
     });

@@ -318,19 +318,10 @@ window.EVISOR_CONFIG = {
     ],
     "sourceNote": "Nationwide US discovery; actual matching inventory and contact information vary by location, filters and plan."
   },
-  "proof": {
-    "founder": {
-      "name": null,
-      "role": null,
-      "photo": null
-    },
-    "testimonials": [],
-    "placeholderTestimonials": []
-  },
   "analytics": {
     "gaId": "G-B4347EDBV9",
     "consentKey": "evisor_analytics_consent",
-    "edition": "v4_conversion_20261215v3"
+    "edition": "v4_conversion_20261215v4"
   },
   "offerRevision": "2026_11",
   "offerSource": {
