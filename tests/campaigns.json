@@ -1,0 +1,90 @@
+{
+  "home": {
+    "title": "Evisor | Find Bookkeeping Clients, Quote Fees & Send Agreements",
+    "description": "Look for businesses that fit your practice, estimate a monthly fee and send a proposal and engagement letter. Start free without a card.",
+    "headline": "Who could use your bookkeeping skills?",
+    "art": "street",
+    "alt": "Evisor asks who you could help, alongside a café, a shop and a contractor’s van."
+  },
+  "first-client": {
+    "title": "Where to start looking for bookkeeping clients | Evisor",
+    "description": "Choose a trade you know. See what makes a nearby contractor a potential fit and try a question you could ask the owner.",
+    "headline": "Ready for your first bookkeeping client?",
+    "art": "street",
+    "alt": "A neighborhood of small businesses to consider for your first bookkeeping client.",
+    "hero": "Who do you approach for your first client?",
+    "intro": "Start with an industry you know. If you’ve worked in construction, try the contractor example below. See what you could ask an owner about job costs."
+  },
+  "more-clients": {
+    "title": "Find local businesses that fit your practice | Evisor",
+    "description": "Have room for one more client? Review nearby businesses by trade and area before deciding who to approach.",
+    "headline": "Between referrals?",
+    "art": "street",
+    "alt": "Between referrals? Local storefronts illustrate businesses a bookkeeper could approach.",
+    "hero": "Room for one more bookkeeping client?",
+    "intro": "A good referral makes the introduction easy. When the next one hasn’t come, look for a business like the clients you already know how to help."
+  },
+  "outreach": {
+    "title": "A more specific first email to a business owner | Evisor",
+    "description": "Try a contractor, a café or a cleaning business. See how the work each owner does can shape the first bookkeeping question you ask.",
+    "headline": "What would you ask the owner?",
+    "art": "question",
+    "alt": "A sample opening question for a contractor about the cost of change orders.",
+    "hero": "Give your next email a reason.",
+    "intro": "Already using Maps, AI or a spreadsheet? Keep your list. Open a sample profile and see how you could start with a question about the owner’s work."
+  },
+  "find-clients": {
+    "title": "What does a business unlock show? | Evisor",
+    "description": "Compare the free preview with a sample paid unlock. See when an email, phone number or website is available and what varies by business.",
+    "headline": "Check the fit before you unlock.",
+    "art": "profile",
+    "alt": "Sample plumbing contractor with email, phone and website on file. Availability varies.",
+    "hero": "Can you reach the owner?",
+    "intro": "See which contact methods are on file before you spend an unlock. Try a sample below to compare a free preview with the details a paid plan can reveal."
+  },
+  "coverage": {
+    "title": "Check Find Clients coverage in your state | Evisor",
+    "description": "Look up your state here. Register free to see masked business previews for your area. Results vary by ZIP code and industry.",
+    "headline": "Who’s in your area?",
+    "art": "street",
+    "alt": "Shops on a neighborhood street illustrate the US business coverage lookup.",
+    "section": "find",
+    "heading": "Find bookkeeping prospects in your state"
+  },
+  "fee-calculator": {
+    "title": "Free monthly bookkeeping fee calculator | Evisor",
+    "description": "Adjust your hours, rate and buffer to see a monthly estimate. No account needed. Price any overdue months separately.",
+    "headline": "What should you charge?",
+    "art": "fee",
+    "alt": "Example calculation of eight hours at $50 plus 20% for an estimated $480 a month.",
+    "section": "quote",
+    "heading": "What would you charge each month?"
+  },
+  "proposals": {
+    "title": "Try a sample bookkeeping proposal | Evisor",
+    "description": "Show a client what the monthly fee covers. See how to separate routine reconciliations from payroll and overdue books.",
+    "headline": "What’s in the monthly fee?",
+    "art": "proposal",
+    "alt": "A sample bookkeeping proposal includes reports and reconciliations, with cleanup quoted separately.",
+    "section": "sign",
+    "heading": "Send a clear bookkeeping proposal"
+  },
+  "engagement-letters": {
+    "title": "Preview a bookkeeping engagement letter | Evisor",
+    "description": "Agree on the fee, the monthly work and when statements are due. Try a sample signature before you send a letter of your own.",
+    "headline": "Get the scope and fee in writing.",
+    "art": "letter",
+    "alt": "Sample engagement letter showing an illustrative $480 monthly fee and signature.",
+    "section": "sign",
+    "heading": "Agree on the work before you start."
+  },
+  "pricing": {
+    "title": "Compare Free, Essentials, Growth and Firm | Evisor",
+    "description": "Check monthly and annual pricing, client limits, document sends and business unlocks. See what you can do on Free first.",
+    "headline": "Which plan fits your practice?",
+    "art": "plans",
+    "alt": "Evisor plan comparison by active clients, document sends and business unlocks.",
+    "section": "pricing",
+    "heading": "Compare Evisor plans for bookkeepers"
+  }
+}

@@ -11,61 +11,128 @@
   function select(selector, button) {
     all(selector).forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
   }
+  // Fictional records. A reported social presence is only a preview signal.
   const samples = [
-    [
-      'Plumbing contractor',
-      'Austin, TX · 78704',
-      'In your search area and in the construction trades you selected.',
-      'Phone, website',
-      'Example Plumbing Co.',
-      '(512) 555-0142 · plumbing.example',
-    ],
-    [
-      'Neighborhood café',
-      'Austin, TX · 78702',
-      'In your area. The listing has a website, but no phone number on file.',
-      'Website only',
-      'Example Coffee Co.',
-      'coffee.example',
-    ],
-    [
-      'Landscaping service',
-      'Austin, TX · 78745',
-      'Matches your industry. Confirm the service area before reaching out.',
-      'Phone only',
-      'Example Landscaping',
-      '(512) 555-0168',
-    ],
+    {
+      category: 'Plumbing contractor',
+      zip: '78704',
+      name: 'Copper Bend Plumbing',
+      reason: 'You work with construction trades and this contractor is in your search area.',
+      site: 'copperbend.example',
+      email: 'office',
+      phone: '0142',
+      social: true,
+      question:
+        'How do you check what a job earned once the last parts invoices and subcontractor bills come in?',
+    },
+    {
+      category: 'Neighborhood café',
+      zip: '78702',
+      name: 'Blue Cup Café',
+      reason: 'You selected food service in East Austin. Only a website is listed for this café.',
+      site: 'bluecup.example',
+      question:
+        'Do the deposits from your card processor and delivery apps line up with your daily sales reports?',
+    },
+    {
+      category: 'Landscaping service',
+      zip: '78745',
+      name: 'South Bend Gardens',
+      reason: 'You selected outdoor services in South Austin. There’s a phone number on file, but no email.',
+      phone: '0168',
+      question:
+        'Do you track maintenance routes separately from one-off landscaping projects when you look at margins?',
+    },
+    {
+      category: 'Dental practice',
+      zip: '78731',
+      name: 'Juniper Lane Dental',
+      reason: 'You selected dental practices in Northwest Austin. Three contact methods are listed.',
+      site: 'juniperlane.example',
+      email: 'frontdesk',
+      phone: '0116',
+      question:
+        'How do you reconcile deposits from insurers and card payments with your practice reports each month?',
+    },
+    {
+      category: 'Cleaning service',
+      zip: '78741',
+      name: 'Bright Elm Cleaning',
+      reason: 'You work with local service businesses and this company is in your selected ZIP code.',
+      site: 'brightelm.example',
+      email: 'hello',
+      phone: '0187',
+      social: true,
+      question: 'How do you check which recurring jobs still cover crew time, supplies and travel?',
+    },
+    {
+      category: 'General contractor',
+      zip: '78703',
+      name: 'Oak Frame Builders',
+      reason: 'You selected construction in West Austin. The listing includes an office email and phone.',
+      site: 'oakframe.example',
+      email: 'office',
+      phone: '0124',
+      question:
+        'When a change order comes in, how do you track the extra materials and labor against the revised budget?',
+    },
   ];
   let selected = 0,
     opened = false;
+  const pins = all('.pins button');
   function renderProfile() {
-    const [category, place, why, route, name, details] = samples[selected];
-    write('#business', opened ? name : category);
-    write('#where', place);
-    write('#reason', opened ? 'Example of a paid unlock. Verify the listing before reaching out.' : why);
-    write('#route-label', opened ? 'Sample details' : 'Listed contact methods');
-    write('#routes', opened ? details : route);
-    write('.sample-state', opened ? 'Paid unlock' : 'Free preview');
+    const sample = samples[selected];
+    const methods = [
+      ['Email', 'email', sample.email && sample.email + '@' + sample.site],
+      ['Phone', 'phone', sample.phone && '(512) 555-' + sample.phone],
+      ['Website', 'site', sample.site],
+    ].filter(([, , value]) => value);
+    select('.pins button', pins[selected]);
+    write('#position', selected + 1 + ' of ' + samples.length);
+    write('#business', opened ? sample.name : sample.category);
+    write('#where', 'Austin, TX · ' + sample.zip);
+    write('#reason', opened ? sample.category + ' · ' + sample.reason : sample.reason);
+    write('.sample-state', opened ? 'Paid unlock example' : 'Free preview');
+    write('#route-label', opened ? 'Sample contact details' : 'Contact methods on file');
+    const list = $('#routes');
+    list.classList.toggle('revealed', opened);
+    list.replaceChildren();
+    for (const [label, id, value] of methods) {
+      const row = document.createElement('span');
+      const key = document.createElement('strong');
+      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      const use = document.createElementNS(icon.namespaceURI, 'use');
+      use.setAttribute('href', '#i-' + id);
+      icon.setAttribute('aria-hidden', 'true');
+      icon.append(use);
+      key.append(icon, label);
+      row.append(key);
+      if (opened) row.append(document.createTextNode(value));
+      list.append(row);
+    }
+    $('#social-note').hidden = !sample.social;
+    write('#social-note', sample.social ? 'Social presence reported. Profile link unconfirmed.' : '');
+    $('#suggested').hidden = !opened;
+    write('#starter', '“' + sample.question + '”');
     write('#reveal span', opened ? 'Back to free preview' : 'Show sample unlock');
     $('#reveal use').setAttribute('href', opened ? '#i-eye' : '#i-lock');
-    $('#reveal').setAttribute('aria-pressed', String(opened));
+    $('#reveal').setAttribute('aria-expanded', String(opened));
   }
-  all('.pins button').forEach(
-    (pin, i) =>
-      (pin.onclick = () => {
-        select('.pins button', pin);
-        selected = i;
-        opened = false;
-        renderProfile();
-        track('demo_interaction', { action: 'profile_select', sample: i });
-      }),
-  );
+  function chooseProfile(i) {
+    selected = (i + samples.length) % samples.length;
+    opened = false;
+    renderProfile();
+    track('demo_interaction', { action: 'profile_select', sample: selected });
+  }
+  pins.forEach((button, i) => (button.onclick = () => chooseProfile(i)));
+  $('#prev-example').onclick = () => chooseProfile(selected - 1);
+  $('#next-example').onclick = () => chooseProfile(selected + 1);
   $('#reveal').onclick = () => {
     opened = !opened;
     renderProfile();
     track('demo_interaction', { action: opened ? 'sample_unlock' : 'sample_reset', sample: selected });
   };
+  renderProfile();
   const feeInputs = all('.controls input');
   let letter = false,
     signed = false;
@@ -90,6 +157,7 @@
         ? 'Sample signature added. No real document was signed.'
         : 'Example only. Nothing is sent or signed.',
     );
+    $('#signature-mark').hidden = !signed;
     $('.letter').classList.toggle('signed', signed);
   }
   function changeDocument(next, done = false) {
@@ -100,7 +168,12 @@
   }
   all('[data-document]').forEach((b) => (b.onclick = () => changeDocument(b.dataset.document === 'letter')));
   $('#sign-example').onclick = () => changeDocument(true, letter && !signed);
-  if (new URLSearchParams(location.search).get('angle') === 'signing') {
+  if (
+    (
+      new URLSearchParams(location.search).get('angle') ||
+      (document.body.dataset.intent === 'engagement-letters' ? 'signing' : '')
+    ).toLowerCase() === 'signing'
+  ) {
     letter = true;
     renderDocument();
   }
@@ -271,4 +344,88 @@
     scenario();
   };
   scenario();
+})();
+
+// Links remain playable without scripting. Create one player only on activation.
+(function () {
+  const rail = document.querySelector('#clips');
+  const [prev, next] = document.querySelectorAll('.rail-buttons button');
+  function sync() {
+    prev.disabled = rail.scrollLeft < 2;
+    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
+  }
+  [prev, next].forEach((button, i) => {
+    button.onclick = () => {
+      const step = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
+      rail.scrollBy({
+        left: i ? step : -step,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    };
+  });
+  rail.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+  const dialog = document.querySelector('#viewer');
+  if (!dialog.showModal) return;
+  const player = dialog.querySelector('#player');
+  const status = dialog.querySelector('[role=status]');
+  const title = dialog.querySelector('h3');
+  let opener;
+  dialog.querySelector('button').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => {
+    const video = player.querySelector('video');
+    if (video) {
+      video.pause();
+      video.replaceChildren();
+      video.load();
+      video.remove();
+    }
+    opener?.focus({ preventScroll: true });
+  });
+  for (const link of rail.querySelectorAll('[data-video]')) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.onclick = (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      opener = link;
+      const log = (name) => window.EvisorTrack(name, { video_id: link.dataset.video });
+      title.textContent = link.querySelector('strong').textContent;
+      status.hidden = true;
+      const video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.setAttribute('aria-labelledby', title.id);
+      video.setAttribute('aria-describedby', 'video-text');
+      dialog.querySelector('#video-text')?.remove();
+      const transcript = link.nextElementSibling.querySelector('p').cloneNode(true);
+      transcript.id = 'video-text';
+      transcript.className = 'sr-only';
+      dialog.append(transcript);
+      for (const format of ['mp4', 'webm']) {
+        const source = document.createElement('source');
+        source.src = link.href.replace(/\.mp4$/, '.' + format);
+        source.type = 'video/' + format;
+        video.append(source);
+      }
+      let failed = false;
+      function error() {
+        if (failed || !video.isConnected || !dialog.open) return;
+        failed = true;
+        status.hidden = false;
+        log('video_error');
+      }
+      video.lastElementChild.addEventListener('error', error);
+      video.addEventListener('error', error);
+      video.addEventListener('playing', () => log('video_started'), { once: true });
+      video.addEventListener('ended', () => log('video_completed'), { once: true });
+      player.append(video);
+      dialog.showModal();
+      log('video_opened');
+      video.play().catch((e) => {
+        // Autoplay restrictions still allow the native Play control.
+        if (!['NotAllowedError', 'AbortError'].includes(e.name)) error();
+      });
+    };
+  }
 })();

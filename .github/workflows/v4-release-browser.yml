@@ -1,7 +1,7 @@
 name: V4 release candidate browser QA
 on:
   push:
-    branches: [marketing/v4-nationwide-release-20261207, marketing/v4-location-conversion-20261207, marketing/v4-horizontal-free-20261207, marketing/v4-clarity-20261207, marketing/v4-touch-seo-20261207, marketing/v4-conversion-20261215]
+    branches: [marketing/v4-nationwide-release-20261207, marketing/v4-location-conversion-20261207, marketing/v4-horizontal-free-20261207, marketing/v4-clarity-20261207, marketing/v4-touch-seo-20261207, marketing/v4-conversion-20261215, marketing/landing-conversion-v3-20261215]
 permissions:
   contents: read
 jobs:
@@ -22,6 +22,7 @@ jobs:
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps ${{ matrix.engine }}
       - run: python tests/render_plans.py
+      - run: python tests/render_campaigns.py
       - run: python -u tests/v4_release_browser.py
       - uses: actions/upload-artifact@v4
         if: always()

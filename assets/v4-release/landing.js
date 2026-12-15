@@ -13,8 +13,8 @@
     [
       'new',
       [
-        'Find your first bookkeeping client.',
-        'Start with one industry you know. Preview businesses in your area, then work out a fee and send your first proposal.',
+        'You’re ready for your first bookkeeping client.',
+        'You finished the training. Now, who do you approach? Pick a trade you know and see which local businesses fit before you introduce yourself.',
         'find',
         'Explore Find Clients',
       ],
@@ -22,8 +22,8 @@
     [
       'referrals',
       [
-        'Find prospects between referrals.',
-        'Pick an area you serve and an industry you know. Check why a business fits and how you might reach it before spending time on an introduction.',
+        'Room for one more client?',
+        'You can make room for a new client this month. You can’t schedule the next referral. Explore nearby businesses in a trade you know and choose who to approach.',
         'find',
         'Explore Find Clients',
       ],
@@ -31,8 +31,8 @@
     [
       'leads',
       [
-        'Know who you’re approaching.',
-        'See why a local business matches your search. Check what contact methods are listed before using a paid unlock. You make the first move.',
+        'Give your next email a reason.',
+        'Already have a list? Look for a reason to write to one owner. Try a sample profile and see a question you could ask about their work.',
         'find',
         'Explore Find Clients',
       ],
@@ -84,9 +84,10 @@
     ],
   ]);
   const angle = (params.get('angle') || '').toLowerCase();
+  const campaignPage = document.body.dataset.intent || 'home';
   if (intents.has(angle)) {
     const [heading, description, anchor, label] = intents.get(angle);
-    $('h1').textContent = heading;
+    $('#hero-title').textContent = heading;
     $('.intro').textContent = description;
     const link = $('.hero .jump');
     link.href = '#' + anchor;
@@ -193,8 +194,12 @@
     consent = localStorage.getItem(consentKey);
   } catch {}
   const allowedAnalytics = () => consent === 'granted';
+  let demoUsed = false;
   function track(name, data = {}) {
-    if (allowedAnalytics() && loaded) window.gtag('event', name, { landing_edition: edition, ...data });
+    if (!allowedAnalytics() || !loaded) return;
+    if (name === 'demo_interaction' || name === 'video_started' || name === 'fee_calculator') demoUsed = true;
+    if (name === 'cta_click') data = { ...data, after_demo: demoUsed };
+    window.gtag('event', name, { landing_edition: edition, ...data });
   }
   window.EvisorTrack = track;
   function enableAnalytics() {
@@ -205,7 +210,7 @@
     window.gtag = function () {
       window.dataLayer.push(arguments);
     };
-    const source = new URL(location.origin + '/');
+    const source = new URL($('link[rel=canonical]').href);
     Object.entries(campaign).forEach(([key, value]) => source.searchParams.set(key, value));
     const referrer = document.referrer && new URL(document.referrer).origin;
     window.gtag('js', new Date());
@@ -216,7 +221,11 @@
       allow_ad_personalization_signals: false,
     });
     track('page_view', { page_title: document.title });
-    track('landing_context', { angle: intents.has(angle) ? angle : 'find', ...campaign });
+    track('landing_context', {
+      entry: campaignPage,
+      angle: intents.has(angle) ? angle : campaignPage,
+      ...campaign,
+    });
     const tag = doc.createElement('script');
     tag.async = true;
     tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
@@ -264,6 +273,7 @@
         } catch {}
         if (allowedAnalytics()) enableAnalytics();
         else {
+          demoUsed = false;
           window['ga-disable-' + gaId] = true;
           for (const key of [
             '_ga',
