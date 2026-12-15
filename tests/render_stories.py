@@ -39,12 +39,34 @@ def check_movie(root, movie, captions, duration):
         raise ValueError('Check runtime, H.264 video and AAC audio')
 
 
+def statement_html(story):
+    # Only format existing text. Keep the complete statement visible on every device.
+    words = story['statement']
+    count = story.get('leadSentences', 1)
+    if type(count) is not int or count not in (1, 2):
+        raise ValueError('Lead with one or two sentences')
+    sentences = re.split(r'(?<=[.!?]) ', words, maxsplit=count)
+    lead, rest = ' '.join(sentences[:count]), ' '.join(sentences[count:])
+    focus = story.get('emphasis')
+    if focus is not None:
+        if not focus.strip() or lead.count(focus) != 1:
+            raise ValueError('Emphasize an exact phrase in the opening')
+        before, match, after = lead.partition(focus)
+        opening = f'{escape(before)}<em>{escape(match)}</em>{escape(after)}'
+    else:
+        opening = escape(lead)
+    tail = ' ' + escape(rest) if rest else ''
+    return f'<p class="story-statement"><span class="story-lead">{opening}</span>{tail}</p>'
+
+
 def story_html(root, story):
     required = {'pages', 'context', 'credit', 'disclosure'}
     text_keys = story.keys() & {'quote', 'statement'}
     if len(text_keys) != 1:
         raise ValueError('Use one verbatim quote or one customer-approved statement')
-    if not required <= story.keys() or story.keys() - required - text_keys - {'portrait','portraitSmall','body','clip'}:
+    formatting = {'leadSentences', 'emphasis'} if 'statement' in story else set()
+    allowed = required | text_keys | formatting | {'portrait', 'portraitSmall', 'body', 'clip'}
+    if not required <= story.keys() or story.keys() - allowed:
         raise ValueError('Only approved public fields are allowed')
     if not all(story[k].strip() for k in ('context', *text_keys, 'credit')):
         raise ValueError('Story needs a context, excerpt and attribution')
@@ -56,16 +78,15 @@ def story_html(root, story):
         variants = ''
         if story.get('portraitSmall'):
             small = asset(root, story['portraitSmall'], 'jpg|webp')
-            variants = f' srcset="{small} 192w, {photo} 384w" sizes="(max-width: 740px) 85px, 184px"'
-        portrait = f'<img loading="lazy" decoding="async" fetchpriority="low"{variants} src="{photo}" width="156" height="208" alt="">'
+            variants = f' srcset="{small} 192w, {photo} 384w" sizes="(max-width: 740px) 64px, 88px"'
+        portrait = f'<span class="story-portrait"><img loading="lazy" decoding="async" fetchpriority="low"{variants} src="{photo}" width="192" height="256" alt=""></span>'
     disclosure = escape(story['disclosure'])
+    if disclosure:
+        disclosure = f'<span>{disclosure}</span>'
     # Reserve quotation marks for a customer's own words.
     if 'statement' in story:
-        passage = f'<p class="story-statement">{escape(story["statement"])}</p>'
-        note = 'Written by Evisor with customer approval.'
-        if portrait:
-            note += ' Illustrative portrait.'
-        disclosure = (disclosure + ' ' + note).strip()
+        passage = statement_html(story)
+        disclosure = ('Written by Evisor with customer approval. ' + disclosure).strip()
     else:
         passage = f'<blockquote>“{escape(story["quote"])}”</blockquote>'
     more = ''
@@ -94,11 +115,14 @@ def story_html(root, story):
         </div>'''
     return f'''<article class="story">
       <div class="story-feature">
-        {portrait}
+        <div class="byline">
+          {portrait}
+          <strong>{escape(story['credit'])}</strong>
+        </div>
         <div class="story-copy">
           <h3>{escape(story['context'])}</h3>
           {passage}
-          <div class="byline"><strong>{escape(story['credit'])}</strong><p>{disclosure}</p></div>
+          <p class="story-note">{disclosure}</p>
         </div>
       </div>
 {more}
@@ -134,7 +158,10 @@ def publish(html, slug, stories, root):
           {''.join(articles)}
         </section>'''
         html = html[:slot]+START+block+END+html[slot:]
-    assets = '<link rel="stylesheet" href="/assets/v4-release/stories.css?v=2">\n'
+    if len(groups) == 1 and len(next(iter(groups.values()))) > 1:
+        link = START + '<a href="#stories">Stories</a>\n      ' + END
+        html = html.replace('<a href="#pricing">Pricing</a>', link + '<a href="#pricing">Pricing</a>', 1)
+    assets = '<link rel="stylesheet" href="/assets/v4-release/stories.css?v=3">\n'
     if any(len(items) > 1 for items in groups.values()) or 'data-film=' in html:
         assets += '<script src="/assets/v4-release/stories.js?v=2" defer></script>\n'
     return html.replace('</head>', START+assets+END+'</head>')

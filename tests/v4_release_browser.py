@@ -332,6 +332,8 @@ with sync_playwright() as p:
         expected=[s for s in stories if slug in s['pages']]
         assert page.locator('[data-stories] .story').count()==len(expected)
         assert page.locator('link[href*="stories.css"]').count()==int(bool(expected))
+        multiple=len(expected)>1 and len({s['pages'][slug] for s in expected})==1
+        assert page.locator('#mobile-menu a[href="#stories"]').count()==int(multiple)
         interactive=any('clip' in s for s in expected)
         for group in page.locator('[data-stories]').all():
             section=group.evaluate("s=>s.previousElementSibling.closest('aside')?.previousElementSibling.dataset.section || s.previousElementSibling.dataset.section")
@@ -349,10 +351,22 @@ with sync_playwright() as p:
                 expect(current.locator('.byline strong')).to_have_text(record['credit'])
                 if 'statement' in record:
                     expect(current.locator('.story-statement')).to_have_text(record['statement'])
-                    expect(current.locator('.byline')).to_contain_text('Written by Evisor with customer approval.')
+                    lead=current.locator('.story-lead')
+                    expect(lead).to_be_visible()
+                    assert record['statement'].startswith(lead.inner_text())
+                    if 'emphasis' in record:
+                        expect(lead.locator('em')).to_have_text(record['emphasis'])
+                    note=current.locator('.story-note')
+                    expect(note).to_contain_text('Written by Evisor with customer approval.')
+                    if record.get('disclosure'):
+                        expect(note).to_contain_text(record['disclosure'])
+                    expect(note).to_be_visible()
                     assert not current.locator('blockquote').count()
                 if 'portrait' in record:
-                    photo=current.locator('.story-feature > img')
+                    frame=current.locator('.story-portrait')
+                    box=frame.bounding_box()
+                    assert box and box['width']==box['height'] and box['width']<=88
+                    photo=frame.locator('img')
                     assert photo.get_attribute('src')=='/assets/v4-release/stories/'+record['portrait']
                     assert photo.get_attribute('loading')=='lazy'
                     photo.scroll_into_view_if_needed()
@@ -430,7 +444,11 @@ with sync_playwright() as p:
         page.locator('[data-consent=denied]').click()
         assert link.get_attribute('href')=='https://my.evisor.app/register'
     if sum('home' in s['pages'] for s in stories)>1:
-        page.goto(base+'/#stories')
+        page.goto(base+'/')
+        if page.locator('#menu').is_visible():
+            page.locator('#menu').click()
+        page.locator('#mobile-menu a[href="#stories"]').click()
+        expect(page).to_have_url(base+'/#stories')
         expect(page.locator('#stories')).to_be_in_viewport()
         next_story=page.get_by_role('button',name='Next story')
         next_story.click()
