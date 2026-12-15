@@ -73,8 +73,16 @@ def public():
                     page.wait_for_url('https://my.evisor.app/register',wait_until='domcontentloaded')
                 else:
                     page.goto('https://my.evisor.app/register', wait_until='domcontentloaded')
-                page.wait_for_function('window.journey?.form', timeout=30000)
-                page.wait_for_function('journey.ready || performance.now()-journey.form > 1500')
+                page.locator('input[type=email]').wait_for(state='visible')
+                # Do not rely on eval or relax the app's Content Security Policy.
+                page.evaluate('''() => new Promise(resolve => {
+                  const end = performance.now()+2000;
+                  function check() {
+                    if (window.journey?.ready || performance.now()>end) resolve();
+                    else requestAnimationFrame(check);
+                  }
+                  check();
+                })''')
                 result = page.evaluate(TIMING)
                 result.update(path=path, browser=browser.version, marketing=marketing, tap=taps[0] if taps else None)
                 if result.get('ready') and taps:
