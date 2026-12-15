@@ -30,10 +30,17 @@
     const box = button.closest('.story-film');
     const status = box.querySelector('[role=status]');
     const transcript = box.querySelector('details');
-    let active,
-      started = false;
+    // Record each stage once per clip on this page. No subject, URL or device identifiers.
+    const observed = new Set();
+    function stage(name, data) {
+      if (observed.has(name)) return;
+      observed.add(name);
+      track(name, data);
+    }
+    let active;
     button.onclick = () => {
       if (active) return;
+      stage('testimonial_attempt');
       const video = document.createElement('video');
       active = video;
       video.controls = true;
@@ -54,8 +61,9 @@
       button.after(video);
       video.focus({ preventScroll: true });
       let timeout;
-      function fail() {
+      function fail(reason) {
         if (active !== video) return;
+        stage('testimonial_unavailable', { reason });
         clearTimeout(timeout);
         timeout = null;
         active = null;
@@ -72,10 +80,10 @@
         if (active !== video) return;
         if (timeout) return;
         status.textContent = 'Loading clip. You can read the transcript below.';
-        timeout = setTimeout(fail, 12000);
+        timeout = setTimeout(() => fail('timeout'), 12000);
       }
-      captions.onerror = fail;
-      video.onerror = fail;
+      captions.onerror = () => fail('captions');
+      video.onerror = () => fail('media');
       video.onwaiting = waiting;
       video.onstalled = () => {
         if (!video.paused && video.readyState < 3) waiting();
@@ -88,10 +96,7 @@
         timeout = null;
         if (active !== video) return;
         status.textContent = '';
-        if (!started) {
-          track('testimonial_play');
-          started = true;
-        }
+        stage('testimonial_play');
       };
       video.onpause = () => {
         clearTimeout(timeout);
@@ -105,9 +110,10 @@
         if (e.name === 'NotAllowedError') {
           clearTimeout(timeout);
           timeout = null;
+          stage('testimonial_blocked');
           status.textContent = 'Press Play on the video to start. You can also read the transcript.';
           transcript.open = true;
-        } else if (e.name !== 'AbortError' || !video.paused) fail();
+        } else if (e.name !== 'AbortError' || !video.paused) fail('rejected');
       });
     };
     const pause = () => active?.pause();

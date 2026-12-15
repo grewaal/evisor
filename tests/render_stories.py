@@ -48,7 +48,7 @@ def story_html(root, story):
     portrait = ''
     if story.get('portrait'):
         photo = asset(root, story['portrait'], 'jpg|webp')
-        portrait = f'<img loading="lazy" src="{photo}" width="64" height="76" alt="">'
+        portrait = f'<img loading="lazy" src="{photo}" width="156" height="208" alt="">'
     disclosure = escape(story['disclosure'])
     more = ''
     if story.get('body'):
@@ -75,10 +75,14 @@ def story_html(root, story):
           <details><summary>Read transcript</summary><p>{escape(clip['transcript'])}</p></details>
         </div>'''
     return f'''<article class="story">
-      <h3>{escape(story['context'])}</h3>
-      <blockquote>“{escape(story['quote'])}”</blockquote>
-      <div class="byline">{portrait}<div><strong>{escape(story['credit'])}</strong>
-        <p>{disclosure}</p></div></div>
+      <div class="story-feature">
+        {portrait}
+        <div class="story-copy">
+          <h3>{escape(story['context'])}</h3>
+          <blockquote>“{escape(story['quote'])}”</blockquote>
+          <div class="byline"><strong>{escape(story['credit'])}</strong><p>{disclosure}</p></div>
+        </div>
+      </div>
       {more}
     </article>'''
 
