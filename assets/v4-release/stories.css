@@ -183,3 +183,16 @@
     justify-self: end;
   }
 }
+@media (max-width: 359px) {
+  [data-stories] {
+    gap: 10px;
+    padding-block: 24px;
+  }
+  .story-feature {
+    padding: 18px 14px;
+    gap: 12px 10px;
+  }
+  .story-feature .story-statement {
+    font-size: 18px;
+  }
+}

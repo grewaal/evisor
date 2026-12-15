@@ -44,14 +44,20 @@ def story_html(root, story):
     text_keys = story.keys() & {'quote', 'statement'}
     if len(text_keys) != 1:
         raise ValueError('Use one verbatim quote or one customer-approved statement')
-    if not required <= story.keys() or story.keys() - required - text_keys - {'portrait','body','clip'}:
+    if not required <= story.keys() or story.keys() - required - text_keys - {'portrait','portraitSmall','body','clip'}:
         raise ValueError('Only approved public fields are allowed')
     if not all(story[k].strip() for k in ('context', *text_keys, 'credit')):
         raise ValueError('Story needs a context, excerpt and attribution')
     portrait = ''
+    if story.get('portraitSmall') and not story.get('portrait'):
+        raise ValueError('A small portrait needs the matching full-size portrait')
     if story.get('portrait'):
         photo = asset(root, story['portrait'], 'jpg|webp')
-        portrait = f'<img loading="lazy" decoding="async" fetchpriority="low" src="{photo}" width="156" height="208" alt="">'
+        variants = ''
+        if story.get('portraitSmall'):
+            small = asset(root, story['portraitSmall'], 'jpg|webp')
+            variants = f' srcset="{small} 192w, {photo} 384w" sizes="(max-width: 740px) 85px, 184px"'
+        portrait = f'<img loading="lazy" decoding="async" fetchpriority="low"{variants} src="{photo}" width="156" height="208" alt="">'
     disclosure = escape(story['disclosure'])
     # Reserve quotation marks for a customer's own words.
     if 'statement' in story:

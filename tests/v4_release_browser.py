@@ -352,6 +352,10 @@ with sync_playwright() as p:
                     assert photo.get_attribute('src')=='/assets/v4-release/stories/'+record['portrait']
                     assert photo.get_attribute('loading')=='lazy'
                     photo.scroll_into_view_if_needed()
+                    # A lazy image can enter the viewport one frame before the browser
+                    # starts its request. Firefox rejects decode() in that interval.
+                    page.wait_for_function('img=>img.complete && img.naturalWidth>0',
+                                           arg=photo.element_handle(), timeout=6500)
                     assert photo.evaluate('async img=>{await img.decode();return img.naturalWidth>0}')
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
             if len(group_items)>1:
