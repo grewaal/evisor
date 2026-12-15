@@ -130,10 +130,32 @@
     $('#reveal use').setAttribute('href', opened ? '#i-eye' : '#i-lock');
     $('#reveal').setAttribute('aria-expanded', String(opened));
   }
+  // Each history entry owns its own fictional example. A new tab or copied
+  // URL starts clean. Never store the question, contact data or search terms.
+  function saveExample() {
+    try {
+      const state = history.state;
+      if (state != null && (typeof state !== 'object' || Array.isArray(state))) return;
+      history.replaceState({ ...state, evisorSample: { version: 1, selected, opened } }, '');
+    } catch { /* A restricted webview can refuse writes. The demo still works. */ }
+  }
+  function restoreExample() {
+    let saved;
+    try { saved = history.state?.evisorSample; } catch { return; }
+    if (saved?.version !== 1 || !Number.isInteger(saved.selected) ||
+        saved.selected < 0 || saved.selected >= samples.length ||
+        typeof saved.opened !== 'boolean') return;
+    if (selected === saved.selected && opened === saved.opened) return;
+    selected = saved.selected;
+    opened = saved.opened;
+    renderProfile();
+  }
+
   function chooseProfile(i) {
     selected = (i + samples.length) % samples.length;
     opened = false;
     renderProfile();
+    saveExample();
     track('demo_interaction', { action: 'profile_select', sample: selected });
   }
   all('[data-sample]').forEach(
@@ -174,6 +196,7 @@
   $('#reveal').onclick = () => {
     opened = !opened;
     renderProfile();
+    saveExample();
     // Measure after the browser has anchored the expanded card. A pin selection
     // can leave its first rows above the sticky header on a narrow screen.
     if (opened) {
@@ -196,6 +219,16 @@
     track('demo_interaction', { action: opened ? 'sample_unlock' : 'sample_reset', sample: selected });
   };
   renderProfile();
+  restoreExample();
+  saveExample();
+  // A fragment link can create a fresh entry without a document load.
+  // Commit its inherited selection there, including immediately before exit.
+  window.addEventListener('hashchange', saveExample);
+  window.addEventListener('popstate', restoreExample);
+  window.addEventListener('pageshow', restoreExample);
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('a[data-plan]')) saveExample();
+  }, true);
   const feeInputs = all('.controls input');
   let letter = false,
     signed = false;

@@ -672,7 +672,9 @@
     });
   })();
   window.__evLandingReady = true;
-  if (location.hash) {
+  // Let the browser restore scroll on a traversal. A late font callback
+  // must not scroll back to the top of a just-restored sample.
+  if (location.hash && performance.getEntriesByType?.('navigation')[0]?.type !== 'back_forward') {
     showAnchor(false);
     document.fonts.ready.then(() => showAnchor(false));
   }

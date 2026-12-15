@@ -69,7 +69,8 @@
   "fee-calculator": {
     "title": "Free monthly bookkeeping fee calculator | Evisor",
     "description": "Adjust your hours, rate and buffer, copy a monthly estimate and see it in a sample proposal without signing up.",
-    "alt": "Eight hours at $50 plus a 20% buffer gives an example fee of $480 a month.",
+    "alt": "What would you charge? Try the free bookkeeping fee calculator.",
+    "cardVersion": "v5",
     "section": "quote",
     "heading": "What would you charge each month?"
   },
