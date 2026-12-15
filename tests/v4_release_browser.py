@@ -31,7 +31,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 engine=os.environ.get('ENGINE','chromium')
 viewports=[(w,h,'reduce' if w in (320,768,1920) else 'no-preference') for w,h in
-           [(320,720),(360,800),(390,844),(430,932),(768,1024),(1024,850),(1440,900),(1920,1080)]]
+           [(320,720),(360,800),(375,812),(390,844),(414,896),(430,932),(768,1024),(1024,850),(1280,800),(1440,900),(1920,1080)]]
 with sync_playwright() as p:
     browser=getattr(p,engine).launch()
     for width,height,motion in viewports:
@@ -101,13 +101,29 @@ with sync_playwright() as p:
             page.locator('#mobile-menu a[href="#find"]').click()
             expect(page.locator('#mobile-menu')).to_be_hidden()
             expect(page.locator('#find-title')).to_be_in_viewport()
-        page.locator('#reveal').click()
-        expect(page.locator('#routes')).to_contain_text('plumbing.example')
-        page.locator('.pins button').nth(1).click()
-        expect(page.locator('#routes')).to_have_text('Website only')
-        page.locator('.pins button').nth(2).click()
-        expect(page.locator('#routes')).to_have_text('Phone only')
-        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        pins = page.locator('.pins button')
+        for idx, (methods, domain, phone) in enumerate([
+            ('EmailPhoneWebsite', 'copperbend', '0142'), ('Website', 'bluecup', None),
+            ('Phone', None, '0168'), ('EmailPhoneWebsite', 'juniperlane', '0116'),
+            ('EmailPhoneWebsite', 'brightelm', '0187'), ('EmailPhoneWebsite', 'oakframe', '0124'),
+        ]):
+            pins.nth(idx).click()
+            expect(pins.nth(idx)).to_have_attribute('aria-pressed','true')
+            expect(page.locator('#reveal')).to_have_attribute('aria-expanded','false')
+            assert page.locator('#routes').text_content() == methods
+            page.locator('#reveal').click()
+            expect(page.locator('#reveal')).to_have_attribute('aria-expanded','true')
+            contacts = page.locator('#routes').inner_text()
+            assert ('@' in contacts) == ('Email' in methods)
+            assert (domain + '.example' in contacts) if domain else '.example' not in contacts
+            assert ('(512) 555-' + phone in contacts) if phone else '555-' not in contacts
+            expect(page.locator('#starter')).to_be_visible()
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        page.locator('#next-example').click()
+        expect(page.locator('#position')).to_have_text('1 of 6')
+        page.locator('#prev-example').click()
+        expect(page.locator('#position')).to_have_text('6 of 6')
+        page.locator('#next-example').click()
         page.locator('[data-location-clear]').click()
         assert page.locator('[data-location-confirm]').is_hidden()
         state=page.locator('#location-state')
@@ -168,6 +184,10 @@ with sync_playwright() as p:
         page.locator('#sign-example').click()
         page.locator('#sign-example').click()
         expect(page.locator('#signature')).to_contain_text('Sample signature')
+        expect(page.locator('#signature-mark')).to_be_visible()
+        page.locator('#fee-rate').press('ArrowRight')
+        expect(page.locator('#signature-mark')).to_be_hidden()
+        assert page.locator('[data-fee-total]').all_text_contents()==['$660','$660']
         page.locator('#practice summary').click()
         page.locator('[data-lab-underquote]').click()
         assert page.locator('[data-lab-delta]').inner_text()=='+$12,000'
@@ -215,6 +235,12 @@ with sync_playwright() as p:
     touch.locator('[data-cta=location_continue]').tap()
     assert touch.evaluate('location.hash')=='#pricing'
     expect(touch.locator('[data-pricing-location]')).to_contain_text('New Mexico')
+    touch.locator('#next-example').tap()
+    expect(touch.locator('#position')).to_have_text('2 of 6')
+    touch.locator('#reveal').tap()
+    expect(touch.locator('#routes')).to_contain_text('bluecup.example')
+    touch.locator('.rail-buttons button').last.tap()
+    touch.wait_for_function("document.querySelector('#clips').scrollLeft>100")
     touch.close()
     print(f'PASS {engine} iPhone touch, blur-before-touchend, scroll gesture and CTA',flush=True)
     page=browser.new_page(viewport={'width':390,'height':844},java_script_enabled=False)
@@ -230,6 +256,8 @@ with sync_playwright() as p:
     assert page.locator('[data-location-ui]').is_hidden()
     for link in page.locator('a[data-plan=free]').all():
         assert link.get_attribute('href')=='https://my.evisor.app/register'
+    assert page.locator('a[href$=".mp4"]').count()==3
+    assert page.locator('video').count()==0
     print('PASS no-JavaScript',flush=True)
     page.close()
 
@@ -241,6 +269,8 @@ with sync_playwright() as p:
         else:
             external.append(route.request.url)
             route.abort()
+    media=[]
+    page.on('request',lambda r: media.append(r.url) if r.url.endswith(('.mp4','.webm')) else None)
     page.route('**/*',offline)
     page.goto(base+'/?utm_source=facebook&utm_campaign=pricing&utm_content=privatecheck%40example.org&fbclid=invalid#fee-calculator')
     expect(page.locator('#fee-hours')).to_be_in_viewport()
@@ -254,6 +284,25 @@ with sync_playwright() as p:
         document.addEventListener('click', e=>e.preventDefault(),{once:true});
         document.querySelector('[data-cta=preview]').click();
     }""")
+    assert not media,media
+    for clip in ['discover','price','sign']:
+        opener=page.locator(f'[data-video={clip}]')
+        opener.focus()
+        page.keyboard.press('Enter')
+        expect(page.locator('#viewer button')).to_be_focused()
+        page.wait_for_function("document.querySelector('video').currentTime > 0.2",timeout=12000)
+        assert page.locator('video').evaluate('v=>v.controls && v.videoWidth===1120 && Math.abs(v.duration-25)<0.5')
+        page.locator('video').evaluate('v=>v.playbackRate=8')
+        page.wait_for_function("document.querySelector('video').ended",timeout=15000)
+        page.keyboard.press('Escape')
+        expect(page.locator('video')).to_have_count(0)
+        expect(opener).to_be_focused()
+    events=page.evaluate("Array.from(dataLayer).filter(x=>x[0]==='event').map(x=>x[1])")
+    for event in ['video_opened','video_started','video_completed']:
+        assert events.count(event)==3,events
+    assert 'video_error' not in events
+    assert page.evaluate("dataLayer.some(x=>x[1]==='cta_click' && x[2].after_demo===true)")
+    print('PASS deferred video, all clips, keyboard, tracking and focus return',flush=True)
     payload=page.evaluate('JSON.stringify(window.dataLayer)')
     assert all(x in payload for x in ('page_view','demo_interaction','preview_entry','registration_entry','app_handoff'))
     assert all(x not in payload for x in ('privatecheck','fbclid','purchase','signup_completed'))
@@ -263,7 +312,29 @@ with sync_playwright() as p:
     page.locator('#reveal').click()
     assert page.evaluate('window.dataLayer.length')==before
     assert page.locator('.hero [data-plan]').get_attribute('href')=='https://my.evisor.app/register'
-    for target in ['find','quote','fee-calculator','sign','pricing','coverage','outreach','after','journey','practice','asking','plan-free','contact']:
+    entries=json.loads((root/'tests/campaigns.json').read_text())
+    for slug,cfg in entries.items():
+        path='/' if slug=='home' else '/'+slug+'/'
+        res=page.goto(base+path)
+        assert res.status==200 and not res.request.redirected_from
+        assert page.title()==cfg['title']
+        canonical='https://evisor.app'+path
+        assert page.locator('link[rel=canonical]').get_attribute('href')==canonical
+        assert page.locator('meta[property="og:url"]').get_attribute('content')==canonical
+        assert ('noindex' in page.locator('meta[name=robots]').get_attribute('content'))==(slug!='home')
+        assert page.locator('h1').count()==1
+        assert page.locator('main section').first.get_attribute('data-section')==cfg.get('section','hero')
+        assert page.locator('a[href^="#"]').evaluate_all("links=>links.every(a=>document.getElementById(a.hash.slice(1)))")
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        assert page.locator('a[data-plan=free]').evaluate_all("els=>els.length===6 && els.every(e=>e.href==='https://my.evisor.app/register')")
+        if slug=='engagement-letters':
+            expect(page.locator('[data-document=letter]')).to_have_attribute('aria-pressed','true')
+        image=page.locator('meta[property="og:image"]').get_attribute('content')
+        assert image==page.locator('meta[name="twitter:image"]').get_attribute('content')
+        assert image.endswith('/'+slug+'-v3.jpg')
+        assert page.evaluate('''async src=>{const i=new Image();i.src=src;await i.decode();return i.naturalWidth===1200 && i.naturalHeight===630}''',urlparse(image).path)
+    print('PASS campaign entry, CTA and card parity',flush=True)
+    for target in ['watch','example','find','quote','fee-calculator','sign','pricing','coverage','outreach','after','journey','practice','asking','plan-free','contact']:
         page.goto(base+'/#'+target)
         expect(page.locator('#'+target)).to_be_in_viewport()
         if target in ['outreach','after','journey','practice','asking','contact']:

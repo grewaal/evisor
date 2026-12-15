@@ -1,0 +1,153 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Render Evisor social images • 1200 × 630</title>
+<link rel="stylesheet" href="/assets/v4-release/landing.css" />
+<style>
+  body {
+    background: #f1f5fa;
+    width: 1200px;
+    height: 630px;
+    position: relative;
+    overflow: hidden;
+  }
+  .brand {
+    position: absolute;
+    top: 75px;
+    left: 83px;
+    font-size: 49px;
+    letter-spacing: -0.055em;
+    color: var(--blue);
+    gap: 15px;
+  }
+  h1 {
+    font-size: 83px;
+    line-height: 1.035;
+    letter-spacing: -0.058em;
+    width: 576px;
+    position: absolute;
+    left: 80px;
+    top: 354px;
+    transform: translateY(-50%);
+    font-weight: 710;
+  }
+  article {
+    background: white;
+    position: absolute;
+    left: 692px;
+    top: 315px;
+    width: 432px;
+    transform: translateY(-50%) rotate(3deg);
+    padding: 38px;
+    border: 2px solid #d5e0ed;
+    border-radius: 22px;
+    box-shadow: 0 22px 36px #21395516;
+    font-size: 32px;
+    line-height: 1.2;
+    color: var(--ink);
+    letter-spacing: -0.035em;
+  }
+  b,
+  span,
+  small {
+    display: block;
+  }
+  b {
+    font-size: 38px;
+    line-height: 1.08;
+    margin: 20px 0;
+    letter-spacing: -0.04em;
+  }
+  small {
+    color: var(--blue);
+    font-weight: 680;
+    font-size: 26px;
+  }
+  span {
+    border-top: 2px solid #e0e7ef;
+    padding: 12px 0;
+    font-weight: 580;
+  }
+  span:before {
+    content: '✓';
+    color: var(--green);
+    margin-right: 12px;
+  }
+  .price {
+    font-size: 84px;
+    font-weight: 720;
+    letter-spacing: -0.06em;
+  }
+  article svg {
+    width: 80%;
+    height: auto;
+    stroke: var(--blue);
+    stroke-width: 3;
+    fill: none;
+  }
+  .street h1 {
+    width: 490px;
+    font-size: 78px;
+    top: 348px;
+    z-index: 1;
+    text-wrap: balance;
+  }
+  .street article {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    left: auto;
+    right: -62px;
+    bottom: 24px;
+    top: auto;
+    transform: none;
+    width: 670px;
+  }
+  .street article img {
+    width: 100%;
+    display: block;
+  }
+  .street h1.short {
+    width: 500px;
+    font-size: 94px;
+  }
+  .street:after {
+    position: absolute;
+    content: '';
+    background: #dce8f4;
+    width: 475px;
+    height: 475px;
+    z-index: -1;
+    right: 33px;
+    top: 67px;
+    border-radius: 50%;
+  }
+</style>
+<div class="brand"><img width="56" src="/assets/v4-release/favicon.svg" alt="" />Evisor</div>
+<h1></h1>
+<article></article>
+<script type="module">
+  const key = location.search.slice(1) || 'home';
+  const { headline, art } = (await (await fetch('campaigns.json')).json())[key];
+  document.body.className = art;
+  document.querySelector('h1').textContent = headline;
+  if (headline.length < 24) document.querySelector('h1').className = 'short';
+  const signature =
+    '<svg viewBox="0 0 206 54"><path d="M9 42Q46-9 35 16T17 40Q12 33 48 24T62 31Q56 44 74 34T88 36L106 24Q87 65 138 10Q164-7 139 23T135 32Q149 23 147 32T172 24Q159 43 199 24M55 47Q117 39 183 41"/></svg>';
+  document.querySelector('article').innerHTML = {
+    street: '<img alt="" src="main-street.webp">',
+    question: '<small>For a contractor</small><b>“How do you track the extra labor on a change order?”</b>',
+    profile:
+      '<small>Sample preview</small><b>Plumbing contractor</b><span>Email</span><span>Phone</span><span>Website</span>',
+    fee: '<small>Monthly estimate</small><b class="price">$480</b><span>8 hours × $50</span><span>20% buffer</span>',
+    proposal:
+      '<small>Sample proposal</small><b>Monthly books</b><span>Reconciliations</span><span>Reports</span><small>Cleanup quoted separately</small>',
+    letter:
+      '<small>Sample agreement</small><b>Bookkeeping</b><span>Monthly reports</span><span>$480 per month</span>' +
+      signature,
+    plans:
+      '<small>Compare plans</small><b>Free to Firm</b><span>Active clients</span><span>Document sends</span><span>Business unlocks</span>',
+  }[art];
+  await Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]);
+  document.body.dataset.ready = 'true';
+</script>
