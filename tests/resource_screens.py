@@ -1,6 +1,7 @@
 """Reproducible phone, desktop, zoom and mobile lab review for the release branch."""
 from functools import partial
 import gzip
+import os
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -60,6 +61,7 @@ if __name__ == '__main__':
     base = f'http://127.0.0.1:{server.server_port}'
     with sync_playwright() as api:
         browser = api.chromium.launch()
+        findings = []
         bench(browser)
         p = browser.new_page(viewport=dict(width=1200,height=630))
         for slug in entries:
@@ -77,6 +79,12 @@ if __name__ == '__main__':
                 p.goto(base + '/' + path)
                 p.evaluate('document.fonts.ready')
                 assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), (slug,width)
+                if width==390 and os.getenv('AXE_PATH'):
+                    p.add_script_tag(path=os.environ['AXE_PATH'])
+                    issues = p.evaluate("""async()=> (await axe.run({runOnly:{type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}})).violations.map(e=>[e.id,e.nodes.slice(0,3).map(n=>n.target)])""")
+                    print('AXE',slug,issues)
+                    if issues:
+                        errors.append([slug,issues])
                 if width != 640:
                     p.screenshot(path=str(screens/f'{width}-{slug}.jpg'),type="jpeg", quality=91)
                 if width in (360,390):
@@ -84,7 +92,9 @@ if __name__ == '__main__':
                       const a=[...e.querySelectorAll('button,input,a,select')].find(x=>x.offsetWidth);
                       return a && [a.textContent.trim().slice(0,32),a.getBoundingClientRect().bottom]
                     }"""))
-            assert not errors, errors
+            if errors: print('REVIEW',errors)
+            findings.extend(errors)
             p.close()
         browser.close()
+        assert not findings, findings
     server.shutdown()

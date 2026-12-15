@@ -47,7 +47,7 @@ with sync_playwright() as p:
         except Exception:
             print('PAGE ERRORS',errors,flush=True)
             raise
-        assert page.title()=='Evisor | Find Bookkeeping Clients, Quote Fees & Send Agreements'
+        assert page.title()=='Evisor for independent bookkeepers'
         assert page.locator('meta[property="og:title"]').get_attribute('content')==page.title()
         assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://evisor.app/'
         assert page.locator('meta[property="og:site_name"]').get_attribute('content')=='Evisor'
@@ -239,8 +239,13 @@ with sync_playwright() as p:
     expect(touch.locator('#position')).to_have_text('2 of 6')
     touch.locator('#reveal').tap()
     expect(touch.locator('#routes')).to_contain_text('bluecup.example')
-    touch.locator('.rail-buttons button').last.tap()
-    touch.wait_for_function("document.querySelector('#clips').scrollLeft>100")
+    touch.goto(base+'/outreach/')
+    touch.locator('[data-sample="1"]').tap()
+    expect(touch.locator('#question')).to_contain_text('processing fees')
+    touch.locator('.answer .jump').tap()
+    expect(touch.locator('#business')).to_have_text('Neighborhood café')
+    touch.go_back()
+    expect(touch.locator('#question')).to_contain_text('processing fees')
     touch.close()
     print(f'PASS {engine} iPhone touch, blur-before-touchend, scroll gesture and CTA',flush=True)
     page=browser.new_page(viewport={'width':390,'height':844},java_script_enabled=False)
@@ -256,7 +261,7 @@ with sync_playwright() as p:
     assert page.locator('[data-location-ui]').is_hidden()
     for link in page.locator('a[data-plan=free]').all():
         assert link.get_attribute('href')=='https://my.evisor.app/register'
-    assert page.locator('a[href$=".mp4"]').count()==3
+    assert page.locator('a[href$=".mp4"]').count()==0
     assert page.locator('video').count()==0
     print('PASS no-JavaScript',flush=True)
     page.close()
@@ -285,24 +290,8 @@ with sync_playwright() as p:
         document.querySelector('[data-cta=preview]').click();
     }""")
     assert not media,media
-    for clip in ['discover','price','sign']:
-        opener=page.locator(f'[data-video={clip}]')
-        opener.focus()
-        page.keyboard.press('Enter')
-        expect(page.locator('#viewer button')).to_be_focused()
-        page.wait_for_function("document.querySelector('video').currentTime > 0.2",timeout=12000)
-        assert page.locator('video').evaluate('v=>v.controls && v.videoWidth===1120 && Math.abs(v.duration-25)<0.5')
-        page.locator('video').evaluate('v=>v.playbackRate=8')
-        page.wait_for_function("document.querySelector('video').ended",timeout=15000)
-        page.keyboard.press('Escape')
-        expect(page.locator('video')).to_have_count(0)
-        expect(opener).to_be_focused()
-    events=page.evaluate("Array.from(dataLayer).filter(x=>x[0]==='event').map(x=>x[1])")
-    for event in ['video_opened','video_started','video_completed']:
-        assert events.count(event)==3,events
-    assert 'video_error' not in events
     assert page.evaluate("dataLayer.some(x=>x[1]==='cta_click' && x[2].after_demo===true)")
-    print('PASS deferred video, all clips, keyboard, tracking and focus return',flush=True)
+
     payload=page.evaluate('JSON.stringify(window.dataLayer)')
     assert all(x in payload for x in ('page_view','demo_interaction','preview_entry','registration_entry','app_handoff'))
     assert all(x not in payload for x in ('privatecheck','fbclid','purchase','signup_completed'))
@@ -327,12 +316,59 @@ with sync_playwright() as p:
         assert page.locator('a[href^="#"]').evaluate_all("links=>links.every(a=>document.getElementById(a.hash.slice(1)))")
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         assert page.locator('a[data-plan=free]').evaluate_all("els=>els.length===6 && els.every(e=>e.href==='https://my.evisor.app/register')")
+        assert not page.locator('#clips,#viewer,video,[data-video],a[href$=".mp4"],[data-stories]').count()
+        assert page.locator('.resource-links a').count()==9
+        assert page.locator('#watch #reveal').inner_text()=='Show sample details'
+        assert page.locator('header a[href="#watch"]').count()==0
+        assert 'No credit used' in page.locator('.demo-action').inner_text()
+        assert page.evaluate("!document.body.innerText.includes('Playback unavailable')")
+        if cfg.get('section')=='guide':
+            page.locator('[data-sample="4"]').click()
+            expect(page.locator('#business')).to_have_text('Cleaning service')
+            expect(page.locator('#question')).to_contain_text('Cleaning services' if slug=='more-clients' else 'regular job')
+            if slug!='more-clients':
+                page.evaluate("""Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(Error())}, configurable:true})""")
+                page.locator('#copy-question').click()
+                expect(page.locator('#copy-status')).to_contain_text('selected question')
+                page.evaluate("""Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copy=text}}, configurable:true})""")
+                page.locator('#copy-question').click()
+                expect(page.locator('#copy-status')).to_have_text('Question copied.')
+                assert page.evaluate("window.copy===document.querySelector('#question').innerText")
+        if slug=='fee-calculator':
+            page.locator('#fee-hours').press('ArrowRight')
+            page.locator('[data-use-fee]').click()
+            expect(page.locator('.letter [data-fee-total]')).to_have_text('$540')
+            page.go_back()
+            expect(page.locator('.calculator [data-fee-total]')).to_have_text('$540')
+        if slug=='proposals':
+            page.locator('#payroll').check()
+            expect(page.locator('#included')).to_contain_text('payroll')
+            expect(page.locator('#separate')).to_contain_text('cleanup')
+            page.locator('#sign-example').click()
+            expect(page.locator('#included')).to_contain_text('payroll')
         if slug=='engagement-letters':
             expect(page.locator('[data-document=letter]')).to_have_attribute('aria-pressed','true')
         image=page.locator('meta[property="og:image"]').get_attribute('content')
         assert image==page.locator('meta[name="twitter:image"]').get_attribute('content')
-        assert image.endswith('/'+slug+'-v3.jpg')
+        assert image.endswith('/'+slug+'-v4.jpg')
         assert page.evaluate('''async src=>{const i=new Image();i.src=src;await i.decode();return i.naturalWidth===1200 && i.naturalHeight===630}''',urlparse(image).path)
+    for slug in entries:
+        if slug=='home':
+            continue
+        page.goto(base+'/'+slug+'/?utm_source=facebook&utm_campaign='+slug+'&fbclid=ignore&name=privatecheck')
+        link=page.locator('header [data-plan=free]')
+        assert link.get_attribute('href')=='https://my.evisor.app/register'
+        page.locator('[data-cookie-settings]').click()
+        page.locator('[data-consent=granted]').click()
+        assert parse_qs(urlparse(link.get_attribute('href')).query)=={'utm_source':['facebook'],'utm_campaign':[slug]}
+        assert page.evaluate("dataLayer.filter(e=>e[1]==='landing_context').map(e=>e[2].entry)")==['/'+slug+'/']
+        page.locator('[data-billing-opt=annual]').click()
+        query=parse_qs(urlparse(page.locator('#plan-starter a').get_attribute('href')).query)
+        assert query=={'utm_source':['facebook'],'utm_campaign':[slug],'plan':['starter'],'billing':['annual']}
+        page.locator('[data-cookie-settings]').click()
+        page.locator('[data-consent=denied]').click()
+        assert link.get_attribute('href')=='https://my.evisor.app/register'
+    assert not media
     print('PASS campaign entry, CTA and card parity',flush=True)
     for target in ['watch','example','find','quote','fee-calculator','sign','pricing','coverage','outreach','after','journey','practice','asking','plan-free','contact']:
         page.goto(base+'/#'+target)

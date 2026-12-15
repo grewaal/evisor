@@ -4,6 +4,7 @@ from html import escape
 import json
 from pathlib import Path
 import re
+from string import Template
 
 ROOT = Path(__file__).resolve().parents[1]
 CAMPAIGNS = json.loads((ROOT / 'tests/campaigns.json').read_text())
@@ -18,10 +19,33 @@ def sub(source, pattern, value):
     return updated
 
 
+GUIDES = json.loads((ROOT / 'tests/guides.json').read_text())
+
+
+def render_guide(html, slug, config):
+    referral = slug == 'more-clients'
+    first = GUIDES[0]
+    buttons = ' '.join(
+        f'<button type="button" data-sample="{i}" aria-pressed="{str(i==0).lower()}">{escape(label)}</button>'
+        for i, label in zip((0, 1, 4), config['choices'], strict=True))
+    copy = '' if referral else (
+        '<button class="outline enhanced" id="copy-question" type="button">Copy question</button>'
+        '<span id="copy-status" role="status"></span>')
+    fields = {k: escape(config[k]) for k in ('intro','heading','label','next','prompt')}
+    content = Template((ROOT/'tests/guide.html').read_text()).substitute(
+        **fields, buttons=buttons, copy=copy,
+        context='Search example' if referral else escape(first['category']),
+        question=escape(first['search' if referral else 'question']),
+        why=escape(first['referral' if referral else 'why']))
+    start = html.index('      <div class="hero-copy">')
+    end = html.index('      <div class="sample"', start)
+    return (html[:start] + content + html[end:]).replace('data-section="hero"', 'data-section="guide"', 1)
+
+
 def render(html, slug, config):
     home = slug == 'home'
     canonical = DOMAIN if home else DOMAIN + slug + '/'
-    image = f'{DOMAIN}assets/v4-release/share/{slug}-v3.jpg'
+    image = f'{DOMAIN}assets/v4-release/share/{slug}-v4.jpg'
     title, description = config['title'], config['description']
     html = sub(html, r'<title>.*?</title>', f'<title>{escape(title)}</title>')
     html = sub(html, r'<link rel="canonical" .*?>', f'<link rel="canonical" href="{canonical}">')
@@ -39,17 +63,22 @@ def render(html, slug, config):
         attribute = 'property' if key.startswith('og:') else 'name'
         tag = f'<meta {attribute}="{key}" content="'
         html = sub(html, tag + '.*?">', tag + escape(value) + '">')
+    data = json.dumps(GUIDES, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    html = sub(html, '<script id="guide-data".*?</script>',
+               f'<script id="guide-data" type="application/json">{data}</script>')
     if home:
         return html
 
     html = html.replace('<html lang="en">', GENERATED + '\n<html lang="en">')
     html = html.replace('<body>', f'<body data-intent="{slug}">')
-    if 'hero' in config:
-        if slug in ('outreach', 'first-client', 'find-clients'):
-            html = html.replace('href="#coverage"><svg', 'href="#example"><svg', 1)
-            html = html.replace('<span>Check state coverage</span>', '<span>Try a sample profile</span>', 1)
+    if config.get('section') == 'guide':
+        return render_guide(html, slug, config)
+    if slug == 'find-clients':
         html = sub(html, '<h1 .*?</h1>', '<h1 id="hero-title" data-hero-h1>' + escape(config['hero']) + '</h1>')
-        return sub(html, '<p class="intro">.*?</p>', '<p class="intro">' + escape(config['intro']) + '</p>')
+        html = sub(html, '<p class="intro">.*?</p>', '<p class="intro">' + escape(config['intro']) + '</p>')
+        html = sub(html, '<p class="note">Free shows.*?</p>',
+                   '<p class="note">Start free to check masked previews in your area. A business inbox may be shared.</p>')
+        return html.replace('For US bookkeepers', 'Business contact details', 1)
 
     # Start on the actual tool. Move the complete section to keep all IDs and CTAs.
     section = config['section']
@@ -64,17 +93,31 @@ def render(html, slug, config):
         tool = sub(tool, '<p>You sit down.*?</p>\n.*?<p>Start with work.*?</p>',
                    '<p>Check state coverage here. Then use your free account to see which trades and ZIP codes match your practice.</p>')
     if slug == 'engagement-letters':
+        tool = sub(tool, '<p>You quoted for .*?</p>', '<p>Set dates on both sides. Here the client supplies statements by the 5th, and the bookkeeper delivers reports by the 15th if the records arrive on time.</p>')
+        tool = sub(tool, '<p>Try changing the scope.*?</p>', '<p>Try the sample signature here. To send a real letter, enter the terms in your free account.</p>')
+        tool = tool.replace('Preview engagement letter</button>', 'Try a sample signature</button>')
+        tool = tool.replace('class="scope-choice enhanced"', 'class="scope-choice enhanced" hidden')
+        tool = tool.replace('aria-pressed="true" data-document="proposal"', 'aria-pressed="false" data-document="proposal"')
+        tool = tool.replace('aria-pressed="false" data-document="letter"', 'aria-pressed="true" data-document="letter"')
         tool = sub(tool, '<h3 id="document-title">.*?</h3>', '<h3 id="document-title">Engagement letter</h3>')
         tool = sub(tool, '<p id="document-intro">.*?</p>',
                    '<p id="document-intro">We’ll provide the following services each month for the fee below.</p>')
         tool = tool.replace('id="letter-note" hidden', 'id="letter-note"')
     if section == 'sign':
-        # Make the fee editor lead back to the existing example even above it.
-        tool = tool.replace('Proposals &amp; engagement letters', 'Bookkeeping proposals &amp; engagement letters')
+        label = 'Sample engagement letter' if slug == 'engagement-letters' else 'Sample bookkeeping proposal'
+        tool = tool.replace('Proposals &amp; engagement letters', label)
+    if section == 'pricing':
+        tool = tool.replace('<h1 id="pricing-title">', '<p class="label">Evisor pricing</p><h1 id="pricing-title">')
     # The entry section now owns the page heading. Promote its subheadings too.
     tool = re.sub(r'<h([34])(.*?)>(.*?)</h\1>',
                   lambda m: f'<h{int(m[1])-1}{m[2]}>{m[3]}</h{int(m[1])-1}>', tool)
-    return html.replace('  <section class="hero"', tool + '  <section class="hero"')
+    # Keep the next step beside the resource, before general product information.
+    primary = tool
+    if section == 'quote':
+        example = re.search(r'(?s)  <section [^>]+id="sign" .*?</section>\n', html).group()
+        html = html.replace(example, '')
+        primary += example
+    return html.replace('  <section class="hero"', primary + '  <section class="hero"')
 
 
 if __name__ == '__main__':
@@ -91,5 +134,5 @@ if __name__ == '__main__':
         elif not path.exists() or path.read_text() != content:
             raise SystemExit(f'Stale {path}. Run python3 tests/render_campaigns.py --write')
         assert content.count('<h1 ') == 1
-        assert (ROOT / f'assets/v4-release/share/{key}-v3.jpg').is_file()
+        assert (ROOT / f'assets/v4-release/share/{key}-v4.jpg').is_file()
     print(f'PASS {len(CAMPAIGNS)} static entries')
