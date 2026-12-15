@@ -115,7 +115,8 @@
   matchMedia('(min-width: 961px)').addEventListener('change', () => setMenu(false));
   function showAnchor(focus) {
     const target = doc.getElementById(location.hash.slice(1));
-    if (!target) return;
+    // A delayed hashchange must not take focus back from a field the visitor just reached.
+    if (!target || (target !== doc.activeElement && target.contains(doc.activeElement))) return;
     const panel = target.closest('details');
     if (panel) panel.open = true;
     target.scrollIntoView({ block: 'start' });
