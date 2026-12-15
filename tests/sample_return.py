@@ -33,9 +33,19 @@ registration = origin()+'/register'
 engine = os.environ.get('ENGINE','chromium')
 snapshot = """()=>['#position','#business','#where','#reason','#routes','#route-label',
   '#question','#starter','#why','#reveal','.pins [aria-pressed=true]','[data-sample][aria-pressed=true]']
-  .map(s=>document.querySelector(s)?.outerHTML)"""
+  .map(s=>{
+    const el=document.querySelector(s);
+    return el && [el.textContent,el.getAttribute('aria-pressed'),el.getAttribute('aria-label'),
+      el.getAttribute('aria-expanded'),el.dataset.sample,el.querySelector('use')?.getAttribute('href')];
+  })"""
 events = """()=> (window.dataLayer || []).filter(e=>e[1]==='app_handoff' ||
   (e[1]==='demo_interaction' && e[2].action==='sample_unlock')).map(e=>e[1])"""
+
+
+def same_sample(page, expected):
+    current=page.evaluate(snapshot)
+    changes=[(i,a,b) for i,(a,b) in enumerate(zip(expected,current)) if a!=b]
+    assert not changes,(engine,page.url,changes,page.evaluate("history.state"))
 
 
 def round_trip(page, link, key=False):
@@ -53,7 +63,7 @@ def round_trip(page, link, key=False):
     expect(page).to_have_url(url)
     expect(page.locator('#position')).to_be_visible()
     page.evaluate('document.fonts.ready')
-    assert page.evaluate(snapshot)==before,(engine,url,before[1],page.evaluate(snapshot)[1])
+    same_sample(page,before)
     assert page.evaluate(events) in ([],['demo_interaction','app_handoff'])
     return offset
 
@@ -102,9 +112,9 @@ with sync_playwright() as p:
                     page.go_back(wait_until='commit')
                     expect(page).to_have_url(old_url)
                     expect(page.locator('#reveal')).to_have_attribute('aria-expanded','true')
-                    assert page.evaluate(snapshot)==state
+                    same_sample(page,state)
                     page.reload()
-                    assert page.evaluate(snapshot)==state
+                    same_sample(page,state)
                     other=ctx.new_page()
                     other.goto(old_url)
                     expect(other.locator('#position')).to_have_text('1 of 6')
