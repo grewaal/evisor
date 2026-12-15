@@ -91,7 +91,13 @@
       const referral = document.body.dataset.intent === 'more-clients';
       write('#guide-context', referral ? 'Search example' : sample.category);
       write('#question', referral ? sample.search : sample.question);
-      write('#why', referral ? sample.referral : sample.why);
+      const first = document.body.dataset.intent === 'first-client';
+      write('#why', referral ? sample.referral : first ? sample.cue : sample.why);
+      if ($('#other-trade')) {
+        const other = samples[selected === 0 ? 1 : 0];
+        write('#other-trade', other.category);
+        write('#other-question', other.question);
+      }
       all('[data-sample]').forEach((b) =>
         b.setAttribute('aria-pressed', String(Number(b.dataset.sample) === selected)),
       );
@@ -118,6 +124,11 @@
         track('resource_use', { action: 'guide_choice', sample: selected });
       }),
   );
+  if ($('.compare-opening')) {
+    $('.compare-opening').ontoggle = (event) => {
+      if (event.target.open) track('resource_use', { action: 'compare_openings' });
+    };
+  }
   if ($('#copy-question'))
     $('#copy-question').onclick = async () => {
       const source = $('#question');

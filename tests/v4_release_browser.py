@@ -330,6 +330,14 @@ with sync_playwright() as p:
             page.locator('[data-sample="4"]').click()
             expect(page.locator('#business')).to_have_text('Cleaning service')
             expect(page.locator('#question')).to_contain_text('Cleaning services' if slug=='more-clients' else 'regular job')
+            if slug=='first-client':
+                expect(page.locator('#why')).to_contain_text('weekly visits')
+            if slug=='outreach':
+                page.locator('.compare-opening summary').click()
+                expect(page.locator('#other-question')).to_be_visible()
+                expect(page.locator('#other-trade')).to_have_text('Plumbing contractor')
+                page.locator('[data-sample="0"]').click()
+                expect(page.locator('#other-trade')).to_have_text('Neighborhood café')
             if slug!='more-clients':
                 page.evaluate("""Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(Error())}, configurable:true})""")
                 page.locator('#copy-question').click()

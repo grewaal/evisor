@@ -88,10 +88,17 @@ if __name__ == '__main__':
                 if width != 640:
                     p.screenshot(path=str(screens/f'{width}-{slug}.jpg'),type="jpeg", quality=91)
                 if width in (360,390):
-                    print('FIRST ACTION',width,slug,p.locator('main section').first.evaluate("""e=>{
-                      const a=[...e.querySelectorAll('button,input,a,select')].find(x=>x.offsetWidth);
-                      return a && [a.textContent.trim().slice(0,32),a.getBoundingClientRect().bottom]
-                    }"""))
+                    target = {
+                        'home': '.hero a[href="#example"]', 'find-clients': '#reveal',
+                        'fee-calculator': '#fee-hours', 'coverage': '#location-state',
+                        'proposals': '.scope-choice', 'engagement-letters': '#sign-example',
+                        'pricing': '#plan-free a',
+                    }.get(slug, '[data-sample="0"]')
+                    assert p.locator('#cookie-consent').is_visible()
+                    for selector in ['h1', target]:
+                        box = p.locator(selector).bounding_box()
+                        assert box and 0 <= box['y'] and box['y'] + box['height'] <= height, (slug, width, selector, box)
+                    print('FIRST ACTION',width,slug,target,round(box['y'] + box['height']))
             if errors: print('REVIEW',errors)
             findings.extend(errors)
             p.close()

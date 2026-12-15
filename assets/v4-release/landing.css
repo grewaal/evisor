@@ -1895,6 +1895,31 @@ body[data-intent] main > .section:first-child h1 {
 #why {
   margin: 0 0 12px;
 }
+body[data-intent='first-client'] #why {
+  margin: 6px 0 14px;
+}
+.compare-opening {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.compare-opening summary {
+  min-height: 44px;
+  padding-block: 11px;
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 620;
+}
+.compare-opening strong {
+  color: var(--green);
+}
+.compare-opening p {
+  margin-top: 6px;
+}
+#other-question {
+  font-weight: 620;
+  color: var(--ink);
+}
 #copy-status:not(:empty) {
   display: block;
   color: var(--green);

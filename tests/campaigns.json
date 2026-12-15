@@ -11,14 +11,14 @@
     "section": "guide",
     "label": "Finding your first client",
     "heading": "Which business would you approach first?",
-    "intro": "Start with work you can explain to an owner. Choose a business and try a question about their books.",
+    "intro": "Pick a trade you know. Check the services on one business’s website before you write.",
     "prompt": "Which industry do you know?",
     "choices": [
       "Contractors",
       "Cafés",
       "Cleaning"
     ],
-    "next": "Start free to see masked business previews in your own area. No card required."
+    "next": "Try the same search in your area. Free shows masked previews without a credit card."
   },
   "more-clients": {
     "title": "How to find another client like your best one | Evisor",
@@ -48,7 +48,7 @@
     "choices": [
       "Contractor",
       "Café",
-      "Cleaning company"
+      "Cleaning"
     ],
     "next": "Have a list already? Use the question with a business you know. Check that it fits before sending."
   },

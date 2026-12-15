@@ -33,11 +33,19 @@ def render_guide(html, slug, config):
         '<button class="outline enhanced" id="copy-question" type="button">Copy question</button>'
         '<span id="copy-status" role="status"></span>')
     fields = {k: escape(config[k]) for k in ('intro','heading','label','next','prompt')}
+    question = '<p id="question">' + escape(first['search' if referral else 'question']) + '</p>'
+    reason = {'first-client': 'cue', 'more-clients': 'referral'}.get(slug, 'why')
+    why = '<p id="why">' + escape(first[reason]) + '</p>'
+    answer = why + question if slug == 'first-client' else question + why
+    compare = ''
+    if slug == 'outreach':
+        compare = ('        <details class="compare-opening"><summary>Would that work for a different business?</summary>'
+                   '<strong id="other-trade">' + escape(GUIDES[1]['category']) + '</strong>'
+                   '<p id="other-question">' + escape(GUIDES[1]['question']) + '</p>'
+                   '<p>If the two questions are interchangeable, try naming a task the business actually does.</p></details>')
     content = Template((ROOT/'tests/guide.html').read_text()).substitute(
-        **fields, buttons=buttons, copy=copy,
-        context='Search example' if referral else escape(first['category']),
-        question=escape(first['search' if referral else 'question']),
-        why=escape(first['referral' if referral else 'why']))
+        **fields, buttons=buttons, copy=copy, compare=compare, answer=answer,
+        context='Search example' if referral else escape(first['category']))
     start = html.index('      <div class="hero-copy">')
     end = html.index('      <div class="sample"', start)
     return (html[:start] + content + html[end:]).replace('data-section="hero"', 'data-section="guide"', 1)
