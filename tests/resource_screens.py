@@ -70,7 +70,7 @@ if __name__ == '__main__':
             p.screenshot(path=str(screens/f'{slug}-v4.jpg'),type="jpeg",quality=93)
             print("ART",slug,p.evaluate("document.querySelector('h1').getBoundingClientRect().width"))
         p.close()
-        for width, height in [(390,844),(360,800),(1440,920),(320,720),(640,450)]:
+        for width, height in [(390,844),(430,932),(360,800),(1440,920),(320,720),(640,450)]:
             p = browser.new_page(viewport=dict(width=width,height=height),has_touch=width<500)
             errors = []
             p.on('pageerror',lambda err:errors.append(str(err)))
@@ -99,15 +99,21 @@ if __name__ == '__main__':
                         box = p.locator(selector).bounding_box()
                         assert box and 0 <= box['y'] and box['y'] + box['height'] <= height, (slug, width, selector, box)
                     print('FIRST ACTION',width,slug,target,round(box['y'] + box['height']))
-                if slug == 'find-clients' and width in (320,360,390,1440):
+                if slug == 'find-clients' and width in (320,360,390,430,1440):
                     profile = p.locator('#watch')
                     for state in ['preview', 'details']:
                         if state == 'details':
                             p.locator('#reveal').click()
                         profile.evaluate("el=>el.scrollIntoView({block:'start'})")
                         profile.screenshot(path=str(screens/f'contacts-{width}-{state}.jpg'),type='jpeg',quality=92)
-                if slug == 'home' and width in (320,390,1440):
+                if width == 390 and slug in ('find-clients','first-client','more-clients','coverage'):
+                    story = p.locator('[data-stories]')
+                    story.scroll_into_view_if_needed()
+                    story.locator('.story-portrait img').evaluate("i=>i.decode()")
+                    story.screenshot(path=str(screens/f'sarah-{slug}.jpg'), type='jpeg',quality=92)
+                if slug == 'home' and width in (320,360,390,430,1440):
                     for group in p.locator('[data-stories]').all():
+                        height_before = group.evaluate('el=>el.offsetHeight')
                         for index in range(group.locator('.story').count()):
                             if index:
                                 group.get_by_role('button', name='Next story').click()
@@ -118,6 +124,7 @@ if __name__ == '__main__':
                                 size = active.locator('.story-portrait').evaluate('el=>[el.offsetWidth,el.offsetHeight]')
                                 assert size == ([64,64] if width <= 740 else [88,88]), (width, index, size)
                             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+                            assert group.evaluate('el=>el.offsetHeight') == height_before, (width,index)
                             group.screenshot(path=str(screens/f'story-{width}-{index+1}.jpg'), type='jpeg',quality=92)
             if errors: print('REVIEW',errors)
             findings.extend(errors)

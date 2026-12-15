@@ -152,6 +152,7 @@ def publish(html, slug, stories, root):
               <button type="button" aria-label="Previous story">←</button>
               <span role="status" aria-atomic="true">1 of {len(articles)}</span>
               <button type="button" aria-label="Next story">→</button></div>'''
+            articles = ['<div class="story-stack">' + ''.join(articles) + '</div>']
         block = f'''
   <section class="wrap" data-stories data-section="stories" aria-labelledby="{label}">
           <h2 id="{label}">How bookkeepers use Evisor</h2>{controls}
@@ -161,7 +162,7 @@ def publish(html, slug, stories, root):
     if len(groups) == 1 and len(next(iter(groups.values()))) > 1:
         link = START + '<a href="#stories">Stories</a>\n      ' + END
         html = html.replace('<a href="#pricing">Pricing</a>', link + '<a href="#pricing">Pricing</a>', 1)
-    assets = '<link rel="stylesheet" href="/assets/v4-release/stories.css?v=3">\n'
+    assets = '<link rel="stylesheet" href="/assets/v4-release/stories.css?v=4">\n'
     if any(len(items) > 1 for items in groups.values()) or 'data-film=' in html:
-        assets += '<script src="/assets/v4-release/stories.js?v=2" defer></script>\n'
+        assets += '<script src="/assets/v4-release/stories.js?v=3" defer></script>\n'
     return html.replace('</head>', START+assets+END+'</head>')

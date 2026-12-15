@@ -30,6 +30,7 @@
         }
       };
       show(0);
+      group.querySelector('.story-stack').classList.add('cycling');
     }
   }
   for (const button of document.querySelectorAll('[data-film]')) {

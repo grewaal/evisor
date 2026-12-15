@@ -73,7 +73,7 @@
       ['Email', 'email', sample.email && sample.site && sample.email + '@' + sample.site],
       ['Website', 'site', sample.site],
       // A reported social presence does not supply a confirmed handle or profile URL.
-      ['Social media', 'social', sample.social && 'Presence reported'],
+      ['Social presence', 'social', sample.social && 'Reported · No profile link'],
     ].filter(([, , value]) => value);
     select('.pins button', pins[selected]);
     write('#position', selected + 1 + ' of ' + samples.length);
@@ -81,19 +81,24 @@
     write('#where', 'Austin, TX · ' + sample.zip);
     write('#reason', sample.reason);
     write('.sample-state', opened ? 'Paid view' : 'Free preview');
-    write('#route-label', opened ? 'Sample contact details' : 'Contact methods on file');
+    write('#route-label', opened ? 'Sample contact details' : 'On file for this business');
     const list = $('#routes');
     list.classList.toggle('revealed', opened);
     list.replaceChildren();
     for (const [label, id, value] of methods) {
       const row = document.createElement('span');
       const key = document.createElement('strong');
-      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      const use = document.createElementNS(icon.namespaceURI, 'use');
-      use.setAttribute('href', '#i-' + id);
-      icon.setAttribute('aria-hidden', 'true');
-      icon.append(use);
-      key.append(icon, label);
+      if (id === 'social') {
+        row.className = 'social-signal';
+      } else {
+        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const use = document.createElementNS(icon.namespaceURI, 'use');
+        use.setAttribute('href', '#i-' + id);
+        icon.setAttribute('aria-hidden', 'true');
+        icon.append(use);
+        key.append(icon);
+      }
+      key.append(label);
       row.append(key);
       if (opened) {
         const detail = document.createElement('bdi');

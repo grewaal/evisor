@@ -49,6 +49,9 @@ with sync_playwright() as p:
             expect(page.locator('input[type=email]').first).to_be_visible(timeout=20000)
             expect(page.locator('body')).to_contain_text(
                 'Start on Free. No credit card required.' if not query else 'continue with '+name)
+            if query:
+                interval='annually' if billing=='annual' else 'monthly'
+                expect(page.locator('body')).to_contain_text(f'{name}, billed {interval}')
             assert page.url==url
             print('PASS live signup',name,billing)
     browser.close()
