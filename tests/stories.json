@@ -1,1 +1,54 @@
-[]
+[
+  {
+    "pages": {
+      "home": "hero",
+      "first-client": "guide",
+      "more-clients": "guide",
+      "find-clients": "hero",
+      "coverage": "find",
+      "pricing": "pricing"
+    },
+    "context": "Deciding who to contact",
+    "statement": "I’m quite happy doing the bookkeeping. It’s finding people to do it for that I’ve always found difficult. What I like about Evisor is that I can sit down with a cup of coffee, look through businesses in my area and actually have an idea of who I want to reach out to.",
+    "credit": "Sarah Jenkins",
+    "portrait": "discovery-01.webp",
+    "disclosure": ""
+  },
+  {
+    "pages": {
+      "home": "hero",
+      "outreach": "guide",
+      "pricing": "pricing"
+    },
+    "context": "Writing the first email",
+    "statement": "Honestly, I could spend longer figuring out what to say in that first email than actually writing it. I really liked the contractor example on Evisor. I remember reading it and thinking, ‘Yeah, that’s something I’d actually ask someone.’ It made reaching out feel a little more natural.",
+    "credit": "Julian Reyes",
+    "portrait": "outreach-01.webp",
+    "disclosure": ""
+  },
+  {
+    "pages": {
+      "home": "hero",
+      "fee-calculator": "quote",
+      "pricing": "pricing"
+    },
+    "context": "Counting the time between tasks",
+    "statement": "I was pretty good at estimating how long the bookkeeping itself would take. What I kept forgetting was all the time in between… chasing receipts, following up on missing statements, answering little questions. Sitting down with the fee calculator made me rethink what I was including in my monthly price.",
+    "credit": "Claire Andrews",
+    "portrait": "monthly-fee-01.webp",
+    "disclosure": ""
+  },
+  {
+    "pages": {
+      "home": "hero",
+      "proposals": "sign",
+      "engagement-letters": "sign",
+      "pricing": "pricing"
+    },
+    "context": "Keeping the agreement in one place",
+    "statement": "I used to put half the details in an email and the other half in the proposal. Then a few months later I’d be going through my sent folder trying to remember exactly what we’d agreed on. Having everything laid out in one place just makes those conversations so much easier.",
+    "credit": "Greg Thompson",
+    "portrait": "scope-01.webp",
+    "disclosure": ""
+  }
+]

@@ -20,6 +20,9 @@ assert (root/'favicon.svg').read_bytes()==(root/'assets/v4-release/favicon.svg')
 for alias,source in [('favicon-16x16.png','favicon-16.png'),('favicon-32x32.png','favicon-32.png'),('apple-touch-icon.png','apple-touch-icon.png'),('og-image.png','og.png'),('favicon.ico','favicon.ico')]:
     assert (root/alias).read_bytes()==(root/'assets/v4-release'/source).read_bytes()
 initial=['index.html','assets/v4-release/landing.css','assets/v4-release/config.js','assets/v4-release/landing.js','assets/v4-release/experience.js','assets/v4-release/district.svg']
+for name in ('stories.css','stories.js'):
+    if name in (root/'index.html').read_text():
+        initial.append('assets/v4-release/'+name)
 compressed=sum(len(gzip.compress((root/f).read_bytes(),compresslevel=9)) for f in initial)
 assert compressed <= 60*1024, compressed
 print(f'PASS initial HTML/CSS/JS gzip estimate {compressed} bytes (60 KiB budget)',flush=True)
@@ -263,6 +266,9 @@ with sync_playwright() as p:
         assert link.get_attribute('href')=='https://my.evisor.app/register'
     assert page.locator('a[href$=".mp4"]').count()==0
     assert page.locator('video').count()==0
+    stories=json.loads((root/'tests/stories.json').read_text())
+    assert page.locator('[data-stories] .story:visible').count()==sum('home' in s['pages'] for s in stories)
+    assert not page.locator('.story-nav:visible').count()
     print('PASS no-JavaScript',flush=True)
     page.close()
 
@@ -303,7 +309,6 @@ with sync_playwright() as p:
     page.locator('#reveal').click()
     assert page.evaluate('window.dataLayer.length')==before
     assert page.locator('.hero [data-plan]').get_attribute('href')=='https://my.evisor.app/register'
-    stories=json.loads((root/'tests/stories.json').read_text())
     entries=json.loads((root/'tests/campaigns.json').read_text())
     for slug,cfg in entries.items():
         path='/' if slug=='home' else '/'+slug+'/'
@@ -320,7 +325,43 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         assert page.locator('a[data-plan=free]').evaluate_all("els=>els.length===6 && els.every(e=>e.href==='https://my.evisor.app/register')")
         assert not page.locator('#clips,#viewer,video,[data-video],a[href$=".mp4"]').count()
-        assert page.locator('[data-stories] .story').count()==sum(slug in s['pages'] for s in stories)
+        expected=[s for s in stories if slug in s['pages']]
+        assert page.locator('[data-stories] .story').count()==len(expected)
+        assert page.locator('link[href*="stories.css"]').count()==int(bool(expected))
+        interactive=any('clip' in s for s in expected)
+        for group in page.locator('[data-stories]').all():
+            section=group.evaluate("s=>s.previousElementSibling.closest('aside')?.previousElementSibling.dataset.section || s.previousElementSibling.dataset.section")
+            group_items=[s for s in expected if s['pages'][slug]==section]
+            assert group_items
+            nav=group.locator('.story-nav')
+            assert nav.count()==int(len(group_items)>1)
+            interactive |= len(group_items)>1
+            current=group.locator('.story:visible')
+            for idx,record in enumerate(group_items):
+                if idx:
+                    nav.get_by_role('button',name='Next story').click()
+                expect(current).to_have_count(1)
+                expect(current.locator('h3')).to_have_text(record['context'])
+                expect(current.locator('.byline strong')).to_have_text(record['credit'])
+                if 'statement' in record:
+                    expect(current.locator('.story-statement')).to_have_text(record['statement'])
+                    expect(current.locator('.byline')).to_contain_text('Written by Evisor with customer approval.')
+                    assert not current.locator('blockquote').count()
+                if 'portrait' in record:
+                    photo=current.locator('.story-feature > img')
+                    assert photo.get_attribute('src')=='/assets/v4-release/stories/'+record['portrait']
+                    assert photo.get_attribute('loading')=='lazy'
+                    photo.scroll_into_view_if_needed()
+                    assert photo.evaluate('async img=>{await img.decode();return img.naturalWidth>0}')
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+            if len(group_items)>1:
+                button=nav.get_by_role('button',name='Next story')
+                button.press('ArrowRight')
+                expect(current.locator('h3')).to_have_text(group_items[0]['context'])
+                button.press('ArrowLeft')
+                expect(current.locator('h3')).to_have_text(group_items[-1]['context'])
+                expect(button).to_be_focused()
+        assert page.locator('script[src*="stories.js"]').count()==int(interactive)
         assert page.locator('.resource-links a').count()==9
         expect(page.locator('#watch #reveal span')).to_have_text('Show sample details')
         assert page.locator('header a[href="#watch"]').count()==0
@@ -380,8 +421,25 @@ with sync_playwright() as p:
         page.locator('[data-cookie-settings]').click()
         page.locator('[data-consent=denied]').click()
         assert link.get_attribute('href')=='https://my.evisor.app/register'
+    if sum('home' in s['pages'] for s in stories)>1:
+        page.goto(base+'/#stories')
+        expect(page.locator('#stories')).to_be_in_viewport()
+        next_story=page.get_by_role('button',name='Next story')
+        next_story.click()
+        assert not page.evaluate('!!window.gtag')
+        page.locator('[data-cookie-settings]').click()
+        page.locator('[data-consent=granted]').click()
+        next_story.click()
+        changes=page.evaluate("dataLayer.filter(e=>e[1]==='story_change').map(e=>e[2])")
+        assert len(changes)==1 and changes[0]['direction']=='next'
+        assert all(s['credit'] not in json.dumps(changes) for s in stories)
+        page.locator('[data-cookie-settings]').click()
+        page.locator('[data-consent=denied]').click()
+        next_story.click()
+        assert page.evaluate("dataLayer.filter(e=>e[1]==='story_change').length")==1
     assert not media
     assert not errors, errors
+    print('PASS stories, portraits, keyboard, consent and no media requests',flush=True)
     print('PASS campaign entry, CTA and card parity',flush=True)
     for target in ['watch','example','find','quote','fee-calculator','sign','pricing','coverage','outreach','after','journey','practice','asking','plan-free','contact']:
         page.goto(base+'/#'+target)
