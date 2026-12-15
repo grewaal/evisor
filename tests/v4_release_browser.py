@@ -82,7 +82,7 @@ with sync_playwright() as p:
             assert free.evaluate("e=>Math.abs(e.getBoundingClientRect().width-document.querySelector('.release-plans').getBoundingClientRect().width)<3 && e.getBoundingClientRect().width>e.getBoundingClientRect().height*2")
             assert free.evaluate("e=>e.querySelector('.free-identity').getBoundingClientRect().left<e.querySelector('.free-details').getBoundingClientRect().left && e.querySelector('.free-details').getBoundingClientRect().left<e.querySelector('.free-action-quiet').getBoundingClientRect().left")
         assert page.locator('.pricing .plan-name').all_text_contents()==['Free','Essentials','Growth','Firm']
-        expect(page.locator('h1')).to_have_text('Find your next bookkeeping client.')
+        expect(page.locator('h1')).to_have_text('You know the books. Find your next client.')
         assert page.evaluate('window.EVISOR_CONFIG.coverage.live.length')==51
         expect(page.locator('[data-location-status]')).to_have_text('Texas is covered.')
         assert page.locator('a[data-plan=free]').count()==6
