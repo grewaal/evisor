@@ -1,4 +1,4 @@
-/* Verified V4 public pricing and plan information. */
+/* New-customer catalog. Keep in sync with launch-offer.json via tests/render_plans.py. */
 window.EVISOR_CONFIG = {
   "PROOF_PLACEHOLDER": false,
   "links": {
@@ -22,34 +22,18 @@ window.EVISOR_CONFIG = {
     "code": "USD",
     "symbol": "$"
   },
-  "annualSavingLabel": "Save 22–26%",
-  "defaultBilling": "annual",
+  "defaultBilling": "monthly",
   "plans": [
     {
       "key": "free",
       "name": "Free",
-      "audience": "For getting started",
-      "tagline": "Send your first signed document.",
-      "features": [
-        {
-          "text": "3 active clients"
-        },
-        {
-          "text": "3 proposal and engagement-letter sends / month"
-        },
-        {
-          "text": "Fee calculator and e-signatures"
-        }
-      ],
-      "footnote": "Explore at your own pace. Find Clients starts with Essentials.",
+      "tagline": "Explore your area and send your first agreements.",
       "cta": "Create free account",
       "price": {
         "monthly": 0,
         "annualMonthly": 0,
         "annualTotal": 0
       },
-      "ctaPlanParam": "free",
-      "priceNote": "No card required",
       "contract": {
         "clients": 3,
         "proposals": 3,
@@ -64,33 +48,13 @@ window.EVISOR_CONFIG = {
     {
       "key": "starter",
       "name": "Essentials",
-      "audience": "For independent bookkeepers",
-      "tagline": "Send branded documents and research prospects.",
-      "features": [
-        {
-          "text": "<strong>10 business unlocks / month</strong>"
-        },
-        {
-          "text": "10 active clients"
-        },
-        {
-          "text": "20 proposal and engagement-letter sends / month"
-        },
-        {
-          "text": "Personalized pricing and quote PDFs"
-        },
-        {
-          "text": "Custom branding, view tracking and payment links"
-        }
-      ],
-      "footnote": "1 seat · 1 saved territory",
+      "tagline": "For one bookkeeper ready to reach out and send branded proposals.",
       "cta": "Choose Essentials",
       "price": {
         "monthly": 39,
         "annualMonthly": 29,
         "annualTotal": 348
       },
-      "ctaPlanParam": "starter",
       "contract": {
         "clients": 10,
         "proposals": null,
@@ -105,33 +69,13 @@ window.EVISOR_CONFIG = {
     {
       "key": "practice",
       "name": "Growth",
-      "audience": "For growing practices",
-      "tagline": "Keep each client moving from prospect to renewal.",
-      "features": [
-        {
-          "text": "<strong>40 business unlocks / month</strong>"
-        },
-        {
-          "text": "40 active clients"
-        },
-        {
-          "text": "60 proposal and engagement-letter sends / month"
-        },
-        {
-          "text": "Proposal-to-letter chain and automated follow-ups"
-        },
-        {
-          "text": "Renewals, quick charges and premium templates"
-        }
-      ],
-      "footnote": "1 seat · 3 saved territories · everything in Essentials",
+      "tagline": "For a growing client list, with follow-ups and renewals to manage.",
       "cta": "Choose Growth",
       "price": {
         "monthly": 89,
         "annualMonthly": 69,
         "annualTotal": 828
       },
-      "ctaPlanParam": "practice",
       "contract": {
         "clients": 40,
         "proposals": null,
@@ -146,36 +90,13 @@ window.EVISOR_CONFIG = {
     {
       "key": "firm",
       "name": "Firm",
-      "audience": "For bookkeeping teams",
-      "tagline": "Coordinate your team, approvals and templates.",
-      "features": [
-        {
-          "text": "<strong>100 business unlocks / month, shared</strong>"
-        },
-        {
-          "text": "Unlimited active clients"
-        },
-        {
-          "text": "150 proposal and engagement-letter sends / month, shared"
-        },
-        {
-          "text": "3 included team seats"
-        },
-        {
-          "text": "Shared templates, approvals and roles"
-        },
-        {
-          "text": "Firm dashboard and analytics"
-        }
-      ],
-      "footnote": "Everything in Growth · extra seats by request",
+      "tagline": "For a team sharing one client list, templates and approvals.",
       "cta": "Choose Firm",
       "price": {
         "monthly": 179,
         "annualMonthly": 139,
         "annualTotal": 1668
       },
-      "ctaPlanParam": "firm",
       "contract": {
         "clients": null,
         "proposals": null,
@@ -188,12 +109,6 @@ window.EVISOR_CONFIG = {
       }
     }
   ],
-  "practiceBuild": {
-    "enabled": false
-  },
-  "promise": {
-    "enabled": false
-  },
   "coverage": {
     "live": [
       {
@@ -415,7 +330,7 @@ window.EVISOR_CONFIG = {
   "analytics": {
     "gaId": "G-B4347EDBV9",
     "consentKey": "evisor_analytics_consent",
-    "edition": "v4_release_20261207x"
+    "edition": "v4_conversion_20261215a"
   },
   "offerRevision": "2026_11",
   "offerSource": {
@@ -423,10 +338,10 @@ window.EVISOR_CONFIG = {
     "commit": "b4f12d7eca113486347a3ea3378bce863bbae52c",
     "path": "frontend/src/lib/launchOffer.generated.json",
     "blobSha": "ffa3cff1e83242a0f4ffd936cec95cfd5c3360a9",
-    "liveDisplayVerifiedAt": "2026-12-07",
+    "liveDisplayVerifiedAt": "2026-12-15",
     "liveDisplayNameOverride": {
       "starter": "Essentials"
     },
-    "liveEvidenceRun": 47802180165
+    "liveEvidenceRun20261207": 47802180165
   }
 };

@@ -19,10 +19,10 @@ assert (root/'favicon.ico').read_bytes()[:4]==b'\x00\x00\x01\x00'
 assert (root/'favicon.svg').read_bytes()==(root/'assets/v4-release/favicon.svg').read_bytes()
 for alias,source in [('favicon-16x16.png','favicon-16.png'),('favicon-32x32.png','favicon-32.png'),('apple-touch-icon.png','apple-touch-icon.png'),('og-image.png','og.png'),('favicon.ico','favicon.ico')]:
     assert (root/alias).read_bytes()==(root/'assets/v4-release'/source).read_bytes()
-initial=['index.html','assets/v4-release/landing.css','assets/v4-release/config.js','assets/v4-release/landing.js','assets/v4-release/experience.js']
+initial=['index.html','assets/v4-release/landing.css','assets/v4-release/config.js','assets/v4-release/landing.js','assets/v4-release/experience.js','assets/v4-release/district.svg']
 compressed=sum(len(gzip.compress((root/f).read_bytes(),compresslevel=9)) for f in initial)
-assert compressed <= 140*1024, compressed
-print(f'PASS initial HTML/CSS/JS gzip estimate {compressed} bytes (140 KiB budget)',flush=True)
+assert compressed <= 60*1024, compressed
+print(f'PASS initial HTML/CSS/JS gzip estimate {compressed} bytes (60 KiB budget)',flush=True)
 assert (root/'assets/fonts/dm-sans-latin-opsz.woff2').stat().st_size <= 120*1024
 screens=root/'qa-screens'
 screens.mkdir(exist_ok=True)
@@ -30,13 +30,16 @@ server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.se
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 engine=os.environ.get('ENGINE','chromium')
-viewports=[(1440,900,'no-preference'),(390,844,'no-preference'),(320,720,'reduce'),(768,900,'reduce'),(1920,1080,'reduce')] if engine=='chromium' else [(390,844,'no-preference'),(1440,900,'no-preference')]
+viewports=[(w,h,'reduce' if w in (320,768,1920) else 'no-preference') for w,h in
+           [(320,720),(360,800),(390,844),(430,932),(768,1024),(1024,850),(1440,900),(1920,1080)]]
 with sync_playwright() as p:
     browser=getattr(p,engine).launch()
     for width,height,motion in viewports:
         page=browser.new_page(viewport={'width':width,'height':height},reduced_motion=motion)
         page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base+'/') else route.abort())
+        page.set_default_timeout(6500)
         errors=[]
+        page.on("response",lambda r:errors.append(r.url) if r.status >= 400 else None)
         page.on('pageerror',lambda exc:errors.append(str(exc)))
         page.goto(base+'/?area=US-TX&utm_source=qa',wait_until='domcontentloaded')
         try:
@@ -44,7 +47,7 @@ with sync_playwright() as p:
         except Exception:
             print('PAGE ERRORS',errors,flush=True)
             raise
-        assert page.title()=='Evisor | Find Clients, Pricing & Agreements for Bookkeepers'
+        assert page.title()=='Evisor | Find Bookkeeping Clients, Quote Fees & Send Agreements'
         assert page.locator('meta[property="og:title"]').get_attribute('content')==page.title()
         assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://evisor.app/'
         assert page.locator('meta[property="og:site_name"]').get_attribute('content')=='Evisor'
@@ -68,20 +71,45 @@ with sync_playwright() as p:
             assert plan['contract']['seats']==source['seats']
             assert plan['contract']['territories']==source['findclients']['territories']
         assert page.locator('.release-plans .plan').count()==3
-        assert page.locator('#plan-free').evaluate("e=>!e.closest('.release-plans') && e.getBoundingClientRect().top>document.querySelector('.release-plans').getBoundingClientRect().bottom")
+        assert page.locator('h1').count()==1
+        assert page.evaluate("new Set(Array.from(document.querySelectorAll('[id]'),e=>e.id)).size === document.querySelectorAll('[id]').length")
+        assert page.locator('a[href^="#"]').evaluate_all("links=>links.every(a=>document.getElementById(a.hash.slice(1)))")
+        assert page.locator('#plan-free').evaluate("e=>e.getBoundingClientRect().bottom<document.querySelector('.release-plans').getBoundingClientRect().top")
         free=page.locator('#plan-free')
-        expect(free.locator('.free-access-note')).to_have_text("Explore at your own pace. Find Clients starts with Essentials.")
+        expect(free.locator('.free-access-note')).to_contain_text('Masked business previews')
         assert free.evaluate("e=>getComputedStyle(e).display==='grid'")
-        if width>800:
+        if width>960:
             assert free.evaluate("e=>Math.abs(e.getBoundingClientRect().width-document.querySelector('.release-plans').getBoundingClientRect().width)<3 && e.getBoundingClientRect().width>e.getBoundingClientRect().height*2")
             assert free.evaluate("e=>e.querySelector('.free-identity').getBoundingClientRect().left<e.querySelector('.free-details').getBoundingClientRect().left && e.querySelector('.free-details').getBoundingClientRect().left<e.querySelector('.free-action-quiet').getBoundingClientRect().left")
-        assert page.locator('.pricing .plan-name').all_text_contents()==['Essentials','Growth','Firm','Free']
-        assert page.locator('[data-finder], [data-coverage-form], .free-strip').count()==0
-        assert 'All 50 states' not in page.locator('#coverage').inner_text()
+        assert page.locator('.pricing .plan-name').all_text_contents()==['Free','Essentials','Growth','Firm']
+        expect(page.locator('h1')).to_have_text('Find your next bookkeeping client.')
+        assert page.evaluate('window.EVISOR_CONFIG.coverage.live.length')==51
+        expect(page.locator('[data-location-status]')).to_have_text('Texas is covered.')
+        assert page.locator('a[data-plan=free]').count()==6
+        assert page.locator('a[data-plan=free]').evaluate_all("els=>els.every(e=>e.href==='https://my.evisor.app/register')")
+        assert page.locator('a').evaluate_all("els=>els.filter(e=>e.textContent.toLowerCase().includes('start free')).every(e=>e.href==='https://my.evisor.app/register')")
+        assert page.locator('[data-billing-opt=monthly]').get_attribute('aria-pressed')=='true'
+        assert page.locator('.pricing [data-amt]').all_text_contents()==['$0','$39','$89','$179']
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        page.screenshot(path=str(screens/f'{width}-hero.png'))
+        if width<=960:
+            page.locator('#menu').click()
+            expect(page.locator('#mobile-menu')).to_be_visible()
+            page.keyboard.press('Escape')
+            expect(page.locator('#menu')).to_be_focused()
+            page.locator('#menu').click()
+            page.locator('#mobile-menu a[href="#find"]').click()
+            expect(page.locator('#mobile-menu')).to_be_hidden()
+            expect(page.locator('#find-title')).to_be_in_viewport()
+        page.locator('#reveal').click()
+        expect(page.locator('#routes')).to_contain_text('plumbing.example')
+        page.locator('.pins button').nth(1).click()
+        expect(page.locator('#routes')).to_have_text('Website only')
+        page.locator('.pins button').nth(2).click()
+        expect(page.locator('#routes')).to_have_text('Phone only')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        page.locator('[data-location-clear]').click()
         assert page.locator('[data-location-confirm]').is_hidden()
-        assert page.locator('.hero-copy .hero-facts,.hero-copy .hero-market-line').count()==0
-        assert page.locator('#location-title').inner_text()=='Find clients near you'
-        assert page.locator('#location-help').is_hidden() or 'Select your state' in page.locator('#location-help').inner_text()
         state=page.locator('#location-state')
         state.fill('Cal')
         expect(page.get_by_role('option',name='California CA')).to_be_visible()
@@ -96,59 +124,57 @@ with sync_playwright() as p:
         state.fill('NY')
         page.get_by_role('option',name='New York NY').click()
         expect(page.locator('[data-location-status]')).to_have_text('New York is covered.')
-        page.locator('[data-location-confirm] a').click()
+        page.locator('[data-cta=location_continue]').click()
         assert page.evaluate('location.hash')=='#pricing'
         expect(page.locator('#pricing-title')).to_be_in_viewport()
         expect(page.locator('[data-pricing-location]')).to_contain_text('New York')
-        assert page.locator('a[data-start-plans]').evaluate_all("els=>els.every(e=>e.getAttribute('href')==='#pricing')")
-        assert page.locator('a[href^="https://my.evisor.app/register"]').count()==4
-        assert page.locator('#plan-free a').get_attribute('href').startswith('https://my.evisor.app/register')
-        shortcut=page.locator('a[data-cta="pricing_free_jump"]')
-        assert shortcut.get_attribute('href')=='#plan-free'
-        assert shortcut.evaluate("e=>e.getBoundingClientRect().bottom<document.querySelector('.release-plans').getBoundingClientRect().top")
-        shortcut.click()
-        assert page.evaluate('location.hash')=='#plan-free'
-        expect(page.locator('#plan-free')).to_be_in_viewport()
-        expect(page.locator('#plan-free')).to_be_focused()
+        assert page.locator('#plan-free a').get_attribute('href')=='https://my.evisor.app/register'
+        for key in ['starter','practice','firm']:
+            assert page.locator('#plan-'+key+' a').get_attribute('href')=='https://my.evisor.app/register?plan='+key+'&billing=monthly'
         page.locator('#location-state').fill('DC')
         page.locator('#location-state').press('Enter')
         expect(page.locator('[data-location-status]')).to_have_text('District of Columbia is covered.')
         page.locator('[data-location-clear]').click()
         assert page.locator('[data-location-confirm]').is_hidden()
         assert page.locator('[data-pricing-location]').is_hidden()
-        
-        assert 'Find your first or next client.' in page.locator('[data-hero-h1]').inner_text()
-        assert page.evaluate('window.EVISOR_CONFIG.coverage.live.length')==51
-        assert page.locator('[data-billing-opt=annual]').get_attribute('aria-checked')=='true'
-        assert page.locator('.pricing [data-amt]').all_text_contents()==['$29','$69','$139','$0']
+
+        page.locator('[data-billing-opt=annual]').click()
+        assert page.locator('.pricing [data-amt]').all_text_contents()==['$0','$29','$69','$139']
         for key,total in [('starter','$348'),('practice','$828'),('firm','$1,668')]:
             assert total+' billed yearly' in page.locator(f'#plan-{key} [data-billed]').inner_text()
             query=parse_qs(urlparse(page.locator(f'#plan-{key} a[data-plan]').get_attribute('href')).query)
-            assert query['plan']==[key] and query['billing']==['annual'] and query['utm_source']==['qa']
-        page.locator('[data-billing-opt=monthly]').click()
-        assert page.locator('.pricing [data-amt]').all_text_contents()==['$39','$89','$179','$0']
-        assert parse_qs(urlparse(page.locator('#plan-practice a[data-plan]').get_attribute('href')).query)['billing']==['monthly']
-        page.locator('[data-billing-opt=annual]').click()
-        assert page.locator('.pricing [data-amt]').all_text_contents()==['$29','$69','$139','$0']
-        page.locator('#pricing').scroll_into_view_if_needed()
+            assert query=={'plan':[key],'billing':['annual']}
+        page.locator('#pricing').evaluate("e=>e.scrollIntoView()")
         page.screenshot(path=str(screens/f'{width}-pricing.png'))
+        page.locator('[data-billing-opt=monthly]').click()
+        assert page.locator('.pricing [data-amt]').all_text_contents()==['$0','$39','$89','$179']
+        assert parse_qs(urlparse(page.locator('#plan-practice a[data-plan]').get_attribute('href')).query)['billing']==['monthly']
         page.locator('.plan-matrix summary').click()
         assert '100 shared' in page.locator('.plan-matrix').inner_text()
         assert '3 each' in page.locator('.plan-matrix').inner_text()
         page.locator('.roi-disclosure summary').click()
-        assert '3.5×' in page.locator('[data-roi-out]').inner_text()
-        assert '$828' in page.locator('[data-roi-out]').inner_text()
-        assert '5.8× on revenue' in page.locator('[data-roi-out]').inner_text()
+        for amount in ['$4,800','$2,880','$828','$2,052']:
+            assert amount in page.locator('[data-roi-out]').inner_text()
+        page.locator('#asking summary').click()
         page.locator('[data-v4-persona-pick="2"]').click()
-        assert page.locator('.plan.is-picked').count()==0
-        page.locator('[data-chain]').scroll_into_view_if_needed()
-        expect(page.locator('[data-chain-rail] circle')).to_have_count(4)
-        assert page.locator('[data-rail-base]').evaluate_all("es=>es.every(e=>e.getTotalLength()>0&&e.getAttribute('d').includes(' C'))")
-        page.screenshot(path=str(screens/f'{width}-hero.png'))
+        expect(page.locator('[data-persona]').nth(2)).to_be_visible()
+        page.locator('#after summary').click()
+        page.locator('#complete').click()
+        expect(page.locator('#progress')).to_contain_text('3 of 5')
+        expect(page.locator('#review')).to_contain_text('$672')
         page.locator('#fee-hours').evaluate("(e)=>{e.value='10';e.dispatchEvent(new Event('input',{bubbles:true}))}")
         assert page.locator('[data-fee-hours-out]').inner_text()=='10'
+        assert page.locator('[data-fee-total]').all_text_contents()==['$600','$600']
+        page.locator('#sign-example').click()
+        page.locator('#sign-example').click()
+        expect(page.locator('#signature')).to_contain_text('Sample signature')
+        page.locator('#practice summary').click()
         page.locator('[data-lab-underquote]').click()
         assert page.locator('[data-lab-delta]').inner_text()=='+$12,000'
+        page.locator('#contact summary').click()
+        page.locator('[data-contact-submit]').click()
+        expect(page.locator('#cf-name')).to_be_focused()
+        expect(page.locator('[data-contact-status]')).to_contain_text('Please add')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         assert not errors,errors
         page.close()
@@ -156,6 +182,8 @@ with sync_playwright() as p:
     # iPhone-style touch context, not just a narrow desktop viewport.
     device=dict(p.devices['iPhone 13'])
     device.pop('default_browser_type',None)
+    if engine=='firefox':
+        device.pop('is_mobile',None)
     touch=browser.new_page(**device)
     touch.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base+'/') else route.abort())
     touch.goto(base+'/',wait_until='domcontentloaded')
@@ -183,7 +211,7 @@ with sync_playwright() as p:
     assert touch.locator('[data-location-confirm]').is_hidden()
     opt.tap()
     expect(touch.locator('[data-location-status]')).to_have_text('New Mexico is covered.')
-    touch.locator('[data-location-confirm] a').tap()
+    touch.locator('[data-cta=location_continue]').tap()
     assert touch.evaluate('location.hash')=='#pricing'
     expect(touch.locator('[data-pricing-location]')).to_contain_text('New Mexico')
     touch.close()
@@ -191,17 +219,60 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width':390,'height':844},java_script_enabled=False)
     page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base+'/') else route.abort())
     page.goto(base+'/',wait_until='domcontentloaded')
-    assert page.locator('.pricing .plan-name').all_text_contents()==['Essentials','Growth','Firm','Free']
-    assert page.locator('.pricing [data-amt]').all_text_contents()==['$29','$69','$139','$0']
-    assert 'billing=annual' in page.locator('#plan-starter a[data-plan]').get_attribute('href')
-    assert 'Find Clients starts with Essentials' in page.locator('#plan-free').inner_text()
-    assert page.locator('a[data-cta="pricing_free_jump"]').get_attribute('href')=='#plan-free'
+    assert page.locator('.pricing .plan-name').all_text_contents()==['Free','Essentials','Growth','Firm']
+    assert page.locator('.pricing [data-amt]').all_text_contents()==['$0','$39','$89','$179']
+    assert 'billing=monthly' in page.locator('#plan-starter a[data-plan]').get_attribute('href')
+    assert '$348' in page.locator('#plan-starter').inner_text()
+    assert 'Masked business previews' in page.locator('#plan-free').inner_text()
     assert not page.locator('.billing').is_visible()
     assert page.locator('#coverage').is_visible()
     assert page.locator('[data-location-ui]').is_hidden()
-    assert page.locator('#plan-free a').get_attribute('href')=='https://my.evisor.app/register'
-    assert page.locator('a[data-start-plans]').evaluate_all("els=>els.every(e=>e.getAttribute('href')==='#pricing')")
+    for link in page.locator('a[data-plan=free]').all():
+        assert link.get_attribute('href')=='https://my.evisor.app/register'
     print('PASS no-JavaScript',flush=True)
+    page.close()
+
+    page=browser.new_page(viewport={'width':360,'height':780})
+    external=[]
+    def offline(route):
+        if route.request.url.startswith(base+'/'):
+            route.continue_()
+        else:
+            external.append(route.request.url)
+            route.abort()
+    page.route('**/*',offline)
+    page.goto(base+'/?utm_source=facebook&utm_campaign=pricing&utm_content=person%40example.org&fbclid=invalid#fee-calculator')
+    expect(page.locator('#fee-hours')).to_be_in_viewport()
+    assert not external and not page.evaluate('!!window.gtag')
+    page.locator('[data-consent=granted]').click()
+    page.wait_for_function("window.EvisorConsent.get()==='granted'")
+    page.locator('#reveal').click()
+    assert len(external)==1 and external[0].startswith('https://www.googletagmanager.com/gtag/js')
+    assert page.locator('.hero [data-plan]').get_attribute('href')=='https://my.evisor.app/register?utm_source=facebook&utm_campaign=pricing'
+    page.evaluate("""() => {
+        document.addEventListener('click', e=>e.preventDefault(),{once:true});
+        document.querySelector('[data-cta=preview]').click();
+    }""")
+    payload=page.evaluate('JSON.stringify(window.dataLayer)')
+    assert all(x in payload for x in ('page_view','demo_interaction','preview_entry','registration_entry','app_handoff'))
+    assert all(x not in payload for x in ('person','fbclid','purchase','signup_completed'))
+    page.locator('[data-cookie-settings]').click()
+    page.locator('[data-consent=denied]').click()
+    before=page.evaluate('window.dataLayer.length')
+    page.locator('#reveal').click()
+    assert page.evaluate('window.dataLayer.length')==before
+    assert page.locator('.hero [data-plan]').get_attribute('href')=='https://my.evisor.app/register'
+    for target in ['find','quote','fee-calculator','sign','pricing','coverage','outreach','after','journey','practice','asking','plan-free','contact']:
+        page.goto(base+'/#'+target)
+        expect(page.locator('#'+target)).to_be_in_viewport()
+        if target in ['outreach','after','journey','practice','asking','contact']:
+            expect(page.locator('#'+target)).to_have_attribute('open','')
+    for angle,anchor in [('new','find'),('referrals','find'),('leads','find'),('pricing','fee-calculator'),('signing','sign'),('book','after'),('firm','plan-firm'),('elsewhere','fee-calculator')]:
+        page.goto(base+'/?angle='+angle)
+        expect(page.locator('.hero .jump')).to_have_attribute('href','#'+anchor)
+        assert page.locator('.pricing [data-amt]').all_text_contents()==['$0','$39','$89','$179']
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    print('PASS consent, handoff, campaign variants and deep links',flush=True)
     page.close()
     browser.close()
 server.shutdown()
