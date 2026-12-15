@@ -6,21 +6,27 @@
     const nav = group.querySelector('.story-nav');
     if (nav) {
       let current = 0;
-      const show = (n) => {
+      const show = (n, direction) => {
         current = (n + articles.length) % articles.length;
         articles.forEach((story, i) => {
           story.hidden = i !== current;
           if (story.hidden) story.querySelector('video')?.pause();
         });
-        nav.querySelector('span').textContent = current + 1 + ' of ' + articles.length;
+        const status = nav.querySelector('[role=status]');
+        status.textContent = current + 1 + ' of ' + articles.length;
+        const context = document.createElement('span');
+        context.className = 'sr-only';
+        context.textContent = ' — ' + articles[current].querySelector('h3').textContent;
+        status.append(context);
+        if (direction) track('story_change', { direction });
       };
       const [prev, next] = nav.querySelectorAll('button');
-      prev.onclick = () => show(current - 1);
-      next.onclick = () => show(current + 1);
+      prev.onclick = () => show(current - 1, 'previous');
+      next.onclick = () => show(current + 1, 'next');
       nav.onkeydown = (e) => {
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault();
-          show(current + (e.key === 'ArrowLeft' ? -1 : 1));
+          (e.key === 'ArrowLeft' ? prev : next).click();
         }
       };
       show(0);

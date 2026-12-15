@@ -99,6 +99,16 @@ if __name__ == '__main__':
                         box = p.locator(selector).bounding_box()
                         assert box and 0 <= box['y'] and box['y'] + box['height'] <= height, (slug, width, selector, box)
                     print('FIRST ACTION',width,slug,target,round(box['y'] + box['height']))
+                if slug == 'home' and width in (320,390,1440):
+                    for group in p.locator('[data-stories]').all():
+                        for index in range(group.locator('.story').count()):
+                            if index:
+                                group.get_by_role('button', name='Next story').click()
+                            group.evaluate("el=>el.scrollIntoView({block:'start'})")
+                            active = group.locator('.story:visible')
+                            active.evaluate("el=>Promise.all([...el.querySelectorAll('img')].map(i=>i.decode()))")
+                            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+                            group.screenshot(path=str(screens/f'story-{width}-{index+1}.jpg'), type='jpeg',quality=92)
             if errors: print('REVIEW',errors)
             findings.extend(errors)
             p.close()

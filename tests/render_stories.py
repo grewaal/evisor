@@ -40,16 +40,34 @@ def check_movie(root, movie, captions, duration):
 
 
 def story_html(root, story):
-    required = {'pages', 'context', 'quote', 'credit', 'disclosure'}
-    if not required <= story.keys() or story.keys() - required - {'portrait','body','clip'}:
+    required = {'pages', 'context', 'credit', 'disclosure'}
+    text_keys = story.keys() & {'quote', 'statement'}
+    if len(text_keys) != 1:
+        raise ValueError('Use one verbatim quote or one customer-approved statement')
+    if not required <= story.keys() or story.keys() - required - text_keys - {'portrait','portraitSmall','body','clip'}:
         raise ValueError('Only approved public fields are allowed')
-    if not all(story[k].strip() for k in ('context','quote','credit')):
+    if not all(story[k].strip() for k in ('context', *text_keys, 'credit')):
         raise ValueError('Story needs a context, excerpt and attribution')
     portrait = ''
+    if story.get('portraitSmall') and not story.get('portrait'):
+        raise ValueError('A small portrait needs the matching full-size portrait')
     if story.get('portrait'):
         photo = asset(root, story['portrait'], 'jpg|webp')
-        portrait = f'<img loading="lazy" src="{photo}" width="156" height="208" alt="">'
+        variants = ''
+        if story.get('portraitSmall'):
+            small = asset(root, story['portraitSmall'], 'jpg|webp')
+            variants = f' srcset="{small} 192w, {photo} 384w" sizes="(max-width: 740px) 85px, 184px"'
+        portrait = f'<img loading="lazy" decoding="async" fetchpriority="low"{variants} src="{photo}" width="156" height="208" alt="">'
     disclosure = escape(story['disclosure'])
+    # Reserve quotation marks for a customer's own words.
+    if 'statement' in story:
+        passage = f'<p class="story-statement">{escape(story["statement"])}</p>'
+        note = 'Written by Evisor with customer approval.'
+        if portrait:
+            note += ' Illustrative portrait.'
+        disclosure = (disclosure + ' ' + note).strip()
+    else:
+        passage = f'<blockquote>“{escape(story["quote"])}”</blockquote>'
     more = ''
     if story.get('body'):
         more = '<details><summary>Read the full story</summary><p>'+escape(story['body'])+'</p></details>'
@@ -79,11 +97,11 @@ def story_html(root, story):
         {portrait}
         <div class="story-copy">
           <h3>{escape(story['context'])}</h3>
-          <blockquote>“{escape(story['quote'])}”</blockquote>
+          {passage}
           <div class="byline"><strong>{escape(story['credit'])}</strong><p>{disclosure}</p></div>
         </div>
       </div>
-      {more}
+{more}
     </article>'''
 
 
@@ -101,18 +119,22 @@ def publish(html, slug, stories, root):
         if section not in {'hero','guide','find','sign','quote','pricing'}:
             raise ValueError('Unknown story placement')
         slot = html.index('</section>', html.index(f'data-section="{section}"')) + len('</section>')
-        label = 'stories-' + section
+        if html[slot:].lstrip().startswith('<aside id="cookie-consent"'):
+            slot = html.index('</aside>', slot) + len('</aside>')
+        label = 'stories' if len(groups) == 1 else 'stories-' + section
         controls = ''
         if len(articles)>1:
             controls = f'''<div class="story-nav enhanced">
               <button type="button" aria-label="Previous story">←</button>
-              <span role="status">1 of {len(articles)}</span>
+              <span role="status" aria-atomic="true">1 of {len(articles)}</span>
               <button type="button" aria-label="Next story">→</button></div>'''
-        block = f'''<section class="wrap" data-stories aria-labelledby="{label}">
+        block = f'''
+  <section class="wrap" data-stories data-section="stories" aria-labelledby="{label}">
           <h2 id="{label}">How bookkeepers use Evisor</h2>{controls}
           {''.join(articles)}
         </section>'''
         html = html[:slot]+START+block+END+html[slot:]
-    assets = '''<link rel="stylesheet" href="/assets/v4-release/stories.css?v=1">
-      <script src="/assets/v4-release/stories.js?v=1" defer></script>'''
+    assets = '<link rel="stylesheet" href="/assets/v4-release/stories.css?v=2">\n'
+    if any(len(items) > 1 for items in groups.values()) or 'data-film=' in html:
+        assets += '<script src="/assets/v4-release/stories.js?v=2" defer></script>\n'
     return html.replace('</head>', START+assets+END+'</head>')
