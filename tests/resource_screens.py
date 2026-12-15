@@ -61,6 +61,13 @@ if __name__ == '__main__':
     with sync_playwright() as api:
         browser = api.chromium.launch()
         bench(browser)
+        p = browser.new_page(viewport=dict(width=1200,height=630))
+        for slug in entries:
+            p.goto(base+'/tests/cards.html?'+slug)
+            p.wait_for_selector('body[data-ready]',timeout=3500)
+            p.screenshot(path=str(screens/f'{slug}-v4.jpg'),type="jpeg",quality=93)
+            print("ART",slug,p.evaluate("document.querySelector('h1').getBoundingClientRect().width"))
+        p.close()
         for width, height in [(390,844),(360,800),(1440,920),(320,720),(640,450)]:
             p = browser.new_page(viewport=dict(width=width,height=height),has_touch=width<500)
             errors = []
@@ -71,7 +78,7 @@ if __name__ == '__main__':
                 p.evaluate('document.fonts.ready')
                 assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), (slug,width)
                 if width != 640:
-                    p.screenshot(path=str(screens/f'{width}-{slug}.jpg'),quality=91)
+                    p.screenshot(path=str(screens/f'{width}-{slug}.jpg'),type="jpeg", quality=91)
                 if width in (360,390):
                     print('FIRST ACTION',width,slug,p.locator('main section').first.evaluate("""e=>{
                       const a=[...e.querySelectorAll('button,input,a,select')].find(x=>x.offsetWidth);
