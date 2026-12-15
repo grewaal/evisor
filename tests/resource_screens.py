@@ -85,6 +85,14 @@ if __name__ == '__main__':
                     print('AXE',slug,issues)
                     if issues:
                         errors.append([slug,issues])
+                # 1280 × 900 at 200% browser zoom has a 640 × 450 CSS viewport.
+                if width == 640 and slug in ('home','find-clients'):
+                    p.locator('#reveal').click()
+                    action = p.locator('#suggested .btn')
+                    action.scroll_into_view_if_needed()
+                    assert action.is_visible() and action.bounding_box()['height'] >= 44
+                    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+                    p.screenshot(path=str(screens/f'zoom-{slug}.jpg'),type='jpeg',quality=92)
                 if width != 640:
                     p.screenshot(path=str(screens/f'{width}-{slug}.jpg'),type="jpeg", quality=91)
                 if width in (360,390):
@@ -120,6 +128,12 @@ if __name__ == '__main__':
                             group.evaluate("el=>el.scrollIntoView({block:'start'})")
                             active = group.locator('.story:visible')
                             active.evaluate("el=>Promise.all([...el.querySelectorAll('img')].map(i=>i.decode()))")
+                            for phrase in active.locator('.short-phrase').all():
+                                assert phrase.evaluate('''el=>{
+                                    const range=document.createRange();
+                                    range.selectNodeContents(el);
+                                    return range.getClientRects().length===1;
+                                }'''), (width,index)
                             if active.locator('.story-portrait').count():
                                 size = active.locator('.story-portrait').evaluate('el=>[el.offsetWidth,el.offsetHeight]')
                                 assert size == ([64,64] if width <= 740 else [88,88]), (width, index, size)

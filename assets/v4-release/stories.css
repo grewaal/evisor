@@ -142,6 +142,11 @@
   letter-spacing: -0.018em;
   line-height: 1;
 }
+/* Keep a short phrase together when it fits, while still allowing text zoom. */
+.story-lead .short-phrase {
+  display: inline-block;
+  max-width: 100%;
+}
 .story .story-note {
   margin-top: 16px;
   font-size: 14px;

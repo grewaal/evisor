@@ -52,7 +52,8 @@ def statement_html(story):
         if not focus.strip() or lead.count(focus) != 1:
             raise ValueError('Emphasize an exact phrase in the opening')
         before, match, after = lead.partition(focus)
-        opening = f'{escape(before)}<em>{escape(match)}</em>{escape(after)}'
+        short = ' class="short-phrase"' if len(match.split()) <= 2 else ''
+        opening = f'{escape(before)}<em{short}>{escape(match)}</em>{escape(after)}'
     else:
         opening = escape(lead)
     tail = ' ' + escape(rest) if rest else ''
