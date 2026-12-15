@@ -1,7 +1,7 @@
 [
   {
     "category": "Plumbing contractor",
-    "reason": "Construction trades in South Austin. A job-costing example for a contractor who buys materials by project.",
+    "reason": "A South Austin plumber who handles repairs and remodels.",
     "question": "Once the last supplier bills come in, how do you check what you actually made on a job?",
     "why": "If you handle job costing, this gives you a way to talk about labor and materials without assuming anything’s wrong.",
     "search": "Construction trades · South Austin",
@@ -10,7 +10,7 @@
   },
   {
     "category": "Neighborhood café",
-    "reason": "Food service in East Austin. Only a website is listed for this café.",
+    "reason": "An East Austin café taking orders in person and online.",
     "question": "When a deposit hits the bank, how do you match it to sales, tips and processing fees?",
     "why": "A café might receive one deposit for dozens of sales. This opens a conversation about reconciling the difference.",
     "search": "Food service · East Austin",
@@ -19,7 +19,7 @@
   },
   {
     "category": "Landscaping service",
-    "reason": "Outdoor services in South Austin. A phone number is on file, but there’s no email.",
+    "reason": "A South Austin crew offering weekly mowing and garden projects.",
     "question": "Do you track regular maintenance separately from one-off landscaping projects?",
     "why": "The same crew may do both kinds of work at different margins.",
     "search": "Outdoor services · South Austin",
@@ -28,7 +28,7 @@
   },
   {
     "category": "Dental practice",
-    "reason": "Dental practices in Northwest Austin. Three business contact methods are listed.",
+    "reason": "A Northwest Austin practice taking insurance and card payments.",
     "question": "How do you match deposits from insurers and card payments to your practice reports?",
     "why": "Use this only if you know how to reconcile payments across different sources.",
     "search": "Dental practices · Northwest Austin",
@@ -37,7 +37,7 @@
   },
   {
     "category": "Cleaning service",
-    "reason": "A service business in Southeast Austin. Use this example if you work with recurring jobs.",
+    "reason": "A Southeast Austin cleaning crew with recurring weekly jobs.",
     "question": "How do you tell when a regular job is taking longer than you priced it for?",
     "why": "This lets the owner talk about time per visit before you bring up pricing or margins.",
     "search": "Cleaning services · Southeast Austin",
@@ -46,7 +46,7 @@
   },
   {
     "category": "General contractor",
-    "reason": "A construction business in West Austin with office email and phone details.",
+    "reason": "A West Austin builder handling changes to custom home projects.",
     "question": "When a change order comes in, how do you track the extra materials and labor against the revised budget?",
     "why": "This works if you can help the owner compare actual costs with an updated estimate.",
     "search": "Construction · West Austin",

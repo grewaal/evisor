@@ -105,21 +105,29 @@ with sync_playwright() as p:
             expect(page.locator('#mobile-menu')).to_be_hidden()
             expect(page.locator('#find-title')).to_be_in_viewport()
         pins = page.locator('.pins button')
-        for idx, (methods, domain, phone) in enumerate([
-            ('EmailPhoneWebsite', 'copperbend', '0142'), ('Website', 'bluecup', None),
-            ('Phone', None, '0168'), ('EmailPhoneWebsite', 'juniperlane', '0116'),
-            ('EmailPhoneWebsite', 'brightelm', '0187'), ('EmailPhoneWebsite', 'oakframe', '0124'),
+        methods=['Phone','Email','Website','Social media']
+        for idx, (domain, email, phone) in enumerate([
+            ('copperbend','office','0142'), ('bluecup','hello','0153'),
+            ('southbend','info','0168'), ('juniperlane','frontdesk','0116'),
+            ('brightelm','hello','0187'), ('oakframe','office','0124'),
         ]):
             pins.nth(idx).click()
             expect(pins.nth(idx)).to_have_attribute('aria-pressed','true')
             expect(page.locator('#reveal')).to_have_attribute('aria-expanded','false')
-            assert page.locator('#routes').text_content() == methods
+            labels=page.locator('#routes strong')
+            assert labels.all_text_contents()==methods
+            assert page.locator('#routes').text_content()==''.join(methods)
+            assert not page.locator('#routes bdi').count()
             page.locator('#reveal').click()
             expect(page.locator('#reveal')).to_have_attribute('aria-expanded','true')
-            contacts = page.locator('#routes').inner_text()
-            assert ('@' in contacts) == ('Email' in methods)
-            assert (domain + '.example' in contacts) if domain else '.example' not in contacts
-            assert ('(512) 555-' + phone in contacts) if phone else '555-' not in contacts
+            assert labels.all_text_contents()==methods
+            values=page.locator('#routes bdi')
+            assert values.all_text_contents()==[
+                '(512) 555-'+phone, f'{email}@{domain}.example', domain+'.example', 'Presence reported'
+            ]
+            assert not page.locator('#routes a').count()
+            assert values.evaluate_all('els=>els.every(e=>e.scrollWidth<=e.clientWidth+1 && e.offsetHeight>0)')
+            expect(page.locator('#reveal')).to_be_in_viewport()
             expect(page.locator('#starter')).to_be_visible()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         page.locator('#next-example').click()
@@ -242,6 +250,8 @@ with sync_playwright() as p:
     expect(touch.locator('#position')).to_have_text('2 of 6')
     touch.locator('#reveal').tap()
     expect(touch.locator('#routes')).to_contain_text('bluecup.example')
+    expect(touch.locator('#routes bdi').last).to_have_text('Presence reported')
+    expect(touch.locator('#routes bdi').last).to_be_in_viewport()
     touch.goto(base+'/outreach/')
     touch.locator('[data-sample="1"]').tap()
     expect(touch.locator('#question')).to_contain_text('processing fees')
@@ -270,6 +280,7 @@ with sync_playwright() as p:
         assert link.get_attribute('href')=='https://my.evisor.app/register'
     assert page.locator('a[href$=".mp4"]').count()==0
     assert page.locator('video').count()==0
+    assert page.locator('#routes span').all_text_contents()==methods
     stories=json.loads((root/'tests/stories.json').read_text())
     expect(page.locator('[data-stories] .story:visible')).to_have_count(sum('home' in s['pages'] for s in stories))
     assert not page.locator('.story-nav:visible').count()
@@ -390,6 +401,8 @@ with sync_playwright() as p:
         expect(page.locator('#watch #reveal span')).to_have_text('Show sample details')
         assert page.locator('header a[href="#watch"]').count()==0
         assert 'No credit used' in page.locator('.demo-action').inner_text()
+        assert page.locator('#routes strong').all_text_contents()==methods
+        assert 'phone number, email address, website or social media presence' in page.locator('#find').text_content()
         assert page.evaluate("!document.body.innerText.includes('Playback unavailable')")
         if cfg.get('section')=='guide':
             page.locator('[data-sample="4"]').click()

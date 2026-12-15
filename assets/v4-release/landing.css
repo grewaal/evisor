@@ -1559,18 +1559,26 @@ footer {
   border-top: 1px solid var(--line);
   padding-top: 10px;
 }
+/* Fit the contact rows to the profile, including in the two-column hero. */
+.profile > [aria-live] {
+  container-type: inline-size;
+}
 #routes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 12px;
   margin: 6px 0;
+}
+@container (min-width: 420px) {
+  #routes:not(.revealed) {
+    grid-template-columns: repeat(4, max-content);
+    column-gap: 18px;
+  }
 }
 #routes span {
   display: flex;
-  gap: 5px 14px;
-  align-items: baseline;
-  font-size: 15px;
-  flex-wrap: wrap;
+  align-items: center;
+  font-size: 16px;
   overflow-wrap: anywhere;
 }
 #routes strong {
@@ -1583,11 +1591,24 @@ footer {
   height: 17px;
 }
 #routes.revealed {
-  display: grid;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
-#routes.revealed strong {
-  min-width: 96px;
+#routes.revealed span {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr);
+  gap: 0 10px;
+}
+#routes bdi {
+  min-width: 0;
+}
+@container (max-width: 390px) {
+  #routes.revealed span {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #routes bdi {
+    padding-left: 23px;
+  }
 }
 .variation {
   font-size: 13px;
@@ -1721,7 +1742,7 @@ footer {
     padding-inline: 6px;
   }
   #routes span {
-    font-size: 14px;
+    font-size: 15px;
   }
   #routes strong {
     gap: 4px;
@@ -1751,9 +1772,6 @@ footer {
   }
   .profile > .line:first-child {
     gap: 4px;
-  }
-  #routes.revealed strong {
-    min-width: 72px;
   }
 }
 body[data-intent] main > .section:first-child {
@@ -1797,9 +1815,6 @@ body[data-intent] main > .section:first-child h1 {
 }
 .demo-action > span {
   font-size: 14px;
-}
-#routes span {
-  font-size: 16px;
 }
 #reason {
   min-height: 0;
@@ -2058,12 +2073,6 @@ footer {
   }
   .hero .sample .mini svg {
     display: none;
-  }
-  #routes.revealed strong {
-    min-width: 82px;
-  }
-  #routes.revealed span {
-    column-gap: 5px;
   }
   .sample-nav {
     gap: 0;

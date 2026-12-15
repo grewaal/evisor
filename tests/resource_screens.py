@@ -99,6 +99,13 @@ if __name__ == '__main__':
                         box = p.locator(selector).bounding_box()
                         assert box and 0 <= box['y'] and box['y'] + box['height'] <= height, (slug, width, selector, box)
                     print('FIRST ACTION',width,slug,target,round(box['y'] + box['height']))
+                if slug == 'find-clients' and width in (320,360,390,1440):
+                    profile = p.locator('#watch')
+                    for state in ['preview', 'details']:
+                        if state == 'details':
+                            p.locator('#reveal').click()
+                        profile.evaluate("el=>el.scrollIntoView({block:'start'})")
+                        profile.screenshot(path=str(screens/f'contacts-{width}-{state}.jpg'),type='jpeg',quality=92)
                 if slug == 'home' and width in (320,390,1440):
                     for group in p.locator('[data-stories]').all():
                         for index in range(group.locator('.story').count()):
