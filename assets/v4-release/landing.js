@@ -167,6 +167,7 @@
       'cpc',
     ],
     utm_campaign: [
+      'home',
       'find',
       'find_clients',
       'find-clients',
@@ -309,9 +310,14 @@
     const link = e.target.closest('a[data-cta]');
     if (!link) return;
     const { cta, plan } = link.dataset;
-    const data = { cta_id: cta, plan: plan || '', billing: plan && plan !== 'free' ? billing : '' };
+    const data = {
+      cta_id: cta,
+      entry: new URL($('link[rel=canonical]').href).pathname,
+      plan: plan || '',
+      billing: plan && plan !== 'free' ? billing : '',
+    };
     track('cta_click', data);
-    if (cta === 'preview') track('preview_entry', data);
+    if (cta === 'preview' || cta === 'sample_local_preview') track('preview_entry', data);
     if (plan) {
       track(plan === 'free' ? 'registration_entry' : 'plan_selected', data);
       track('app_handoff', data);

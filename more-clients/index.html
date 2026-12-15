@@ -37,12 +37,12 @@
   <link rel="manifest" href="/assets/v4-release/site.webmanifest?v=20261215v4">
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/v4-release/landing.css?v=20261215v5">
+  <link rel="stylesheet" href="/assets/v4-release/landing.css?v=20261215v6">
   <script src="/assets/v4-release/config.js?v=20261215v4" defer></script>
-  <script src="/assets/v4-release/landing.js?v=20261215v4" defer></script>
-  <script src="/assets/v4-release/experience.js?v=20261215v5" defer></script>
+  <script src="/assets/v4-release/landing.js?v=20261215v6" defer></script>
+  <script src="/assets/v4-release/experience.js?v=20261215v6" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://evisor.app/#website","url":"https://evisor.app/","name":"Evisor","description":"Explore businesses near you, calculate a bookkeeping fee and send proposals and engagement letters for signature. Start free with masked previews. No card required.","inLanguage":"en-US","publisher":{"@id":"https://evisor.app/#organization"}},{"@type":"Organization","@id":"https://evisor.app/#organization","name":"Evisor","url":"https://evisor.app/","logo":{"@type":"ImageObject","url":"https://evisor.app/assets/v4-release/icon-512.png","width":512,"height":512}}]}</script>
-<!-- published stories --><link rel="stylesheet" href="/assets/v4-release/stories.css?v=3">
+<!-- published stories --><link rel="stylesheet" href="/assets/v4-release/stories.css?v=4">
 <!-- end stories --></head>
 <body data-intent="more-clients">
 <!-- Icon sprite: 1.5px strokes, round joins — lighter than the app's 2px Lucide so they read as print, not UI. -->
@@ -58,7 +58,6 @@
     <symbol id="i-email" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h3l2 5-2 2a15 15 0 0 0 6 6l2-2 5 2v3q0 2-2 2C11 21 3 13 3 5q0-2 2-2Z"/></symbol>
     <symbol id="i-site" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
-    <symbol id="i-social" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   </defs>
 </svg>
@@ -117,8 +116,8 @@
             <div class="line caption"><span id="where">Austin, TX · 78704</span><span class="sample-state">Free preview</span></div>
             <h2 id="business">Plumbing contractor</h2>
             <p id="reason">A South Austin plumber who handles repairs and remodels.</p>
-            <p id="route-label">Contact methods on file</p>
-            <div id="routes"><span>Phone</span><span>Email</span><span>Website</span><span>Social media</span></div>
+            <p id="route-label">On file for this business</p>
+            <div id="routes"><span>Phone</span><span>Email</span><span>Website</span><span class="social-signal">Social presence</span></div>
           </div>
           <div class="line demo-action enhanced">
             <button id="reveal" type="button" aria-expanded="false" aria-controls="routes suggested"><svg aria-hidden="true"><use href="#i-lock"/></svg><span>Show sample details</span></button>
@@ -127,6 +126,9 @@
           <div id="suggested" hidden>
             <strong>One way to start the conversation</strong>
             <p id="starter"></p>
+            <a class="btn" data-plan="free" data-cta="sample_local_preview" href="https://my.evisor.app/register">Preview businesses in my area</a>
+            <p class="preview-note">Create a free account to see which contact details are on file. No card required. After signup, open Find Clients.</p>
+            <p class="preview-note">A paid unlock reveals the business name and available details.</p>
             <a href="#fee-calculator" data-cta="sample_quote">Try a separate monthly fee example</a>
           </div>
           <p class="variation">Details vary. A listing doesn’t mean the business needs a bookkeeper.</p>
@@ -161,7 +163,7 @@
         </div>
         <div class="story-copy">
           <h3>Who do you reach out to first?</h3>
-          <p class="story-statement"><span class="story-lead">I’m quite happy doing the bookkeeping. It’s <em>finding people to do it for</em> that I’ve always found difficult.</span> What I like about Evisor is that I can sit down with a cup of coffee, look through businesses in my area and actually have an idea of who I want to reach out to.</p>
+          <p class="story-statement"><span class="story-lead">I’m quite happy doing the books. <em>Finding someone to do them for</em> has always been the hard part.</span> Now I can sit down with a coffee, look through the businesses near me on Evisor and pick out who I’d like to contact.</p>
           <p class="story-note">Written by Evisor with customer approval. <span>AI-edited portrait.</span></p>
         </div>
       </div>

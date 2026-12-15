@@ -18,6 +18,24 @@
   font-size: clamp(26px, 3vw, 38px);
   text-wrap: balance;
 }
+/* Let the longest statement size the row, including after zoom or a font swap.
+   Without the navigation script all stories stay in normal reading order. */
+.story-stack {
+  display: grid;
+  grid-column: 1/-1;
+  min-width: 0;
+  gap: 16px;
+}
+.story-stack.cycling .story {
+  grid-area: 1 / 1;
+}
+.story-stack.cycling .story[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+.story-stack.cycling .story-feature:only-child {
+  height: 100%;
+}
 .story {
   grid-column: 1/-1;
   min-width: 0;
@@ -123,6 +141,11 @@
   font-size: 1.07em;
   letter-spacing: -0.018em;
   line-height: 1;
+}
+/* Keep a short phrase together when it fits, while still allowing text zoom. */
+.story-lead .short-phrase {
+  display: inline-block;
+  max-width: 100%;
 }
 .story .story-note {
   margin-top: 16px;

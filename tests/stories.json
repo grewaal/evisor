@@ -7,12 +7,13 @@
       "pricing": "pricing"
     },
     "context": "Was that in the email or the proposal?",
-    "statement": "I used to put half the details in an email and the other half in the proposal. Then a few months later I’d be going through my sent folder trying to remember exactly what we’d agreed on. Having everything laid out in one place just makes those conversations so much easier.",
+    "statement": "I’d put half the details in the proposal and the rest in an email. Then a few months later I’d be digging through my sent folder. What did we agree on again? It’s so much easier having it all in one place.",
     "credit": "Greg Thompson",
     "portrait": "scope-01.webp",
     "disclosure": "AI-edited portrait.",
     "portraitSmall": "scope-small-01.webp",
-    "emphasis": "the other half"
+    "emphasis": "the rest in an email",
+    "leadSentences": 1
   },
   {
     "pages": {
@@ -26,7 +27,8 @@
     "portrait": "outreach-01.webp",
     "disclosure": "AI-edited portrait.",
     "portraitSmall": "outreach-small-01.webp",
-    "emphasis": "actually writing it"
+    "emphasis": "actually writing it",
+    "leadSentences": 1
   },
   {
     "pages": {
@@ -34,13 +36,14 @@
       "fee-calculator": "quote",
       "pricing": "pricing"
     },
-    "context": "What about chasing receipts?",
-    "statement": "I was pretty good at estimating how long the bookkeeping itself would take. What I kept forgetting was all the time in between… chasing receipts, following up on missing statements, answering little questions. Sitting down with the fee calculator made me rethink what I was including in my monthly price.",
+    "context": "Did you count the time spent chasing receipts?",
+    "statement": "I could estimate the bookkeeping pretty well. But the time I spent chasing receipts, asking for a missing statement, answering a quick question? That’s the bit I kept leaving out when I worked out my monthly fee. The calculator helped me catch that.",
     "credit": "Claire Andrews",
     "portrait": "monthly-fee-01.webp",
     "disclosure": "AI-edited portrait.",
     "portraitSmall": "monthly-fee-small-01.webp",
-    "emphasis": "itself"
+    "emphasis": "the bookkeeping",
+    "leadSentences": 1
   },
   {
     "pages": {
@@ -52,12 +55,12 @@
       "pricing": "pricing"
     },
     "context": "Who do you reach out to first?",
-    "statement": "I’m quite happy doing the bookkeeping. It’s finding people to do it for that I’ve always found difficult. What I like about Evisor is that I can sit down with a cup of coffee, look through businesses in my area and actually have an idea of who I want to reach out to.",
+    "statement": "I’m quite happy doing the books. Finding someone to do them for has always been the hard part. Now I can sit down with a coffee, look through the businesses near me on Evisor and pick out who I’d like to contact.",
     "credit": "Sarah Jenkins",
     "portrait": "discovery-01.webp",
     "disclosure": "AI-edited portrait.",
     "portraitSmall": "discovery-small-01.webp",
-    "emphasis": "finding people to do it for",
+    "emphasis": "Finding someone to do them for",
     "leadSentences": 2
   }
 ]
