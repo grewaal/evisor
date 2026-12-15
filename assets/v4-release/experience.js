@@ -1,72 +1,274 @@
-/* Independent V4 experience layer: isolated from core landing initialization. */
-(function(){
-'use strict';
-var d=document, reduced=matchMedia('(prefers-reduced-motion: reduce)'), $=function(s,r){return (r||d).querySelector(s)}, all=function(s,r){return Array.from((r||d).querySelectorAll(s))};
-function feature(name,fn){try{fn()}catch(e){console.error('Evisor '+name,e)}}
-function lazyFeature(name,selector,fn,external){var target=$(selector);if(!target)return;var ready=false,observer=null;function activate(){if(ready)return;ready=true;if(observer)observer.disconnect();['pointerdown','focusin','input','change','click','keydown'].forEach(function(t){d.removeEventListener(t,wake,true)});feature(name,fn);target.dataset.lazyReady='true'}function wake(e){var el=e.target;if(target.contains(el)||(external&&el.closest&&el.closest(external)))activate()}if(!('IntersectionObserver'in window)){activate();return}observer=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting}))activate()},{rootMargin:'650px 0px'});observer.observe(target);['pointerdown','focusin','input','change','click','keydown'].forEach(function(t){d.addEventListener(t,wake,true)})}
-function event(n,p){if(window.EvisorConsent && window.EvisorConsent.get()==='granted' && typeof window.gtag==='function')window.gtag('event',n,Object.assign({landing_edition:'v4_release_20261207x'},p))}
-feature('nav fallback',function(){var nav=$('[data-nav]');if(!nav)return;function update(){if(!window.__evLandingReady)nav.classList.toggle('is-scrolled',scrollY>24)};update();addEventListener('scroll',update,{passive:true})});
-feature('persona',function(){
-var root=$('[data-v4-persona]');if(!root)return;var buttons=all('[data-v4-persona-pick]',root),panels=all('[data-v4-persona-panel]',root);
-function pick(i,report){buttons.forEach(function(b,k){b.setAttribute('aria-pressed',String(k===i))});panels.forEach(function(p,k){p.hidden=k!==i;if(k===i){p.classList.remove('v4-enter');void p.offsetWidth;p.classList.add('v4-enter')}});if(report){event('v4_persona',{persona:['new','referrals','book','firm'][i]});d.dispatchEvent(new CustomEvent('evisor:persona',{detail:{index:i}}))}}
-buttons.forEach(function(b,i){b.addEventListener('click',function(){pick(i,true)})});var angle=new URLSearchParams(location.search).get('angle');var start=['new','referrals','book','firm'].indexOf(angle);pick(start<0?0:start,false);
-});
-feature('workflow',function(){
-var root=$('[data-v4-tour]');if(!root)return;
-var tabs=all('[data-v4-stage]',root),panels=all('[data-v4-panel]',root),play=$('[data-v4-play]',root),next=$('[data-v4-next]',root),i=0,timer=null,inView=false,paused=reduced.matches,inside=false,focused=false,interval=5200;
-function clear(){if(timer!==null){clearTimeout(timer);timer=null}root.classList.remove('v4-running')}
-function eligible(){return !d.documentElement.classList.contains('ev-motion-off')&&inView&&!paused&&(!inside||d.activeElement===play)&&(!focused||d.activeElement===play)&&!d.hidden&&!reduced.matches}
-function schedule(){clear();if(!eligible())return;root.classList.add('v4-running');timer=setTimeout(function(){show((i+1)%tabs.length,false)},interval)}
-function show(n,manual){i=n;clear();tabs.forEach(function(b,k){b.setAttribute('aria-pressed',String(k===i));b.classList.toggle('v4-active',k===i)});panels.forEach(function(p,k){p.hidden=k!==i;if(k===i){p.classList.remove('v4-enter');void p.offsetWidth;p.classList.add('v4-enter')}});if(manual){paused=true;event('v4_workflow_step',{step:i+1});}if(play)play.textContent=paused?'Play walkthrough':'Pause walkthrough';schedule()}
-tabs.forEach(function(b,k){b.addEventListener('click',function(){show(k,true)})});
-if(next)next.addEventListener('click',function(){show((i+1)%tabs.length,true)});
-if(play){play.hidden=reduced.matches;play.addEventListener('click',function(){paused=!paused;play.textContent=paused?'Play walkthrough':'Pause walkthrough';schedule()})}
-root.addEventListener('mouseenter',function(){inside=true;clear()});root.addEventListener('mouseleave',function(){inside=false;schedule()});
-root.addEventListener('focusin',function(){focused=true;clear()});root.addEventListener('focusout',function(e){if(!root.contains(e.relatedTarget)){focused=false;schedule()}});
-d.addEventListener('visibilitychange',schedule);
-if(reduced.addEventListener)reduced.addEventListener('change',function(){if(play)play.hidden=reduced.matches;if(reduced.matches){paused=true;if(play)play.textContent='Play walkthrough'}schedule()});
-if('IntersectionObserver' in window)new IntersectionObserver(function(e){inView=e[0].isIntersecting;schedule()},{threshold:.35}).observe(root);
-show(0,false);
-});
-feature('hero loop',function(){
-var chain=$('[data-chain]'),rail=$('[data-chain-rail]'),setting=$('[data-motion-setting]'),hero=$('.hero');if(!chain||!rail||!hero)return;
-var visible=false,focused=false,hover=false,started=false,frame=0,fee=$('[data-count]',chain),card=$('.chain-card',chain),feeMax=fee?Number(fee.dataset.count):1180,fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}),animation=null,disabled=false;
-try{disabled=localStorage.getItem('evisor_reduce_motion')==='1'}catch(e){}
-function geometry(){var w=chain.clientWidth,h=chain.clientHeight,cards=all('.chain-card',chain),groups=all('[data-flow-segment]',rail);if(!w||!h||cards.length!==3||groups.length!==2)return;var wide=matchMedia('(min-width: 900px)').matches;rail.setAttribute('viewBox','0 0 '+w+' '+h);rail.dataset.orientation=wide?'horizontal':'vertical';function point(c,exit){return wide?[c.offsetLeft+(exit?c.offsetWidth:0),c.offsetTop+c.offsetHeight*(exit?.38:.64)]:[c.offsetLeft+c.offsetWidth*(exit?.68:.32),c.offsetTop+(exit?c.offsetHeight:0)]}groups.forEach(function(g,i){var a=point(cards[i],true),b=point(cards[i+1],false),dx=b[0]-a[0],dy=b[1]-a[1],p=wide?'M'+a.join(' ')+' C'+(a[0]+dx*.65)+' '+a[1]+', '+(b[0]-dx*.65)+' '+b[1]+', '+b.join(' '):'M'+a.join(' ')+' C'+a[0]+' '+(a[1]+dy*.7)+', '+b[0]+' '+(b[1]-dy*.7)+', '+b.join(' ');all('path',g).forEach(function(el){el.setAttribute('d',p)});var nodes=$('[data-rail-nodes]',g);nodes.replaceChildren();[a,b].forEach(function(v){var n=d.createElementNS('http://www.w3.org/2000/svg','circle');n.setAttribute('cx',v[0]);n.setAttribute('cy',v[1]);n.setAttribute('r','4');nodes.appendChild(n)})})}
-var lastFrame=0;function draw(now){frame=0;if(!chain.classList.contains('hero-loop-running'))return;if(now-lastFrame<40){frame=requestAnimationFrame(draw);return}lastFrame=now;if(!animation&&card&&card.getAnimations)animation=card.getAnimations().find(function(a){return a.animationName==='hero-flow-focus-1'});if(animation&&typeof animation.currentTime==='number'&&fee){var t=(animation.currentTime%10000)/10000,k=Math.max(0,Math.min(1,(t-.24)/.15)),value=t<.24?feeMax:Math.round(feeMax*(1-Math.pow(1-k,3))/10)*10,label=fmt.format(value);if(fee.textContent!==label)fee.textContent=label}frame=requestAnimationFrame(draw)}
-function sync(){var off=reduced.matches||disabled;if(off)started=false;else if(visible)started=true;chain.classList.toggle('hero-loop',started);var play=started&&visible&&!d.hidden&&!focused&&!hover&&!off;chain.classList.toggle('hero-loop-running',play);hero.classList.toggle('hero-ambient-running',play);d.documentElement.classList.toggle('ev-motion-off',off);if(setting){setting.setAttribute('aria-pressed',String(disabled));setting.textContent=disabled?'Enable motion':'Reduce motion'}if(play&&!frame)frame=requestAnimationFrame(draw);if(!play&&frame){cancelAnimationFrame(frame);frame=0}if(off){animation=null;if(fee)fee.textContent=fmt.format(feeMax)}}
-if(setting)setting.addEventListener('click',function(){disabled=!disabled;try{localStorage.setItem('evisor_reduce_motion',disabled?'1':'0')}catch(e){}sync()});
-chain.addEventListener('focusin',function(){focused=true;sync()});chain.addEventListener('focusout',function(e){if(!chain.contains(e.relatedTarget)){focused=false;sync()}});chain.addEventListener('mouseenter',function(){hover=true;sync()});chain.addEventListener('mouseleave',function(){hover=false;sync()});
-d.addEventListener('visibilitychange',sync);if(reduced.addEventListener)reduced.addEventListener('change',sync);if('IntersectionObserver' in window)new IntersectionObserver(function(e){visible=e[0].isIntersecting;sync()},{threshold:.18}).observe(chain);else visible=true;
-var queued=false;function resize(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;geometry()})}if('ResizeObserver' in window){var ro=new ResizeObserver(resize);ro.observe(chain);all('.chain-card',chain).forEach(function(c){ro.observe(c)})}addEventListener('resize',resize,{passive:true});geometry();
-chain.addEventListener('animationiteration',function(e){if(e.animationName==='hero-flow-focus-1'){chain.dataset.cycles=String(Number(chain.dataset.cycles||0)+1)}});sync();
-});
-feature('pricing fallback',function(){var plans=$('[data-plans]');if(!plans||plans.querySelector('.plan'))return;var config=window.EVISOR_CONFIG;if(!config||!config.plans)return;var list=d.createElement('div');list.className='plans-fallback';config.plans.forEach(function(p){var item=d.createElement('p');item.textContent=p.name+' — $'+p.price.monthly+'/mo'+(p.price.monthly?' or $'+p.price.annualTotal+'/year':'')+'. '+p.features.slice(0,3).map(function(f){return f.text.replace(/<[^>]*>/g,'')}).join('; ');list.append(item)});plans.append(list)});
-lazyFeature('onboarding example','#after',function(){
-var list=$('[data-onb-list]'),bar=$('[data-onb-bar]'),count=$('[data-onb-count]'),nextText=$('[data-onb-next]'),status=$('[data-v4-onb-status]'),next=$('[data-v4-onb-next]'),reset=$('[data-v4-onb-reset]');
-if(!list||!bar||!count||!nextText||!status||!next||!reset)return;
-var rows=all('li',list),n=2,original=rows.map(function(r){return $('em',r).textContent});
-function paint(){rows.forEach(function(r,i){var done=i<n;r.classList.toggle('is-done',done);$('em',r).textContent=done?(i<2?original[i]:'Done · example'):'Still to do'});bar.style.setProperty('--w',(n/rows.length*100)+'%');count.textContent=n+' of '+rows.length+' done';nextText.textContent=n===rows.length?'Checklist complete.':('Next: '+Array.from(rows[n].childNodes).filter(function(x){return x.nodeType===3}).map(function(x){return x.textContent.trim()}).join(' '));status.textContent=n===rows.length?'All five example items are complete.':n+' of '+rows.length+' items complete. The next task is ready.';next.disabled=n===rows.length}
-next.addEventListener('click',function(){if(n<rows.length){n++;paint();event('v4_onboarding_demo',{completed:n})}});reset.addEventListener('click',function(){n=2;paint()});paint();
-});
-lazyFeature('renewal example','#after',function(){
-var range=$('[data-v4-ren-rate]'),label=$('[data-v4-ren-rate-out]'),mock=$('[data-v4-ren-mock-rate]'),out=$('[data-v4-ren-result]'),rows=all('[data-ren]');
-if(!range||!label||!mock||!out||!rows.length)return;
-function money(n){return '$'+n.toLocaleString('en-US')}
-function update(report){var rate=Number(range.value),delta=0;rows.forEach(function(row){var old=Number(row.getAttribute('data-ren')),val=Math.round(old*(1+rate/100));row.textContent=money(val)+'/mo';delta+=val-old;row.classList.remove('v4-fee-flash');if(!reduced.matches){void row.offsetWidth;row.classList.add('v4-fee-flash')}});label.textContent=rate+'%';mock.textContent=rate+'%';out.textContent=money(delta*12);range.style.setProperty('--pct',(rate/15*100)+'%');if(report)event('v4_renewal_demo',{fee_change_percent:rate})}
-range.addEventListener('input',function(){update(false)});range.addEventListener('change',function(){update(true)});update(false);
-});
-lazyFeature('practice scenario','[data-practice-lab]',function(){
-var root=$('[data-practice-lab]');if(!root)return;
-var fields=['clients','fee','new','adjust','margin'],defaults=[10,400,3,5,60],name=$('#lab-name'),input=fields.map(function(k){return $('#lab-'+k)}),money=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
-function out(sel,v){var e=$(sel,root);if(e)e.textContent=v}
-function bar(sel,v){var e=$(sel,root);if(e)e.style.width=Math.max(0,Math.min(100,v))+'%'}
-function paint(){var vals=input.map(function(e){return Number(e.value)}),n=vals[0],fee=vals[1],added=vals[2],rate=vals[3],margin=vals[4],base=n*fee*12,adj=base*rate/100,more=added*fee*12,delta=adj+more,total=base+delta,den=Math.max(1,total);out('[data-lab-name]',name.value.trim()||'Your practice');fields.forEach(function(k,i){out('[data-lab-value="'+k+'"]',i===1?money(vals[i]):i>=3?vals[i]+'%':String(vals[i]));var e=input[i];e.style.setProperty('--pct',((vals[i]-Number(e.min))/(Number(e.max)-Number(e.min))*100)+'%')});out('[data-lab-delta]','+'+money(delta));out('[data-lab-month]','+'+money(delta/12)+' per month');out('[data-lab-current]',money(base));out('[data-lab-total]',money(total));out('[data-lab-fee-delta]',money(adj));out('[data-lab-new-delta]',money(more));out('[data-lab-contribution]',money(delta*margin/100));bar('[data-lab-current-bar]',base/den*100);bar('[data-lab-base]',base/den*100);bar('[data-lab-fee-bar]',adj/den*100);bar('[data-lab-new-bar]',more/den*100)}
-input.forEach(function(e){e.addEventListener('input',paint);e.addEventListener('change',function(){event('practice_scenario_changed',{})})});name.addEventListener('input',paint);all('[data-lab-underquote]').forEach(function(link){link.addEventListener('click',function(){[10,400,0,25,60].forEach(function(v,i){input[i].value=v});paint()})});$('[data-lab-reset]',root).addEventListener('click',function(){name.value='';input.forEach(function(e,i){e.value=defaults[i]});paint()});paint();
-},'[data-lab-underquote]');
-feature('reading progress',function(){var nav=$('[data-nav] .nav-inner');if(!nav)return;var el=d.createElement('span');el.className='reading-progress';el.setAttribute('aria-hidden','true');nav.appendChild(el);var pending=false;function update(){pending=false;var max=d.documentElement.scrollHeight-innerHeight;el.style.transform='scaleX('+Math.max(0,Math.min(1,max>0?scrollY/max:0))+')'}addEventListener('scroll',function(){if(!pending){pending=true;requestAnimationFrame(update)}},{passive:true});addEventListener('resize',update);update()});
-feature('public fee calculator',function(){
-var root=$('[data-fee-lab]');if(!root)return;var a=$('#fee-hours'),b=$('#fee-rate'),c=$('#fee-buffer'),m=function(n){return '$'+Math.round(n).toLocaleString('en-US')};function update(){var h=Number(a.value),r=Number(b.value),p=Number(c.value);$('[data-fee-hours-out]',root).textContent=h;$('[data-fee-rate-out]',root).textContent=m(r);$('[data-fee-buffer-out]',root).textContent=p+'%';$('[data-fee-total]',root).textContent=m(h*r*(1+p/100));$('[data-fee-formula]',root).textContent=h+' × '+m(r)+' × '+(1+p/100).toFixed(2);}[a,b,c].forEach(function(el){el.addEventListener('input',update)});update();var copy=$('[data-fee-copy]',root),status=$('[data-fee-copy-status]',root);if(copy&&status)copy.addEventListener('click',function(){var value='Illustrative bookkeeping fee estimate: '+$('[data-fee-total]',root).textContent+'/month. '+$('[data-fee-formula]',root).textContent+'. Before taxes; adjust to actual scope.';function fallback(){status.textContent=value+' Select this text to copy.'}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(function(){status.textContent='Estimate copied. Use it as a reference in your proposal.';event('fee_estimate_copy',{})},fallback);else fallback()});
-});
-d.documentElement.setAttribute('data-v4-experience','ready');
+/* The demonstrations below are local examples. No prospect queries or document submissions. */
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const all = (s) => [...document.querySelectorAll(s)];
+  const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const track = window.EvisorTrack;
+  const write = (selector, value) => {
+    $(selector).textContent = value;
+  };
+  function select(selector, button) {
+    all(selector).forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+  }
+  const samples = [
+    [
+      'Plumbing contractor',
+      'Austin, TX · 78704',
+      'In your search area and in the construction trades you selected.',
+      'Phone, website',
+      'Example Plumbing Co.',
+      '(512) 555-0142 · plumbing.example',
+    ],
+    [
+      'Neighborhood café',
+      'Austin, TX · 78702',
+      'In your area. The listing has a website, but no phone number on file.',
+      'Website only',
+      'Example Coffee Co.',
+      'coffee.example',
+    ],
+    [
+      'Landscaping service',
+      'Austin, TX · 78745',
+      'Matches your industry. Confirm the service area before reaching out.',
+      'Phone only',
+      'Example Landscaping',
+      '(512) 555-0168',
+    ],
+  ];
+  let selected = 0,
+    opened = false;
+  function renderProfile() {
+    const [category, place, why, route, name, details] = samples[selected];
+    write('#business', opened ? name : category);
+    write('#where', place);
+    write('#reason', opened ? 'Example of a paid unlock. Verify the listing before reaching out.' : why);
+    write('#route-label', opened ? 'Sample details' : 'Listed contact methods');
+    write('#routes', opened ? details : route);
+    write('.sample-state', opened ? 'Paid unlock' : 'Free preview');
+    write('#reveal span', opened ? 'Back to free preview' : 'Show sample unlock');
+    $('#reveal use').setAttribute('href', opened ? '#i-eye' : '#i-lock');
+    $('#reveal').setAttribute('aria-pressed', String(opened));
+  }
+  all('.pins button').forEach(
+    (pin, i) =>
+      (pin.onclick = () => {
+        select('.pins button', pin);
+        selected = i;
+        opened = false;
+        renderProfile();
+        track('demo_interaction', { action: 'profile_select', sample: i });
+      }),
+  );
+  $('#reveal').onclick = () => {
+    opened = !opened;
+    renderProfile();
+    track('demo_interaction', { action: opened ? 'sample_unlock' : 'sample_reset', sample: selected });
+  };
+  const feeInputs = all('.controls input');
+  let letter = false,
+    signed = false;
+  function renderDocument() {
+    const tab = letter ? 'letter' : 'proposal';
+    select('[data-document]', $('[data-document="' + tab + '"]'));
+    write('#document-title', letter ? 'Engagement letter' : 'Monthly bookkeeping proposal');
+    write(
+      '#document-intro',
+      letter
+        ? 'We’ll provide the following services each month for the fee below.'
+        : 'For a plumbing contractor with two bank accounts and one credit card.',
+    );
+    $('#letter-note').hidden = !letter;
+    write(
+      '#sign-example',
+      letter ? (signed ? 'Reset example' : 'Try a sample signature') : 'Preview engagement letter',
+    );
+    write(
+      '#signature',
+      signed
+        ? 'Sample signature added. No real document was signed.'
+        : 'Example only. Nothing is sent or signed.',
+    );
+    $('.letter').classList.toggle('signed', signed);
+  }
+  function changeDocument(next, done = false) {
+    letter = next;
+    signed = done;
+    renderDocument();
+    track('demo_interaction', { action: signed ? 'sample_signature' : letter ? 'letter' : 'proposal' });
+  }
+  all('[data-document]').forEach((b) => (b.onclick = () => changeDocument(b.dataset.document === 'letter')));
+  $('#sign-example').onclick = () => changeDocument(true, letter && !signed);
+  if (new URLSearchParams(location.search).get('angle') === 'signing') {
+    letter = true;
+    renderDocument();
+  }
+  function estimate() {
+    const [hours, rate, buffer] = feeInputs.map((input) => Number(input.value));
+    write('[data-fee-hours-out]', hours);
+    write('[data-fee-rate-out]', money(rate));
+    write('[data-fee-buffer-out]', buffer + '%');
+    const fee = money((hours * rate * (100 + buffer)) / 100);
+    all('[data-fee-total]').forEach((el) => (el.textContent = fee));
+    write('[data-fee-formula]', hours + ' × ' + money(rate) + ' × ' + (1 + buffer / 100).toFixed(2));
+    write('[data-fee-copy-status]', '');
+    if (signed) {
+      signed = false;
+      renderDocument();
+    }
+  }
+  feeInputs.forEach((input) => {
+    input.oninput = estimate;
+    input.onchange = () => track('fee_calculator', { control: input.id });
+  });
+  estimate();
+  $('[data-fee-copy]').onclick = async () => {
+    const price = $('[data-fee-total]').textContent;
+    const copy =
+      'Estimated monthly bookkeeping fee before tax: ' +
+      price +
+      ' (' +
+      $('[data-fee-formula]').textContent +
+      '). Subject to scope review.';
+    try {
+      await navigator.clipboard.writeText(copy);
+      write('[data-fee-copy-status]', 'Estimate copied.');
+      track('fee_estimate_copy');
+    } catch {
+      write('[data-fee-copy-status]', copy + ' Select this text to copy.');
+    }
+  };
+  function slider(id, update, event) {
+    const input = $(id);
+    input.oninput = () => update(Number(input.value));
+    input.onchange = () => track(event);
+    input.oninput();
+  }
+  slider(
+    '#roi-fee',
+    (fee) => {
+      const cost = window.EVISOR_CONFIG.plans.find((p) => p.key === 'practice').price.annualTotal;
+      const revenue = fee * 12;
+      write('#roi-value', money(fee));
+      write(
+        '#roi-out',
+        money(revenue) +
+          ' in annual revenue would leave ' +
+          money(revenue * 0.6) +
+          ' in contribution before the ' +
+          money(cost) +
+          ' annual Growth subscription, or ' +
+          money(revenue * 0.6 - cost) +
+          ' after it.',
+      );
+    },
+    'roi_calculator',
+  );
+  slider(
+    '#v4-ren-rate',
+    (rate) => {
+      write('#raise', rate + '%');
+      write(
+        '#review',
+        'Proposed monthly fees of ' +
+          money(480 * (1 + rate / 100)) +
+          ' and ' +
+          money(640 * (1 + rate / 100)) +
+          '. If both agree for 12 months, annual revenue rises by ' +
+          money(((1120 * rate) / 100) * 12) +
+          ' before costs. Fees shown rounded to whole dollars.',
+      );
+    },
+    'renewal_example',
+  );
+  const list = all('#checklist li');
+  function progress(n) {
+    list.forEach((li, i) => li.classList.toggle('done', i < n));
+    write(
+      '#progress',
+      n +
+        ' of ' +
+        list.length +
+        ' complete. ' +
+        (n < list.length ? 'Next up — ' + list[n].textContent : 'All items complete.'),
+    );
+    $('#complete').disabled = n === list.length;
+  }
+  progress(2);
+  $('#complete').onclick = () => {
+    progress(all('#checklist .done').length + 1);
+    track('demo_interaction', { action: 'onboarding' });
+  };
+  $('#restart').onclick = () => progress(2);
+  all('[data-brand]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        select('[data-brand]', b);
+        $('#brand-sample').className = b.dataset.brand;
+      }),
+  );
+  const options = all('[data-v4-persona-pick]');
+  const pick = (i) => {
+    select('[data-v4-persona-pick]', options[i]);
+    all('[data-persona]').forEach((el, k) => (el.hidden = k !== i));
+  };
+  options.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        pick(i);
+        track('v4_persona', { choice: i });
+      }),
+  );
+  pick(
+    Math.max(
+      0,
+      ['new', 'referrals', 'book', 'firm'].indexOf(new URLSearchParams(location.search).get('angle')),
+    ),
+  );
+  const sliders = all('#practice input[type=range]');
+  function scenario() {
+    const [count, fee, added, rate, margin] = sliders.map((input, i) => {
+      const value = Number(input.value);
+      write('output[for="' + input.id + '"]', i === 1 ? money(value) : i > 2 ? value + '%' : value);
+      return value;
+    });
+    const before = count * fee * 12,
+      increase = (before * rate) / 100,
+      extra = added * fee * 12;
+    const delta = increase + extra;
+    write('#practice-name', $('#lab-name').value.trim() || 'Your practice');
+    write('[data-lab-delta]', '+' + money(delta));
+    write(
+      '#scenario',
+      'From ' +
+        money(before) +
+        ' to ' +
+        money(before + delta) +
+        ' a year. ' +
+        money(increase) +
+        ' from fee changes and ' +
+        money(extra) +
+        ' from new clients. That’s ' +
+        money(delta / 12) +
+        ' more revenue a month and ' +
+        money((delta * margin) / 100) +
+        ' more contribution a year.',
+    );
+  }
+  sliders.forEach((input) => {
+    input.oninput = scenario;
+    input.onchange = () => track('practice_scenario_changed');
+  });
+  $('#lab-name').oninput = scenario;
+  $('[data-lab-underquote]').onclick = () => {
+    [10, 400, 0, 25, 60].forEach((v, i) => (sliders[i].value = v));
+    scenario();
+  };
+  $('[data-lab-reset]').onclick = () => {
+    sliders.forEach((input) => (input.value = input.defaultValue));
+    $('#lab-name').value = '';
+    scenario();
+  };
+  scenario();
 })();

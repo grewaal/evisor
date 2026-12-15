@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220">
+  <!-- Schematic streets for the example selector. No geographic data. -->
+  <defs>
+    <pattern id="street" width="136" height="86" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+      <rect width="136" height="86" fill="#e7ecf2"/>
+      <path d="M0 0H136V86H0ZM0 43H136M68 0V86" stroke="#fff" stroke-width="5" fill="none"/>
+      <path d="M9 10h22v12H9zM38 7h21v29H48V18H38zM77 7h13v24H77zM97 14h32v18H97zM6 51h16v21H6zM28 53h32v25H44V65H28zM80 50h42v27H95V66H80z" fill="#dce3ec"/>
+    </pattern>
+    <pattern id="block" width="85" height="60" patternTransform="rotate(27)" patternUnits="userSpaceOnUse">
+      <rect width="85" height="60" fill="#e4ebf1"/><path d="M0 0H85V60H0Z" stroke="#fff" stroke-width="6" fill="none"/>
+      <path d="M8 7h27v40H17V19H8zM45 8h29v19H45zM53 34h17v17H53z" fill="#d9e2e9"/>
+    </pattern>
+    <path id="highways" d="M-10 202 257 116Q314 97 360 115L651 262M235-30l77 266M448-30 322 218"/>
+  </defs>
+  <rect width="640" height="220" fill="url(#street)"/>
+  <path d="M318 242 448-30H660v300Z" fill="url(#block)"/>
+  <g fill="#c3dfd4">
+    <path d="m-10 84 78-25 23 61-101 34zM197 176l67-21 22 67h-72zM266 8l30-11h64l-15 44-64 20zM485 82l68 34-26 50-68-33zM589 12l50 25v44l-72-28z"/>
+  </g>
+  <path d="M101 239C179 198 143 128 173 103S230 92 221-12M520 244C507 136 430 160 450 88S546 25 556-36" fill="none" stroke="#aecfe7" stroke-width="19"/>
+  <path d="M434-20C399 55 326 22 328 93s75 70 103 149M-20 97 295-5M43 0l80 245M-3 203l629-204" fill="none" stroke="#fff" stroke-width="6"/>
+  <use href="#highways" fill="none" stroke="#d5deea" stroke-width="14"/>
+  <use href="#highways" fill="none" stroke="white" stroke-width="11"/>
+  <use href="#highways" fill="none" stroke="#e3e9f0" stroke-width="1.5"/>
+</svg>
