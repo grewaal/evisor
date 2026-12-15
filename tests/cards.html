@@ -16,6 +16,7 @@ p{position:absolute;bottom:60px;color:var(--accent);font-weight:630;letter-spaci
 .ledger{position:absolute;inset:0;pointer-events:none;width:1200px;height:630px;fill:none;stroke:var(--rule);stroke-width:2}
 .mark{position:absolute;left:68px;top:227px;width:176px;height:176px;fill:none;color:var(--accent);stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .right{left:auto;right:68px}
+body.math p{white-space:pre;text-align:center;font-size:33px;line-height:1.1;bottom:38px}
 </style>
 <header><img src="/assets/v4-release/favicon.svg" alt="">Evisor</header>
 <h1></h1>
@@ -43,6 +44,7 @@ p{position:absolute;bottom:60px;color:var(--accent);font-weight:630;letter-spaci
  calendar:'M9 14H55V54H9ZM20 8V20M44 8V20M9 26H55M19 36H24M30 36H35M41 36H46M19 45H24M30 45H35'
  };
  const [theme,left,right]=ink[art];document.body.className=theme;
+ if(art==='math')document.body.classList.add('math');
  const h=document.querySelector('h1');h.textContent=headline;
  h.classList.toggle('long',headline.includes('\n')&&headline.split('\n').length===3);
  document.querySelector('p').textContent=detail;

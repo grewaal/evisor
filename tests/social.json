@@ -30,8 +30,8 @@
     "art": "map"
   },
   "fee-calculator": {
-    "headline": "$480\na month",
-    "detail": "8 hours × $50 + 20% buffer",
+    "headline": "What would\nyou charge?",
+    "detail": "Try the free bookkeeping\nfee calculator.",
     "art": "math"
   },
   "proposals": {
