@@ -127,7 +127,9 @@ with sync_playwright() as p:
             ]
             assert not page.locator('#routes a').count()
             assert values.evaluate_all('els=>els.every(e=>e.scrollWidth<=e.clientWidth+1 && e.offsetHeight>0)')
-            expect(page.locator('#reveal')).to_be_in_viewport()
+            # The toggle and the last field must remain visible without another scroll.
+            expect(page.locator('#reveal'), f'{engine} {width}px sample {idx+1}').to_be_in_viewport()
+            expect(values.last).to_be_in_viewport()
             expect(page.locator('#starter')).to_be_visible()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         page.locator('#next-example').click()

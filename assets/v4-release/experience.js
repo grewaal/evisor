@@ -169,15 +169,24 @@
   $('#reveal').onclick = () => {
     opened = !opened;
     renderProfile();
-    // If the new rows pushed the toggle offscreen, keep the contact details in view.
+    // Measure after the browser has anchored the expanded card. A pin selection
+    // can leave its first rows above the sticky header on a narrow screen.
     if (opened) {
-      const toggle = $('#reveal');
-      const bottom = toggle.getBoundingClientRect().bottom;
-      const top = $('#watch').getBoundingClientRect().top;
-      if (bottom > window.innerHeight) {
-        const fits = bottom - top + $('.nav').offsetHeight + 14 <= window.innerHeight;
-        (fits ? $('#watch') : toggle).scrollIntoView({ block: fits ? 'start' : 'nearest' });
-      }
+      requestAnimationFrame(() => {
+        if (!opened) return;
+        const rows = $('#routes');
+        const toggle = $('#reveal');
+        const top = rows.getBoundingClientRect().top;
+        const bottom = toggle.getBoundingClientRect().bottom;
+        const header = $('.nav').getBoundingClientRect().bottom;
+        if (top < header || bottom > window.innerHeight) {
+          if (bottom - top + header + 14 <= window.innerHeight) {
+            rows.scrollIntoView({ block: 'center' });
+          } else {
+            toggle.scrollIntoView({ block: 'nearest' });
+          }
+        }
+      });
     }
     track('demo_interaction', { action: opened ? 'sample_unlock' : 'sample_reset', sample: selected });
   };
