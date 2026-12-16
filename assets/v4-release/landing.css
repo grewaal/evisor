@@ -2232,3 +2232,103 @@ footer {
     font-size: 16px;
   }
 }
+
+/* The sample note stays optional and below each page's primary task. */
+.email-example {
+  margin-top: 12px;
+  border-block: 1px solid var(--line);
+  text-align: left;
+}
+.email-example + .compare-opening {
+  margin-top: 0;
+  border-top: none;
+}
+.email-example summary {
+  font-size: 16px;
+  color: var(--blue);
+  padding: 11px 0;
+  min-height: 48px;
+}
+.email-example label {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--green);
+}
+#email-help, #email-memory {
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 6px 0 10px;
+}
+#email-draft {
+  resize: vertical;
+  font-size: 16px;
+  line-height: 1.48;
+  color: var(--ink);
+  min-height: 170px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 14px;
+  border-color: #7789a3;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px #162a4a06;
+}
+.email-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 12px 0;
+}
+#email-status {
+  font-size: 15px;
+  color: var(--green);
+}
+#email-memory {
+  margin-bottom: 0;
+}
+#suggested {
+  border-left: 3px solid #488477;
+  background: #f2f8f7;
+}
+#suggested > strong {
+  color: var(--green);
+  font-size: 15px;
+}
+#suggested #starter {
+  color: var(--ink);
+  font-size: clamp(18px, 1.36vw, 21px);
+  letter-spacing: -.018em;
+  line-height: 1.36;
+  font-weight: 560;
+  margin: 7px 0 9px;
+}
+#hours-impact {
+  color: var(--green);
+  font-weight: 600;
+}
+@media (max-width: 800px) {
+  body:not([data-intent]) .hero .split {
+    gap: 20px;
+  }
+  .hero .sample .profile .demo-action {
+    margin-top: 11px;
+    gap: 4px;
+  }
+  .hero .sample .profile .demo-action > span {
+    font-size: 14px;
+  }
+  .hero .intro, .guide-next, .hero .note {
+    text-wrap: pretty;
+  }
+  .hero #suggested {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  body[data-intent='more-clients'] .guide-picker button {
+    padding-inline: clamp(6px, 2.1vw, 10px);
+    font-size: 15px;
+  }
+}

@@ -66,8 +66,64 @@
   let selected = 0,
     opened = false;
   const pins = all('.pins button');
+  // Keep edits per example in this page only. No form, storage, analytics or network.
+  const editor = $('#email-example');
+  const draft = $('#email-draft');
+  const copyEmail = $('#copy-email');
+  const drafts = new Map();
+  let draftVersion = 0;
+  // Expand examples when the disclosure opens. Cap long pasted drafts.
+  function fitEmail() {
+    if (!editor.open || !draft.clientWidth) return;
+    draft.style.height = 'auto';
+    const border = draft.offsetHeight - draft.clientHeight;
+    draft.style.height = Math.min(640, draft.scrollHeight + border + 2) + 'px';
+  }
+  function prepareEmail(sample) {
+    if (!editor || !draft || !copyEmail) return;
+    const template = [
+      'Subject: ' + sample.subject,
+      'Hi [name],',
+      sample.lead + ' ' + sample.benefit,
+      sample.question,
+      '[Your name]',
+    ].join('\n\n');
+    draftVersion++;
+    draft.value = drafts.get(selected) ?? template;
+    copyEmail.disabled = !draft.value.trim();
+    write('#email-label', 'Edit the email · ' + sample.category);
+    write('#email-status', '');
+    if (editor.closest('#suggested') && !opened) editor.open = false;
+    if (editor.open) fitEmail();
+  }
+  if (editor && draft && copyEmail) {
+    editor.addEventListener('toggle', fitEmail);
+    window.addEventListener('resize', fitEmail);
+    document.fonts?.ready.then(fitEmail);
+    draft.oninput = () => {
+      draftVersion++;
+      drafts.set(selected, draft.value);
+      fitEmail();
+      copyEmail.disabled = !draft.value.trim();
+      write('#email-status', '');
+    };
+    copyEmail.onclick = async () => {
+      const version = ++draftVersion;
+      try {
+        await navigator.clipboard.writeText(draft.value);
+        if (version === draftVersion) write('#email-status', 'Email copied.');
+      } catch {
+        if (version !== draftVersion || !editor.open) return;
+        draft.focus();
+        draft.select();
+        draft.setSelectionRange(0, draft.value.length);
+        write('#email-status', 'Use Copy on the selected text.');
+      }
+    };
+  }
   function renderProfile() {
     const sample = samples[selected];
+    prepareEmail(sample);
     const methods = [
       ['Phone', 'phone', sample.phone && '(512) 555-' + sample.phone],
       ['Email', 'email', sample.email && sample.site && sample.email + '@' + sample.site],
@@ -193,31 +249,44 @@
   pins.forEach((button, i) => (button.onclick = () => chooseProfile(i)));
   $('#prev-example').onclick = () => chooseProfile(selected - 1);
   $('#next-example').onclick = () => chooseProfile(selected + 1);
+  // Keep the sample and next action together when they fit. On a short
+  // screen, protect the contact fields and the keyboard-operated toggle.
+  function alignSample() {
+    if (!opened) return;
+    const rows = $('#routes');
+    const toggle = $('#reveal');
+    const top = rows.getBoundingClientRect().top;
+    const bottom = toggle.getBoundingClientRect().bottom;
+    const header = $('.nav').getBoundingClientRect().bottom;
+    const next = $('#suggested .btn').getBoundingClientRect().bottom;
+    const height = window.innerHeight;
+    if (next - top + header + 24 <= height) {
+      if (top < header + 8) window.scrollBy(0, Math.floor(top - header - 8));
+      else if (next > height - 12) window.scrollBy(0, Math.ceil(next - height + 12));
+    } else if (top < header || bottom > height) {
+      if (bottom - top + header + 14 <= height) rows.scrollIntoView({ block: 'center' });
+      else toggle.scrollIntoView({ block: 'nearest' });
+    }
+  }
   $('#reveal').onclick = () => {
     opened = !opened;
     renderProfile();
     saveExample();
-    // Measure after the browser has anchored the expanded card. A pin selection
-    // can leave its first rows above the sticky header on a narrow screen.
-    if (opened) {
-      requestAnimationFrame(() => {
-        if (!opened) return;
-        const rows = $('#routes');
-        const toggle = $('#reveal');
-        const top = rows.getBoundingClientRect().top;
-        const bottom = toggle.getBoundingClientRect().bottom;
-        const header = $('.nav').getBoundingClientRect().bottom;
-        if (top < header || bottom > window.innerHeight) {
-          if (bottom - top + header + 14 <= window.innerHeight) {
-            rows.scrollIntoView({ block: 'center' });
-          } else {
-            toggle.scrollIntoView({ block: 'nearest' });
-          }
-        }
-      });
-    }
+    if (opened) requestAnimationFrame(alignSample);
     track('demo_interaction', { action: opened ? 'sample_unlock' : 'sample_reset', sample: selected });
   };
+  // Let guide links and old campaign anchors keep their own navigation.
+  const demoLink = $('.hero-copy:not(.guide) [data-cta="hero_more"][href="#example"]');
+  if (demoLink) demoLink.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (location.hash !== '#example') {
+      window.addEventListener('hashchange', () => {
+        if (location.hash === '#example') requestAnimationFrame(alignSample);
+      }, { once: true });
+    }
+    if (!opened) $('#reveal').click();
+    else requestAnimationFrame(alignSample);
+  });
   renderProfile();
   restoreExample();
   // A fragment link can create a fresh entry without a document load.
@@ -304,11 +373,13 @@
     write(
       '#hours-impact',
       extra
-        ? 'With ' +
+        ? 'Add ' +
             extra +
             ' more hour' +
             (extra === 1 ? '' : 's') +
-            ' a month, the estimate would be ' +
+            ' a month and the estimate rises by ' +
+            money(Math.round(((hours + extra) * rate * (100 + buffer)) / 100) - Math.round((hours * rate * (100 + buffer)) / 100)) +
+            ' to ' +
             money(((hours + extra) * rate * (100 + buffer)) / 100) +
             '.'
         : 'This example covers up to 40 hours a month.',
