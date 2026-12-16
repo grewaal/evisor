@@ -82,12 +82,10 @@ def story_html(root, story):
             variants = f' srcset="{small} 192w, {photo} 384w" sizes="(max-width: 740px) 64px, 88px"'
         portrait = f'<span class="story-portrait"><img loading="lazy" decoding="async" fetchpriority="low"{variants} src="{photo}" width="192" height="256" alt=""></span>'
     disclosure = escape(story['disclosure'])
-    if disclosure:
-        disclosure = f'<span>{disclosure}</span>'
+    note = f'\n          <p class="story-note">{disclosure}</p>' if disclosure else ''
     # Reserve quotation marks for a customer's own words.
     if 'statement' in story:
         passage = statement_html(story)
-        disclosure = ('Written by Evisor with customer approval. ' + disclosure).strip()
     else:
         passage = f'<blockquote>“{escape(story["quote"])}”</blockquote>'
     more = ''
@@ -122,8 +120,7 @@ def story_html(root, story):
         </div>
         <div class="story-copy">
           <h3>{escape(story['context'])}</h3>
-          {passage}
-          <p class="story-note">{disclosure}</p>
+          {passage}{note}
         </div>
       </div>
 {more}
