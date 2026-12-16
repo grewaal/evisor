@@ -250,6 +250,48 @@ with sync_playwright() as p:
         assert not errors,errors
         page.close()
         print(f'PASS {engine} {width}x{height} {motion}',flush=True)
+    # Local email examples must stay separate for each industry and work in limited webviews.
+    email_page=browser.new_page(viewport={'width':320,'height':720})
+    email_page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base+'/') else route.abort())
+    email_page.set_default_timeout(6000)
+    for path in ('/', '/first-client/', '/outreach/'):
+        email_page.goto(base+path)
+        editor=email_page.locator('#email-draft')
+        summary=email_page.locator('#email-example summary')
+        copy=email_page.locator('#copy-email')
+        assert editor.count()==1 and not editor.is_visible()
+        if path=='/':
+            email_page.locator('#reveal').click()
+        summary.press('Enter')
+        expect(editor).to_be_visible()
+        expect(email_page.locator('#hours-impact')).to_contain_text('$120')
+        expect(email_page.locator('#hours-impact')).to_contain_text('$600')
+        email_page.evaluate("""Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(Error())},configurable:true})""")
+        editor.fill('Draft for this plumber only')
+        copy.click()
+        expect(email_page.locator('#email-status')).to_contain_text('selected text')
+        assert editor.evaluate('e=>e.selectionStart===0 && e.selectionEnd===e.value.length')
+        for i in range(1,7):
+            email_page.locator('#next-example').click()
+            if path=='/':
+                email_page.locator('#reveal').click()
+                summary.click()
+            expect(editor).to_be_visible()
+            if i==6:
+                assert editor.input_value()=='Draft for this plumber only'
+                break
+            assert editor.input_value().startswith('Subject: ')
+            assert email_page.locator('#starter').text_content().strip('“”') in editor.input_value()
+            assert email_page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        email_page.evaluate("""Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.emailCopy=value}},configurable:true})""")
+        copy.click()
+        expect(email_page.locator('#email-status')).to_have_text('Email copied.')
+        assert email_page.evaluate('window.emailCopy')=='Draft for this plumber only'
+        assert email_page.evaluate("""!JSON.stringify([history.state,localStorage,sessionStorage,window.dataLayer]).includes('Draft for this plumber only')""")
+        editor.fill('')
+        expect(copy).to_be_disabled()
+    email_page.close()
+    print(f'PASS {engine} per-business drafts, mobile width, copy, fallback and fee impact',flush=True)
     # iPhone-style touch context, not just a narrow desktop viewport.
     device=dict(p.devices['iPhone 13'])
     device.pop('default_browser_type',None)

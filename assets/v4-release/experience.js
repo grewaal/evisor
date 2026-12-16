@@ -66,8 +66,52 @@
   let selected = 0,
     opened = false;
   const pins = all('.pins button');
+  // Keep edits per example in this page only. No form, storage, analytics or network.
+  const editor = $('#email-example');
+  const draft = $('#email-draft');
+  const copyEmail = $('#copy-email');
+  const drafts = new Map();
+  let draftVersion = 0;
+  function prepareEmail(sample) {
+    if (!editor || !draft || !copyEmail) return;
+    const template = [
+      'Subject: ' + sample.subject,
+      'Hi [name],',
+      sample.lead + ' ' + sample.benefit,
+      sample.question,
+      '[Your name]',
+    ].join('\n\n');
+    draftVersion++;
+    draft.value = drafts.get(selected) ?? template;
+    copyEmail.disabled = !draft.value.trim();
+    write('#email-label', 'Edit the email · ' + sample.category);
+    write('#email-status', '');
+    if (editor.closest('#suggested') && !opened) editor.open = false;
+  }
+  if (draft && copyEmail) {
+    draft.oninput = () => {
+      draftVersion++;
+      drafts.set(selected, draft.value);
+      copyEmail.disabled = !draft.value.trim();
+      write('#email-status', '');
+    };
+    copyEmail.onclick = async () => {
+      const version = ++draftVersion;
+      try {
+        await navigator.clipboard.writeText(draft.value);
+        if (version === draftVersion) write('#email-status', 'Email copied.');
+      } catch {
+        if (version !== draftVersion || !editor.open) return;
+        draft.focus();
+        draft.select();
+        draft.setSelectionRange(0, draft.value.length);
+        write('#email-status', 'Use Copy on the selected text.');
+      }
+    };
+  }
   function renderProfile() {
     const sample = samples[selected];
+    prepareEmail(sample);
     const methods = [
       ['Phone', 'phone', sample.phone && '(512) 555-' + sample.phone],
       ['Email', 'email', sample.email && sample.site && sample.email + '@' + sample.site],
@@ -304,11 +348,13 @@
     write(
       '#hours-impact',
       extra
-        ? 'With ' +
+        ? 'Add ' +
             extra +
             ' more hour' +
             (extra === 1 ? '' : 's') +
-            ' a month, the estimate would be ' +
+            ' a month and the estimate rises by ' +
+            money(Math.round(((hours + extra) * rate * (100 + buffer)) / 100) - Math.round((hours * rate * (100 + buffer)) / 100)) +
+            ' to ' +
             money(((hours + extra) * rate * (100 + buffer)) / 100) +
             '.'
         : 'This example covers up to 40 hours a month.',

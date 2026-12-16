@@ -1,24 +1,24 @@
 {
   "home": {
     "title": "Evisor for independent bookkeepers",
-    "description": "Preview local businesses, price a month of bookkeeping and put the work in writing with a proposal and engagement letter.",
+    "description": "Find businesses by industry and ZIP code. Try a sample email, estimate a monthly fee and see how it looks in a proposal.",
     "alt": "You know the books. Find your next client. Evisor for bookkeepers."
   },
   "first-client": {
     "title": "A first bookkeeping outreach example | Evisor",
-    "description": "Pick a trade you know and see one useful question you could ask a business in that industry.",
+    "description": "Choose a business you understand. See what to look for and edit a first email to a contractor, café or cleaning company.",
     "alt": "Who would you email first? Start with a trade you know.",
     "section": "guide",
     "label": "Finding your first client",
-    "heading": "Which business would you approach first?",
-    "intro": "Pick a trade you know. Check the services on one business’s website before you write.",
+    "heading": "Who would you email first?",
+    "intro": "You can reconcile a bank account. But which owner would you email first, and what would you say?",
     "prompt": "Which industry do you know?",
     "choices": [
       "Contractors",
       "Cafés",
       "Cleaning"
     ],
-    "next": "Try the same search in your area. Free shows masked previews without a credit card."
+    "next": "Try the same search near you. Free previews show which contact methods are listed. Names and details require a paid unlock."
   },
   "more-clients": {
     "title": "How to find another client like your best one | Evisor",
@@ -26,38 +26,38 @@
     "alt": "Between referrals? Use a past client’s industry or area to guide your next search.",
     "section": "guide",
     "label": "Building on referrals",
-    "heading": "Who else could you help like your last client?",
-    "intro": "Their tax preparer made the introduction. You’d happily work with another client like them. Where would you look?",
-    "prompt": "What made the work click?",
+    "heading": "Want another client like your best one?",
+    "intro": "You’ve got room for one more client, but you can’t schedule the next referral. Start with the work you’d do again.",
+    "prompt": "What made that client a good fit?",
     "choices": [
       "Job costs",
       "Local visits",
       "Recurring jobs"
     ],
-    "next": "Start free to try your own search in Find Clients. You can review masked results without a card."
+    "next": "Search your area for a similar business. Preview contact options for free before paying for details."
   },
   "outreach": {
     "title": "Bookkeeping email openers by industry | Evisor",
-    "description": "Compare opening questions for a contractor, a café and a cleaning company, then adapt one for your next email.",
+    "description": "See how a bookkeeper might start a conversation with a contractor, café or cleaning company. Edit and copy an example without signing up.",
     "alt": "What would you ask a contractor? Three industry-specific email examples.",
     "section": "guide",
     "label": "Bookkeeping outreach",
     "heading": "What would you ask the owner?",
-    "intro": "You type “I offer bookkeeping services” and stop. Would that line work for both a plumber and a café? Start with a question about their work.",
+    "intro": "You type “I offer bookkeeping services” and stop. Pick a business and try an email that gives the owner something specific to answer.",
     "prompt": "Choose a business",
     "choices": [
       "Contractor",
       "Café",
       "Cleaning"
     ],
-    "next": "Have a list already? Use the question with a business you know. Check that it fits before sending."
+    "next": "Already have a list? Adapt the email for one owner. Still looking? Preview businesses in your area for free."
   },
   "find-clients": {
-    "title": "See what a business profile includes | Evisor",
-    "description": "Check for a phone number, email, website and social media presence. Compare a free business preview with a sample paid unlock.",
+    "title": "Preview a business before you pay | Evisor",
+    "description": "Check which contact methods are on file for free. Try a sample unlock and edit a first email before creating an account.",
     "alt": "Email, phone or website? A business preview lists the contact methods on file.",
-    "hero": "What does one unlock show?",
-    "intro": "Free shows which contact methods are on file. Try a sample unlock to see the business name and available details."
+    "hero": "Who could you contact nearby?",
+    "intro": "See which businesses list an email, phone or website. Try a sample to see what a paid unlock reveals."
   },
   "coverage": {
     "title": "US coverage for bookkeeping prospect searches | Evisor",
@@ -90,7 +90,7 @@
   },
   "pricing": {
     "title": "Compare Evisor plans and monthly limits",
-    "description": "Compare Free with Essentials, Growth and Firm by active clients, document sends, business unlocks and billing period.",
+    "description": "See what you can do for free, how paid business unlocks work and what each plan costs monthly or annually.",
     "alt": "What’s included on Free? Three active clients and three document sends a month.",
     "section": "pricing",
     "heading": "When is a paid plan worth it?"

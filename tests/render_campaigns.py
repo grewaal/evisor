@@ -24,6 +24,13 @@ GUIDES = json.loads((ROOT / 'tests/guides.json').read_text())
 
 
 def render_guide(html, slug, config):
+    # Give the two writing guides their email editor next to the question.
+    editor = ''
+    if slug in ('outreach', 'first-client'):
+        start = html.index('            <details class="email-example')
+        end = html.index('</details>', start) + len('</details>')
+        editor = html[start:end]
+        html = html[:start] + html[end:]
     referral = slug == 'more-clients'
     first = GUIDES[0]
     buttons = ' '.join(
@@ -44,7 +51,7 @@ def render_guide(html, slug, config):
                    '<p id="other-question">' + escape(GUIDES[1]['question']) + '</p>'
                    '<p>If the two questions are interchangeable, try naming a task the business actually does.</p></details>')
     content = Template((ROOT/'tests/guide.html').read_text()).substitute(
-        **fields, buttons=buttons, copy=copy, compare=compare, answer=answer,
+        **fields, buttons=buttons, copy=copy, compare=editor + compare, answer=answer,
         context='Search example' if referral else escape(first['category']))
     start = html.index('      <div class="hero-copy">')
     end = html.index('      <div class="sample"', start)
@@ -86,8 +93,8 @@ def render(html, slug, config):
     if slug == 'find-clients':
         html = sub(html, '<h1 .*?</h1>', '<h1 id="hero-title" data-hero-h1>' + escape(config['hero']) + '</h1>')
         html = sub(html, '<p class="intro">.*?</p>', '<p class="intro">' + escape(config['intro']) + '</p>')
-        html = sub(html, '<p class="note">Free shows.*?</p>',
-                   '<p class="note">Start free to check masked previews in your area. A business inbox may be shared.</p>')
+        html = sub(html, '<p class="note">.*?</p>',
+                   '<p class="note">Free shows which contact methods are listed. A paid unlock reveals the name and available details.</p>')
         return html.replace('For US bookkeepers', 'Business contact details', 1)
 
     # Start on the actual tool. Move the complete section to keep all IDs and CTAs.
@@ -101,9 +108,9 @@ def render(html, slug, config):
                f'<h1 id="{section}-title">{escape(config["heading"])}</h1>')
     if slug == 'coverage':
         tool = sub(tool, '<p>You sit down.*?</p>\n.*?<p>Start with work.*?</p>',
-                   '<p>Check state coverage here. Then use your free account to see which trades and ZIP codes match your practice.</p>')
+                   '<p>Check your state here. For a local search, open Find Clients in a free account and choose your ZIP code and industry.</p>')
     if slug == 'engagement-letters':
-        tool = sub(tool, '<p>You quoted for .*?</p>', '<p>Set dates on both sides. Here the client supplies statements by the 5th, and the bookkeeper delivers reports by the 15th if the records arrive on time.</p>')
+        tool = sub(tool, '<p>You quoted for .*?</p>', '<p>Your client sends the bank statements on the 12th. Are reports still due on the 15th? This example makes the deadline depend on receiving records by the 5th.</p>')
         tool = sub(tool, '<p>Try changing the scope.*?</p>', '<p>Try the sample signature here. To send a real letter, enter the terms in your free account.</p>')
         tool = tool.replace('Preview engagement letter</button>', 'Try a sample signature</button>')
         tool = tool.replace('class="scope-choice enhanced"', 'class="scope-choice enhanced" hidden')
