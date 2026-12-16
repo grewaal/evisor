@@ -72,6 +72,13 @@
   const copyEmail = $('#copy-email');
   const drafts = new Map();
   let draftVersion = 0;
+  // Expand examples when the disclosure opens. Cap long pasted drafts.
+  function fitEmail() {
+    if (!editor.open || !draft.clientWidth) return;
+    draft.style.height = 'auto';
+    const border = draft.offsetHeight - draft.clientHeight;
+    draft.style.height = Math.min(640, draft.scrollHeight + border + 2) + 'px';
+  }
   function prepareEmail(sample) {
     if (!editor || !draft || !copyEmail) return;
     const template = [
@@ -87,11 +94,16 @@
     write('#email-label', 'Edit the email · ' + sample.category);
     write('#email-status', '');
     if (editor.closest('#suggested') && !opened) editor.open = false;
+    if (editor.open) fitEmail();
   }
-  if (draft && copyEmail) {
+  if (editor && draft && copyEmail) {
+    editor.addEventListener('toggle', fitEmail);
+    window.addEventListener('resize', fitEmail);
+    document.fonts?.ready.then(fitEmail);
     draft.oninput = () => {
       draftVersion++;
       drafts.set(selected, draft.value);
+      fitEmail();
       copyEmail.disabled = !draft.value.trim();
       write('#email-status', '');
     };

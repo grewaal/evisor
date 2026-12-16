@@ -264,6 +264,7 @@ with sync_playwright() as p:
             email_page.locator('#reveal').click()
         summary.press('Enter')
         expect(editor).to_be_visible()
+        email_page.wait_for_function("()=>{const t=document.querySelector('#email-draft');return t.scrollHeight<=t.clientHeight+1}")
         expect(email_page.locator('#hours-impact')).to_contain_text('$120')
         expect(email_page.locator('#hours-impact')).to_contain_text('$600')
         email_page.evaluate("""Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(Error())},configurable:true})""")
@@ -280,6 +281,7 @@ with sync_playwright() as p:
             if i==6:
                 assert editor.input_value()=='Draft for this plumber only'
                 break
+            email_page.wait_for_function("()=>{const t=document.querySelector('#email-draft');return t.scrollHeight<=t.clientHeight+1}")
             assert editor.input_value().startswith('Subject: ')
             assert email_page.locator('#starter').text_content().strip('“”') in editor.input_value()
             assert email_page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
@@ -305,6 +307,7 @@ with sync_playwright() as p:
         expect(email_page.locator('#routes')).to_be_in_viewport(ratio=0.99)
         email_page.screenshot(path=str(screens/f'{width}-sample-open.png'))
         email_page.locator('#email-example summary').click()
+        email_page.wait_for_function("()=>{const t=document.querySelector('#email-draft');return t.scrollHeight<=t.clientHeight+1}")
         email_page.locator('#email-example').screenshot(path=str(screens/f'{width}-editor.png'))
         assert email_page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     print(f'PASS {engine} one-tap mobile example, contacts and local CTA together',flush=True)
