@@ -11,14 +11,14 @@
     "section": "guide",
     "label": "Finding your first client",
     "heading": "Who would you email first?",
-    "intro": "You can reconcile a bank account. But which owner would you email first, and what would you say?",
+    "intro": "You know how to reconcile an account. Now put that skill into an email a business owner can relate to.",
     "prompt": "Which industry do you know?",
     "choices": [
       "Contractors",
       "Cafés",
       "Cleaning"
     ],
-    "next": "Try the same search near you. Free previews show which contact methods are listed. Names and details require a paid unlock."
+    "next": "Preview businesses in your area for free. Names and contact details require a paid unlock."
   },
   "more-clients": {
     "title": "How to find another client like your best one | Evisor",
@@ -27,14 +27,14 @@
     "section": "guide",
     "label": "Building on referrals",
     "heading": "Want another client like your best one?",
-    "intro": "You’ve got room for one more client, but you can’t schedule the next referral. Start with the work you’d do again.",
+    "intro": "You’ve got room for another client. While you wait for a referral, try a search based on your favorite client.",
     "prompt": "What made that client a good fit?",
     "choices": [
       "Job costs",
-      "Local visits",
-      "Recurring jobs"
+      "Nearby",
+      "Repeat work"
     ],
-    "next": "Search your area for a similar business. Preview contact options for free before paying for details."
+    "next": "Try this search near you. See contact options for free before paying for details."
   },
   "outreach": {
     "title": "Bookkeeping email openers by industry | Evisor",
@@ -43,21 +43,21 @@
     "section": "guide",
     "label": "Bookkeeping outreach",
     "heading": "What would you ask the owner?",
-    "intro": "You type “I offer bookkeeping services” and stop. Pick a business and try an email that gives the owner something specific to answer.",
+    "intro": "You type “I offer bookkeeping services” and stop. What could you ask that only makes sense for this business?",
     "prompt": "Choose a business",
     "choices": [
       "Contractor",
       "Café",
       "Cleaning"
     ],
-    "next": "Already have a list? Adapt the email for one owner. Still looking? Preview businesses in your area for free."
+    "next": "Have someone in mind? Adapt the email for them. Otherwise, preview local businesses for free."
   },
   "find-clients": {
     "title": "Preview a business before you pay | Evisor",
     "description": "Check which contact methods are on file for free. Try a sample unlock and edit a first email before creating an account.",
     "alt": "Email, phone or website? A business preview lists the contact methods on file.",
     "hero": "Who could you contact nearby?",
-    "intro": "See which businesses list an email, phone or website. Try a sample to see what a paid unlock reveals."
+    "intro": "Check for an email, phone or website before you pay. Open a sample to see the details and try a first email."
   },
   "coverage": {
     "title": "US coverage for bookkeeping prospect searches | Evisor",

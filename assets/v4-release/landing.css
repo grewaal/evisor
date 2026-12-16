@@ -2325,3 +2325,10 @@ footer {
     padding: 12px;
   }
 }
+
+@media (max-width: 520px) {
+  body[data-intent='more-clients'] .guide-picker button {
+    padding-inline: clamp(6px, 2.1vw, 10px);
+    font-size: 15px;
+  }
+}

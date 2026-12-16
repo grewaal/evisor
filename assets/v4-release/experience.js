@@ -237,31 +237,44 @@
   pins.forEach((button, i) => (button.onclick = () => chooseProfile(i)));
   $('#prev-example').onclick = () => chooseProfile(selected - 1);
   $('#next-example').onclick = () => chooseProfile(selected + 1);
+  // Keep the sample and next action together when they fit. On a short
+  // screen, protect the contact fields and the keyboard-operated toggle.
+  function alignSample() {
+    if (!opened) return;
+    const rows = $('#routes');
+    const toggle = $('#reveal');
+    const top = rows.getBoundingClientRect().top;
+    const bottom = toggle.getBoundingClientRect().bottom;
+    const header = $('.nav').getBoundingClientRect().bottom;
+    const next = $('#suggested .btn').getBoundingClientRect().bottom;
+    const height = window.innerHeight;
+    if (next - top + header + 24 <= height) {
+      if (top < header + 8) window.scrollBy(0, Math.floor(top - header - 8));
+      else if (next > height - 12) window.scrollBy(0, Math.ceil(next - height + 12));
+    } else if (top < header || bottom > height) {
+      if (bottom - top + header + 14 <= height) rows.scrollIntoView({ block: 'center' });
+      else toggle.scrollIntoView({ block: 'nearest' });
+    }
+  }
   $('#reveal').onclick = () => {
     opened = !opened;
     renderProfile();
     saveExample();
-    // Measure after the browser has anchored the expanded card. A pin selection
-    // can leave its first rows above the sticky header on a narrow screen.
-    if (opened) {
-      requestAnimationFrame(() => {
-        if (!opened) return;
-        const rows = $('#routes');
-        const toggle = $('#reveal');
-        const top = rows.getBoundingClientRect().top;
-        const bottom = toggle.getBoundingClientRect().bottom;
-        const header = $('.nav').getBoundingClientRect().bottom;
-        if (top < header || bottom > window.innerHeight) {
-          if (bottom - top + header + 14 <= window.innerHeight) {
-            rows.scrollIntoView({ block: 'center' });
-          } else {
-            toggle.scrollIntoView({ block: 'nearest' });
-          }
-        }
-      });
-    }
+    if (opened) requestAnimationFrame(alignSample);
     track('demo_interaction', { action: opened ? 'sample_unlock' : 'sample_reset', sample: selected });
   };
+  // Let guide links and old campaign anchors keep their own navigation.
+  const demoLink = $('.hero-copy:not(.guide) [data-cta="hero_more"][href="#example"]');
+  if (demoLink) demoLink.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (location.hash !== '#example') {
+      window.addEventListener('hashchange', () => {
+        if (location.hash === '#example') requestAnimationFrame(alignSample);
+      }, { once: true });
+    }
+    if (!opened) $('#reveal').click();
+    else requestAnimationFrame(alignSample);
+  });
   renderProfile();
   restoreExample();
   // A fragment link can create a fresh entry without a document load.
