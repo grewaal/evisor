@@ -44,7 +44,7 @@ stories=json.loads((root/'tests/stories.json').read_text())
 assert [s['credit'] for s in stories]==list(statements)
 for story in stories:
     assert hashlib.sha256(story['statement'].encode()).hexdigest()==statements[story['credit']], story['credit']
-    assert story['disclosure']=='AI-edited portrait.'
+    assert not story['disclosure']
 assert [(s['leadSentences'],s['emphasis']) for s in stories]==[
     (1,'the rest in an email'),(1,'actually writing it'),(1,'the bookkeeping'),(2,'Finding someone to do them for')]
 assert [s['pages'] for s in stories]==[
@@ -490,11 +490,9 @@ with sync_playwright() as p:
                     assert lead.text_content().count('.')==record['leadSentences']
                     if 'emphasis' in record:
                         expect(lead.locator('em')).to_have_text(record['emphasis'])
-                    note=current.locator('.story-note')
-                    expect(note).to_contain_text('Written by Evisor with customer approval.')
-                    if record.get('disclosure'):
-                        expect(note).to_contain_text(record['disclosure'])
-                    expect(note).to_be_visible()
+                    expect(current.locator('.story-note')).to_have_count(0)
+                    expect(current).not_to_contain_text('Written by Evisor with customer approval.')
+                    expect(current).not_to_contain_text('AI-edited portrait.')
                     assert not current.locator('blockquote').count()
                 if 'portrait' in record:
                     frame=current.locator('.story-portrait')
