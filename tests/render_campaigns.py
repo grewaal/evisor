@@ -88,14 +88,16 @@ def render(html, slug, config):
 
     html = html.replace('<html lang="en">', GENERATED + '\n<html lang="en">')
     html = html.replace('<body>', f'<body data-intent="{slug}">')
+    if 'close' in config:
+        title, copy, action = (escape(t) for t in config['close'])
+        html = sub(html, '<h2 id="final-title">.*?</p>', f'<h2 id="final-title">{title}</h2><p>{copy}</p>')
+        html = html.replace('data-cta="final">Start free', f'data-cta="final">{action}')
     if config.get('section') == 'guide':
         return render_guide(html, slug, config)
     if slug == 'find-clients':
         html = sub(html, '<h1 .*?</h1>', '<h1 id="hero-title" data-hero-h1>' + escape(config['hero']) + '</h1>')
         html = sub(html, '<p class="intro">.*?</p>', '<p class="intro">' + escape(config['intro']) + '</p>')
-        html = sub(html, '<p class="note">.*?</p>',
-                   '<p class="note">Free shows which contact methods are listed. A paid unlock reveals the name and available details.</p>')
-        return html.replace('For US bookkeepers', 'Business contact details', 1)
+        return html.replace('For US bookkeepers', 'Find Clients for US bookkeepers', 1)
 
     # Start on the actual tool. Move the complete section to keep all IDs and CTAs.
     section = config['section']
@@ -107,11 +109,11 @@ def render(html, slug, config):
     tool = sub(tool, f'<h2 id="{section}-title">.*?</h2>',
                f'<h1 id="{section}-title">{escape(config["heading"])}</h1>')
     if slug == 'coverage':
-        tool = sub(tool, '<p>You sit down.*?</p>\n.*?<p>Start with work.*?</p>',
+        tool = sub(tool, '(?s)<!-- market-intro -->.*?<!-- /market-intro -->',
                    '<p>Check your state here. For a local search, open Find Clients in a free account and choose your ZIP code and industry.</p>')
     if slug == 'engagement-letters':
         tool = sub(tool, '<p>You quoted for .*?</p>', '<p>Your client sends the bank statements on the 12th. Are reports still due on the 15th? This example makes the deadline depend on receiving records by the 5th.</p>')
-        tool = sub(tool, '<p>Try changing the scope.*?</p>', '<p>Try the sample signature here. To send a real letter, enter the terms in your free account.</p>')
+        tool = sub(tool, '<p>Try the scope.*?</p>', '<p>Try a signature. Clients can sign by link without an Evisor account.</p>')
         tool = tool.replace('Preview engagement letter</button>', 'Try a sample signature</button>')
         tool = tool.replace('class="scope-choice enhanced"', 'class="scope-choice enhanced" hidden')
         tool = tool.replace('aria-pressed="true" data-document="proposal"', 'aria-pressed="false" data-document="proposal"')

@@ -27,22 +27,18 @@
       name: 'Blue Cup Café',
       site: 'bluecup.example',
       email: 'hello',
-      social: true,
       phone: '0153',
     },
     {
       zip: '78745',
       name: 'South Bend Gardens',
       site: 'southbend.example',
-      email: 'info',
-      social: true,
       phone: '0168',
     },
     {
       zip: '78731',
       name: 'Juniper Lane Dental',
       site: 'juniperlane.example',
-      email: 'frontdesk',
       social: true,
       phone: '0116',
     },
@@ -51,15 +47,10 @@
       name: 'Bright Elm Cleaning',
       site: 'brightelm.example',
       email: 'hello',
-      social: true,
-      phone: '0187',
     },
     {
       zip: '78703',
       name: 'Oak Frame Builders',
-      site: 'oakframe.example',
-      email: 'office',
-      social: true,
       phone: '0124',
     },
   ].map((record, index) => ({ ...record, ...examples[index] }));
@@ -81,17 +72,22 @@
   }
   function prepareEmail(sample) {
     if (!editor || !draft || !copyEmail) return;
-    const template = [
+    const template = sample.email ? [
       'Subject: ' + sample.subject,
       'Hi [name],',
       sample.lead + ' ' + sample.benefit,
       sample.question,
       '[Your name]',
+    ].join('\n\n') : [
+      'Hi, this is [your name]. I’m a bookkeeper. Is now a good time for a quick question?',
+      sample.question,
     ].join('\n\n');
+    write('#email-example summary', sample.email ? 'Edit a sample email' : 'Practice a phone call');
+    copyEmail.textContent = sample.email ? 'Copy email' : 'Copy call notes';
     draftVersion++;
     draft.value = drafts.get(selected) ?? template;
     copyEmail.disabled = !draft.value.trim();
-    write('#email-label', 'Edit the email · ' + sample.category);
+    write('#email-label', (sample.email ? 'Edit the email · ' : 'Edit the call notes · ') + sample.category);
     write('#email-status', '');
     if (editor.closest('#suggested') && !opened) editor.open = false;
     if (editor.open) fitEmail();
@@ -111,7 +107,7 @@
       const version = ++draftVersion;
       try {
         await navigator.clipboard.writeText(draft.value);
-        if (version === draftVersion) write('#email-status', 'Email copied.');
+        if (version === draftVersion) write('#email-status', samples[selected].email ? 'Email copied.' : 'Call notes copied.');
       } catch {
         if (version !== draftVersion || !editor.open) return;
         draft.focus();
@@ -136,6 +132,14 @@
     write('#business', opened ? sample.name : sample.category);
     write('#where', 'Austin, TX · ' + sample.zip);
     write('#reason', sample.reason);
+    write('#next-industry', sample.query);
+    const comparing = document.body.dataset.intent === 'find-clients';
+    const hint = sample.email
+      ? (comparing && selected === 0 ? 'Email listed. Ask how late bills affect profit on a remodel.' : sample.angle)
+      : 'No email listed. If you only email, save your unlock. ' + (selected === 5 ? 'Try the plumber.' : '');
+    write('#fit-angle', hint.trim());
+    write('#starter-label', sample.email ? 'A question for this owner' : 'If you prefer to call');
+    select('[data-pick]', $('[data-pick="' + selected + '"]'));
     write('.sample-state', opened ? 'Paid view' : 'Free preview');
     write('#route-label', opened ? 'Sample contact details' : 'On file for this business');
     const list = $('#routes');
@@ -183,7 +187,6 @@
     $('#suggested').hidden = !opened;
     write('#starter', '“' + sample.question + '”');
     write('#reveal span', opened ? 'Back to free preview' : 'Show sample details');
-    $('#reveal use').setAttribute('href', opened ? '#i-eye' : '#i-lock');
     $('#reveal').setAttribute('aria-expanded', String(opened));
   }
   // Each history entry owns its own fictional example. A new tab or copied
@@ -246,6 +249,12 @@
         write('#copy-status', 'Use Copy on the selected question, or press and hold the text.');
       }
     };
+  all('[data-pick]').forEach((el) => {
+    el.onclick = () => {
+      const i = Number(el.dataset.pick);
+      if (selected !== i) chooseProfile(i);
+    };
+  });
   pins.forEach((button, i) => (button.onclick = () => chooseProfile(i)));
   $('#prev-example').onclick = () => chooseProfile(selected - 1);
   $('#next-example').onclick = () => chooseProfile(selected + 1);
@@ -297,10 +306,76 @@
   document.addEventListener('click', (event) => {
     if (event.target.closest('a[data-plan], a[href^="#"]')) saveExample();
   }, true);
+  // The preview is self-hosted and only requests media on a deliberate click.
+  const showTour = $('#tour-toggle');
+  const screen = $('#tour-screen');
+  function closeTour() {
+    screen.querySelector('video')?.pause();
+    screen.replaceChildren();
+    screen.hidden = true;
+    showTour.setAttribute('aria-expanded', 'false');
+    write('#tour-toggle span', 'Watch 54 seconds');
+  }
+  showTour.onclick = () => {
+    if (!screen.hidden) return closeTour();
+    const video = document.createElement('video');
+    video.controls = video.playsInline = true;
+    video.setAttribute('aria-label', 'Find Clients on Essentials, 54 seconds');
+    const captions = document.createElement('track');
+    Object.assign(captions, {
+      src: '/assets/v4-release/find-clients.vtt', kind: 'captions', srclang: 'en', label: 'English', default: true,
+    });
+    video.append(captions);
+    video.onerror = () => {
+      if (!video.isConnected) return;
+      closeTour();
+      $('.tour-text').open = true;
+      $('.tour-text summary').focus();
+    };
+    video.src = '/assets/v4-release/find-clients.mp4';
+    screen.hidden = false;
+    showTour.setAttribute('aria-expanded', 'true');
+    write('#tour-toggle span', 'Close video');
+    screen.append(video);
+    video.play().catch(() => { /* Manual playback is always available via controls. */ });
+    video.scrollIntoView({block:'nearest'});
+  };
+  window.addEventListener('pagehide', closeTour);
+  if (/FBAN|FBAV|FB_IAB|Messenger/i.test(navigator.userAgent)) {
+    const tip = document.createElement('p');
+    tip.className = 'fb-help';
+    tip.textContent = 'In Messenger, use email to sign up or open this page in Safari or Chrome.';
+    $('[data-cta=hero]').closest('.links, .guide').append(tip);
+    $('#suggested .preview-note').after(tip.cloneNode(true));
+  }
+
   const feeInputs = all('.controls input');
+  const exact = all('.fee-fields input');
   let letter = false,
     signed = false;
+  let scopeVersion = 0;
+  function clearScope() {
+    scopeVersion++;
+    write('#scope-status', '');
+  }
+  $('#copy-scope').onclick = async () => {
+    const version = ++scopeVersion;
+    const lines = [
+      'Included: ' + $('#included').textContent,
+      'Separate quote: ' + $('#separate').textContent,
+      'Monthly fee before tax: ' + $('.letter [data-fee-total]').textContent,
+    ];
+    if (letter) lines.push($('#letter-note').textContent);
+    const copy = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(copy);
+      if (version === scopeVersion) write('#scope-status', 'Scope and fee copied.');
+    } catch {
+      if (version === scopeVersion) write('#scope-status', 'Select the text to copy.\n' + copy);
+    }
+  };
   function renderDocument() {
+    clearScope();
     const tab = letter ? 'letter' : 'proposal';
     select('[data-document]', $('[data-document="' + tab + '"]'));
     write('#document-title', letter ? 'Engagement letter' : 'Monthly bookkeeping proposal');
@@ -361,7 +436,8 @@
     renderDocument();
   }
   function estimate() {
-    const [hours, rate, buffer] = feeInputs.map((input) => Number(input.value));
+    clearScope();
+    const [hours, rate, buffer] = exact.map((input) => Number(input.value));
     write('[data-fee-hours-out]', hours);
     write('[data-fee-rate-out]', money(rate));
     write('[data-fee-buffer-out]', buffer + '%');
@@ -389,8 +465,28 @@
       renderDocument();
     }
   }
-  feeInputs.forEach((input) => {
-    input.oninput = estimate;
+  // Sliders retain their coarse increments until a finer amount is typed.
+  const guidance = ['1–40 hours in quarter hours', 'a whole dollar rate from $25 to $200', 'a whole percentage from 0 to 50'];
+  function updateNumbers() {
+    const invalid = exact.findIndex((field) => !field.validity.valid);
+    write('#numbers-help', invalid < 0 ? '' : 'Enter ' + guidance[invalid] + '. Keeping your last valid estimate.');
+    exact.forEach((field) => field.setAttribute('aria-invalid', String(!field.validity.valid)));
+    if (invalid < 0) estimate();
+  }
+  feeInputs.forEach((input, i) => {
+    const field = exact[i];
+    const coarse = Number(input.step || 1);
+    field.oninput = () => {
+      if (field.validity.valid) {
+        input.step = (field.valueAsNumber - Number(input.min)) % coarse ? field.step : coarse;
+        input.value = field.value;
+      }
+      updateNumbers();
+    };
+    input.oninput = () => {
+      field.value = input.value;
+      updateNumbers();
+    };
     input.onchange = () => track('fee_calculator', { control: input.id });
   });
   estimate();

@@ -39,7 +39,7 @@ html = f'''
         <div class="free-details">
           <strong>{f['clients']} active clients · {f['documentSends']} document sends a month</strong>
           <p>Fee calculator, e-signatures and Evisor-branded documents.</p>
-          <p class="free-access-note">Masked business previews. No name or contact unlocks.</p>
+          <p class="free-access-note">See which contact methods are listed. Names and contact details stay hidden.</p>
         </div>
         <div class="free-action-quiet"><a class="btn" href="{register}" data-plan="free" data-cta="plan_free">Create free account</a><span>No card required</span></div>
       </article>
@@ -105,7 +105,7 @@ row('Seats', limits('seats'))
 row('Business unlocks / month', limits('unlocks', True))
 row('Saved territories', limits('territories'))
 row('Introduction PDFs / month', [p['findclients']['lettersPerMonth'] for p in plans.values()])
-row('Business feed', ['Masked' if p['findclients']['feed']=='masked' else 'Full' for p in plans.values()])
+row('Business feed', ['Masked' if p['findclients']['feed']=='masked' else 'Details on unlock' for p in plans.values()])
 features = {'pricing_v2':'Fee calculator', 'cosigners':'E-signatures and co-signers',
             'branding':'Custom branding', 'tracking':'View tracking', 'pricing_personalised':'Personalized pricing',
             'payment_links':'Payment links', 'proposal_templates':'Proposal templates', 'quotePdf':'Quote PDFs',

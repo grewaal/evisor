@@ -9,7 +9,9 @@
     "cue": "Look for a plumber who does remodels. If you know job costing, start with a bill that arrives late.",
     "subject": "Job costs on remodels",
     "lead": "I saw you handle both repairs and remodels.",
-    "benefit": "I’m a bookkeeper and I help contractors see what each job earned after materials and labor."
+    "benefit": "I’m a bookkeeper and I help contractors see what each job earned after materials and labor.",
+    "angle": "One late supplier bill can change the profit on a remodel.",
+    "query": "plumbing"
   },
   {
     "category": "Neighborhood café",
@@ -21,7 +23,9 @@
     "cue": "Look for a café that takes card payments. If you reconcile deposits, ask about the daily sales report.",
     "subject": "Matching café deposits",
     "lead": "I noticed you take orders online and at the counter.",
-    "benefit": "I help café owners match their sales reports to what actually lands in the bank."
+    "benefit": "I help café owners match their sales reports to what actually lands in the bank.",
+    "angle": "Card fees and tips can make deposits hard to match to sales.",
+    "query": "cafés"
   },
   {
     "category": "Landscaping service",
@@ -33,7 +37,9 @@
     "cue": "Look for a landscaper who offers both weekly mowing and one-time projects.",
     "subject": "Mowing and project costs",
     "lead": "I saw you offer weekly mowing as well as garden projects.",
-    "benefit": "I’m a bookkeeper and I help owners see which jobs pay off after crew time and materials."
+    "benefit": "I’m a bookkeeper and I help owners see which jobs pay off after crew time and materials.",
+    "angle": "Recurring routes and one-off projects earn different margins.",
+    "query": "landscaping"
   },
   {
     "category": "Dental practice",
@@ -45,7 +51,9 @@
     "cue": "Look for a practice that takes insurance as well as card payments.",
     "subject": "Matching insurance deposits",
     "lead": "I saw your practice takes both insurance and card payments.",
-    "benefit": "I help dental offices reconcile the bank deposits with the payments in their practice software."
+    "benefit": "I help dental offices reconcile the bank deposits with the payments in their practice software.",
+    "angle": "One insurance deposit can cover several patients.",
+    "query": "dental practices"
   },
   {
     "category": "Cleaning service",
@@ -57,7 +65,9 @@
     "cue": "Look for a cleaning company that offers weekly visits. If you track payroll by job, ask how the crew logs time.",
     "subject": "Time on weekly cleans",
     "lead": "I noticed you offer weekly cleanings.",
-    "benefit": "I’m a bookkeeper and I help owners spot jobs where extra crew time is eating into a flat fee."
+    "benefit": "I’m a bookkeeper and I help owners spot jobs where extra crew time is eating into a flat fee.",
+    "angle": "Extra time on a weekly clean adds up over a month.",
+    "query": "cleaning services"
   },
   {
     "category": "General contractor",
@@ -69,6 +79,8 @@
     "cue": "Look for a builder who does custom work. Ask how a mid-project change affects the budget.",
     "subject": "Costs on change orders",
     "lead": "I saw you build custom homes.",
-    "benefit": "I help builders track how changes during a build affect the profit on each job."
+    "benefit": "I help builders track how changes during a build affect the profit on each job.",
+    "angle": "A change order can add labor before the invoice changes.",
+    "query": "construction"
   }
 ]

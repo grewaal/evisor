@@ -1,52 +1,52 @@
 {
   "home": {
-    "headline": "You know\nthe books.",
-    "detail": "Find your next client.",
+    "headline": "Find your next\nbookkeeping\nclient.",
+    "detail": "From first email to signed work",
     "art": "ledger"
   },
   "first-client": {
     "headline": "Who would you\nemail first?",
-    "detail": "Start with a trade you know.",
+    "detail": "Your first bookkeeping client",
     "art": "email"
   },
   "more-clients": {
     "headline": "Between\nreferrals?",
-    "detail": "Build on a good match.",
+    "detail": "Find another client like your best one",
     "art": "search"
   },
   "outreach": {
     "headline": "What would\nyou ask a\ncontractor?",
-    "detail": "Three ways to open an email.",
+    "detail": "Try a first email",
     "art": "note"
   },
   "find-clients": {
-    "headline": "Email, phone\nor website?",
-    "detail": "See what’s on file first.",
+    "headline": "Which business\nwould you\nemail first?",
+    "detail": "Compare two contractors",
     "art": "contact"
   },
   "coverage": {
-    "headline": "Where can\nyou search?",
+    "headline": "Can I search\nmy area?",
     "detail": "All 50 states and DC",
     "art": "map"
   },
   "fee-calculator": {
     "headline": "What would\nyou charge?",
-    "detail": "Try the free bookkeeping\nfee calculator.",
+    "detail": "Free bookkeeping fee calculator",
     "art": "math"
   },
   "proposals": {
     "headline": "Does that\ninclude\ncleanup?",
-    "detail": "Put the scope next to the fee.",
+    "detail": "Try a bookkeeping proposal",
     "art": "scope"
   },
   "engagement-letters": {
     "headline": "Who sends\nwhat, and\nwhen?",
-    "detail": "Statements in. Reports out.",
+    "detail": "See a sample engagement letter",
     "art": "sign"
   },
   "pricing": {
-    "headline": "What’s\nincluded\non Free?",
-    "detail": "3 clients · 3 sends a month",
+    "headline": "What can I\ndo for free?",
+    "detail": "3 active clients · 3 sends a month",
     "art": "plans"
   }
 }

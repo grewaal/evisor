@@ -12,16 +12,16 @@ header img{border-radius:10px;width:52px}
 .navy header img{outline:2px solid white}
 h1{text-align:center;font-size:85px;font-weight:700;letter-spacing:-.055em;line-height:.99;white-space:pre}
 h1.long{font-size:79px}
-p{position:absolute;bottom:60px;color:var(--accent);font-weight:630;letter-spacing:-.03em;font-size:35px}
+p{position:absolute;bottom:56px;color:var(--accent);font-weight:630;letter-spacing:-.03em;font-size:44px}
 .ledger{position:absolute;inset:0;pointer-events:none;width:1200px;height:630px;fill:none;stroke:var(--rule);stroke-width:2}
 .mark{position:absolute;left:68px;top:227px;width:176px;height:176px;fill:none;color:var(--accent);stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .right{left:auto;right:68px}
-body.math p{white-space:pre;text-align:center;font-size:33px;line-height:1.1;bottom:38px}
+header,h1,p{margin:0}
 </style>
 <header><img src="/assets/v4-release/favicon.svg" alt="">Evisor</header>
 <h1></h1>
 <p></p>
-<svg class="ledger" viewBox="0 0 1200 630"><path d="M0 89H460M740 89H1200M0 546H292M908 546H1200M156 0V175M1044 0V175M156 455V630M1044 455V630M0 157H253M947 157H1200M0 474H253M947 474H1200"/></svg>
+<svg class="ledger" viewBox="0 0 1200 630"><path d="M0 89H460M740 89H1200M0 546H200M1000 546H1200M156 0V175M1044 0V175M156 455V630M1044 455V630M0 157H253M947 157H1200M0 474H253M947 474H1200"/></svg>
 <script type="module">
  const key=location.search.slice(1)||'home';
  const {headline,detail,art}=(await (await fetch('social.json')).json())[key];
@@ -52,6 +52,11 @@ body.math p{white-space:pre;text-align:center;font-size:33px;line-height:1.1;bot
    document.body.insertAdjacentHTML('beforeend','<svg class="mark '+(i?'right':'')+'" viewBox="0 0 64 64"><path d="'+paths[name]+'"/></svg>');
  }
  await document.fonts.ready;await document.querySelector('img').decode();
+ for(const node of [h,document.querySelector('p')]){
+   const max = node===h ? 610 : 592;
+   let size=parseFloat(getComputedStyle(node).fontSize);
+   while(node.getBoundingClientRect().width>max && size>24) node.style.fontSize=(--size)+'px';
+ }
  document.body.dataset.ready='true'
 </script>
 </html>
