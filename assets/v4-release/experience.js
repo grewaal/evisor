@@ -330,23 +330,35 @@
       src: '/assets/v4-release/find-clients.vtt', kind: 'captions', srclang: 'en', label: 'English', default: true,
     });
     video.append(captions);
-    video.onerror = () => {
-      if (!video.isConnected) return;
-      closeTour();
-      $('.tour-text').open = true;
-      $('.tour-text summary').focus();
-    };
     const compact = matchMedia('(max-width: 700px)').matches;
     video.classList.toggle('compact', compact);
-    video.src = '/assets/v4-release/find-clients' + (compact ? '-mobile' : '') + '.mp4';
+    const path = '/assets/v4-release/find-clients' + (compact ? '-mobile' : '');
+    const formats = [
+      ['.mp4', 'video/mp4; codecs="avc1.64001f, mp4a.40.2"'],
+      ['.webm', 'video/webm; codecs="vp9, opus"'],
+    ].filter(([, mime]) => video.canPlayType(mime));
+    function loadFormat() {
+      const next = formats.shift();
+      if (!next) {
+        closeTour();
+        $('.tour-text').open = true;
+        $('.tour-text summary').focus();
+        return;
+      }
+      video.src = path + next[0];
+      video.play().catch(() => { /* A browser can require manual play via the controls. */ });
+    }
+    video.onerror = () => {
+      if (video.isConnected) loadFormat();
+    };
     screen.hidden = false;
     showTour.setAttribute('aria-expanded', 'true');
     write('#tour-toggle span', 'Close video');
     screen.append(video);
     video.addEventListener('playing', () => track('resource_use', {action:'tutorial_play'}), {once:true});
     video.addEventListener('ended', () => track('resource_use', {action:'tutorial_finished'}), {once:true});
-    video.play().catch(() => { /* Manual playback is always available via controls. */ });
-    video.scrollIntoView({block:'center'});
+    loadFormat();
+    if (video.isConnected) video.scrollIntoView({block:'center'});
   };
   window.addEventListener('pagehide', closeTour);
   $('#more-discovery')?.addEventListener('toggle', (e) => {
@@ -356,7 +368,16 @@
     const tip = document.createElement('p');
     tip.className = 'fb-help';
     tip.textContent = 'In Messenger, use email to sign up or open this page in Safari or Chrome.';
-    $('[data-cta=hero]').closest('.links, .guide').append(tip);
+    const target = {
+      pricing: '#plan-free .free-action-quiet',
+      proposals: '[data-cta=document]',
+      'engagement-letters': '[data-cta=document]',
+      'fee-calculator': '[data-cta=document]',
+      coverage: '#coverage .links',
+    }[document.body.dataset.intent];
+    if (target === '#plan-free .free-action-quiet') $(target).append(tip);
+    else if (target) $(target).after(tip);
+    else $('[data-cta=hero]').closest('.links, .guide').append(tip);
     $('#suggested .preview-note').after(tip.cloneNode(true));
   }
 

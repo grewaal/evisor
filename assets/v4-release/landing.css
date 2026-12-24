@@ -2370,7 +2370,8 @@ body[data-intent="find-clients"] .pick-trade {
   font-size:15px;
 }
 .book-angle strong {font-weight:715;color:#105e50;margin-right:4px}
-.hero .fb-help {font-size:15px;line-height:1.4;flex-basis:100%;color:var(--body)}
+.fb-help {font-size:15px;line-height:1.4;flex-basis:100%;color:var(--body)}
+#plan-free .fb-help {max-width:24ch;margin-top:6px;font-size:14px}
 #suggested .preview-note a {display:inline;min-height:0}
 #next-industry {font-weight:650}
 .tour {

@@ -343,14 +343,31 @@ with sync_playwright() as p:
     assert 'payroll' in email_page.evaluate('window.scopeCopy') and '$529' in email_page.evaluate('window.scopeCopy')
     assert not email_page.locator('video').count()
     for suffix in ('', '-mobile'):
-        response=email_page.request.get(base+'/assets/v4-release/find-clients'+suffix+'.mp4')
-        assert response.ok and response.body()[4:8]==b'ftyp'
+        path=base+'/assets/v4-release/find-clients'+suffix
+        assert email_page.request.get(path+'.mp4').body()[4:8]==b'ftyp'
+        assert email_page.request.get(path+'.webm').body()[:4]==bytes.fromhex('1a45dfa3')
     assert email_page.request.get(base+'/assets/v4-release/find-clients.vtt').text().startswith('WEBVTT')
     email_page.locator('#tour-toggle').click()
-    email_page.wait_for_function("document.querySelector('video[controls] track[default]') || document.querySelector('.tour-text').open")
+    email_page.wait_for_function("""() => {
+        const video = document.querySelector('video');
+        return (video && video.readyState >= 2) || document.querySelector('.tour-text').open;
+    }""")
     if email_page.locator('video').count():
+        expect(email_page.locator('video[controls] track[default]')).to_have_count(1)
+        assert 'find-clients-mobile.' in email_page.locator('video').evaluate('v=>v.currentSrc')
+        print('VIDEO loaded', engine, email_page.locator('video').evaluate('v=>v.currentSrc'), flush=True)
         email_page.locator('#tour-toggle').click()
-    assert not email_page.locator('video').count()
+    else:
+        expect(email_page.locator('.tour-text p').first).to_be_visible()
+        print('VIDEO native fallback', engine, flush=True)
+    expect(email_page.locator('video')).to_have_count(0)
+    email_page.goto(base+'/')
+    email_page.route('**/*.mp4', lambda route: route.abort())
+    email_page.route('**/*.webm', lambda route: route.abort())
+    email_page.locator('#tour-toggle').click()
+    expect(email_page.locator('.tour-text p').first).to_be_visible()
+    expect(email_page.locator('#tour-toggle')).to_have_attribute('aria-expanded','false')
+    expect(email_page.locator('video')).to_have_count(0)
     for path, target in [('outreach/', 'plan-starter'), ('pricing/', 'sources'), ('proposals/', 'practice'), ('fee-calculator/', 'watch')]:
         email_page.goto(base+'/'+path+'#'+target)
         expect(email_page.locator('#'+target)).to_be_in_viewport()
@@ -657,6 +674,10 @@ with sync_playwright() as p:
             if name=='cta_click':
                 assert event['after_demo'] is True
         assert all(x not in json.dumps(events) for x in ('privatecheck','fbclid','78704','signup_completed','purchase'))
+        page.locator('#suggested .preview-note a[href="#pricing"]').click()
+        expect(page.locator('#pricing-title')).to_be_in_viewport()
+        if page.locator('#more-plans').count():
+            expect(page.locator('#more-plans')).to_have_js_property('open', True)
         page.locator('[data-billing-opt=annual]').click()
         query=parse_qs(urlparse(page.locator('#plan-starter a').get_attribute('href')).query)
         assert query=={'utm_source':['facebook'],'utm_medium':['dm'],'utm_campaign':[slug],'plan':['starter'],'billing':['annual']}

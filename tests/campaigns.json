@@ -76,7 +76,7 @@
     "description": "Compare sample businesses, see which ones list an email and try a question a bookkeeper could ask. No signup needed.",
     "alt": "Evisor · Which business would you email first? Compare two contractors",
     "hero": "Which business would you email first?",
-    "intro": "You do job costing. Two contractors are nearby. See who lists an email and what you could ask.",
+    "intro": "Compare two contractors. See who lists an email and try a question about job costs.",
     "cardVersion": "v6",
     "close": [
       "Which businesses are near you?",
