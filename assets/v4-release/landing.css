@@ -2332,3 +2332,115 @@ footer {
     font-size: 15px;
   }
 }
+
+/* Make the contact decision visible before opening a profile. */
+.pick-trade {display:none}
+body[data-intent="find-clients"] .pick-trade {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+  background:#eaf0f8;
+  padding:5px;
+  border-radius:16px 16px 0 0;
+}
+.pick-trade button {
+  background:transparent;
+  color:var(--blue);
+  font-weight:670;
+  font-size:16px;
+  min-height:44px;
+  border-radius:11px;
+  border:1px solid transparent;
+  padding:4px;
+}
+.pick-trade button:hover {background:#f4f8ff}
+.pick-trade button[aria-pressed="true"] {
+  background:white;
+  color:var(--ink);
+  border-color:#d3deee;
+  box-shadow:0 2px 5px #1d3f7712;
+}
+.profile .book-angle {
+  background:#ecf7f3;
+  color:#204e47;
+  padding:10px 13px;
+  border-radius:9px;
+  margin:11px 0 0;
+  line-height:1.45;
+  font-size:15px;
+}
+.book-angle strong {font-weight:715;color:#105e50;margin-right:4px}
+.fb-help {font-size:15px;line-height:1.4;flex-basis:100%;color:var(--body)}
+#plan-free .fb-help {max-width:24ch;margin-top:6px;font-size:14px}
+#suggested .preview-note a {display:inline;min-height:0}
+#next-industry {font-weight:650}
+.tour {
+  padding-block:32px;
+  display:grid;
+  align-items:center;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:10px 28px;
+  border-bottom:1px solid var(--line);
+}
+#tour-label {font-size:clamp(22px,2vw,28px);letter-spacing:-.04em;color:var(--ink)}
+.tour p {margin:5px 0 0;color:var(--body);line-height:1.48}
+.tour .learn-count {color:var(--green);font-weight:580;font-size:15px}
+.tour-text, #tour-screen {grid-column:1/-1}
+.tour .tour-text {border:none;padding:0;max-width:72ch}
+.tour .tour-text summary {font-size:15px;color:var(--blue);min-height:44px;padding:8px 0;justify-content:flex-start;gap:10px}
+.tour .tour-text p {font-size:16px}
+#tour-screen video {display:block;background:var(--ink);width:100%;max-height:72vh;aspect-ratio:16/9;border-radius:14px}
+#tour-toggle[aria-expanded="true"] svg {display:none}
+#scope-status {white-space:pre-line}
+#scope-status:empty,#numbers-help:empty {display:none}
+#copy-scope {margin-top:12px}
+.calculator .exact-fee {margin:10px 0 12px;border-block:1px solid var(--line);padding:0}
+.calculator .exact-fee summary {color:var(--blue);min-height:44px;font-size:16px;padding:10px 0}
+.fee-fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:6px 0 16px}
+.calculator .fee-fields label {display:block;color:var(--body);font-weight:600;font-size:15px}
+.fee-fields input {color:var(--ink);font-size:17px;background:white;border:1px solid #8191a5;border-radius:7px;width:100%;min-width:0;padding:9px;min-height:44px;margin-top:6px}
+.fee-fields input[aria-invalid="true"] {border-color:#a33528}
+.calculator #numbers-help {margin:0 0 12px;color:#923727}
+@media (max-width:800px) {
+  .tour {grid-template-columns:1fr;gap:10px;padding-block:24px}
+  #tour-toggle {justify-self:start;margin-top:6px}
+  .profile .book-angle {padding:8px 10px;margin:8px 0}
+  body[data-intent="find-clients"] .hero .split {gap:11px}
+  .hero .links {row-gap:4px}
+  #tour-screen video {border-radius:7px}
+}
+@media (max-width:520px) {
+  .hero .links .btn {padding-inline:14px}
+  .profile .book-angle {font-size:14px}
+  .pick-trade button {font-size:15px}
+  .fee-fields {gap:6px}
+  .fee-fields input {padding:7px 3px}
+  .calculator .fee-fields label {font-size:13px}
+  body[data-intent="engagement-letters"] .letter {display:flex;flex-direction:column}
+  body[data-intent="engagement-letters"] .letter :is(#copy-scope,#scope-status) {order:2}
+}
+
+/* Keep direct links to secondary tools on every campaign. */
+.extra-tools > summary {color:var(--ink);font-size:clamp(17px,2.1vw,22px);padding-block:22px}
+.extra-tools[open] > summary {color:var(--blue)}
+.extra-tools[open] {padding-bottom:0}
+.extra-tools > summary + section:not(.ink,.hero) {padding-top:20px}
+.account-credit {grid-column:1/-1;color:var(--quiet);font-size:14px;line-height:1.45}
+#opening {font-size:16px;margin-top:10px;color:var(--ink)}
+#try-trade {display:block;color:var(--ink)}
+.hero .note .tour-link {font-weight:650;white-space:nowrap;display:inline-block;margin-top:3px}
+.hero .note .unlock-note {margin-right:5px}
+#watch .book-angle strong {font-weight:720}
+#watch .book-angle strong::after {content:' ·';font-weight:550}
+@media (max-width:520px) {
+  body:not([data-intent]) .hero .trust {margin-top:8px}
+  body:not([data-intent]) .hero .note {margin-top:4px}
+  body:not([data-intent]) .hero .intro {margin-top:12px}
+  body:not([data-intent]) .hero .links {margin-top:14px}
+  .extra-tools > summary {padding-block:16px}
+  .hero .variation {line-height:1.4}
+}
+
+#tour-screen video.compact {aspect-ratio:800/956;max-height:68svh}
+#tour-screen video.compact::cue {font-size:15px;background-color:#192c4c}
+#tour-screen video:not(.compact)::cue {font-size:clamp(16px,1.6vw,26px)}

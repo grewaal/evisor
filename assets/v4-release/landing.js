@@ -115,6 +115,11 @@
     if (!menu.contains(e.target)) setMenu(false);
   });
   matchMedia('(min-width: 961px)').addEventListener('change', () => setMenu(false));
+  function openParents(target) {
+    for (let panel = target?.closest('details'); panel; panel = panel.parentElement?.closest('details')) {
+      panel.open = true;
+    }
+  }
   function showAnchor(focus) {
     const key = location.hash.slice(1);
     const target = doc.getElementById(
@@ -122,8 +127,7 @@
     );
     // A delayed hashchange must not take focus back from a field the visitor just reached.
     if (!target || (target !== doc.activeElement && target.contains(doc.activeElement))) return;
-    const panel = target.closest('details');
-    if (panel) panel.open = true;
+    openParents(target);
     target.scrollIntoView({ block: 'start' });
     if (focus) {
       const active = target.matches('details') ? $('summary', target) : target;
@@ -136,8 +140,7 @@
     const link = e.target.closest('a[href^="#"]');
     if (!link) return;
     const target = doc.getElementById(link.hash.slice(1));
-    const parent = target?.closest('details');
-    if (parent) parent.open = true;
+    openParents(target);
     if (link.hash === location.hash) showAnchor(true);
   });
   // Only fixed campaign labels may cross domains. Never forward free text or click IDs.

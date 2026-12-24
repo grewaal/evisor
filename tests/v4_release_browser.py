@@ -57,6 +57,14 @@ profiles=[
     ('southbend','info','0168'), ('juniperlane','frontdesk','0116'),
     ('brightelm','hello','0187'), ('oakframe','office','0124'),
 ]
+channels = [(0,1,2,3), (0,1,2), (0,2), (0,2,3), (1,2), (0,)]
+methods=['Phone','Email','Website','Social presence']
+def labels_for(i):
+    return [methods[j] for j in channels[i]]
+def values_for(i):
+    domain,email,phone=profiles[i]
+    values=['(512) 555-'+phone, f'{email}@{domain}.example', domain+'.example', 'Reported · No profile link']
+    return [values[j] for j in channels[i]]
 register='https://my.evisor.app/register'
 def sample_cta(page, expected_href=register):
     action=page.locator('#starter + a[data-plan=free][data-cta=sample_local_preview]')
@@ -64,12 +72,14 @@ def sample_cta(page, expected_href=register):
     expect(action).to_have_text('Preview businesses in my area')
     expect(action).to_have_attribute('href',expected_href)
     assert action.evaluate('a=>a.offsetHeight>=44 && a.scrollWidth<=a.clientWidth+1')
+    idx=int(page.locator('#position').text_content().split()[0])-1
+    industry=['plumbing','cafés','landscaping','dental practices','cleaning services','construction'][idx]
     expect(page.locator('#suggested .preview-note')).to_have_text([
-        'Create a free account to see which contact details are on file. No card required. After signup, open Find Clients.',
-        'A paid unlock reveals the business name and available details.'])
+        f'No card required. Open Find Clients and try {industry} near your ZIP code.',
+        'Essentials · $39/month includes 10 unlocks. Each reveals one business name and its available details.'])
     expect(page.locator('#suggested [data-cta=sample_quote]')).to_have_attribute('href','#fee-calculator')
     assert not page.locator('#routes .social-signal :is(svg,a,button)').count()
-    expect(page.locator('#routes .social-signal strong')).to_have_text('Social presence')
+    assert page.locator('#routes .social-signal strong').all_text_contents()==(['Social presence'] if 3 in channels[idx] else [])
     return action
 
 engine=os.environ.get('ENGINE','chromium')
@@ -90,7 +100,7 @@ with sync_playwright() as p:
         except Exception:
             print('PAGE ERRORS',errors,flush=True)
             raise
-        assert page.title()=='Evisor for independent bookkeepers'
+        assert page.title()=='Find and sign bookkeeping clients | Evisor'
         assert page.locator('meta[property="og:title"]').get_attribute('content')==page.title()
         assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://evisor.app/'
         assert page.locator('meta[property="og:site_name"]').get_attribute('content')=='Evisor'
@@ -119,7 +129,7 @@ with sync_playwright() as p:
         assert page.locator('a[href^="#"]').evaluate_all("links=>links.every(a=>document.getElementById(a.hash.slice(1)))")
         assert page.locator('#plan-free').evaluate("e=>e.getBoundingClientRect().bottom<document.querySelector('.release-plans').getBoundingClientRect().top")
         free=page.locator('#plan-free')
-        expect(free.locator('.free-access-note')).to_contain_text('Masked business previews')
+        expect(free.locator('.free-access-note')).to_contain_text('See which contact methods are listed')
         assert free.evaluate("e=>getComputedStyle(e).display==='grid'")
         if width>960:
             assert free.evaluate("e=>Math.abs(e.getBoundingClientRect().width-document.querySelector('.release-plans').getBoundingClientRect().width)<3 && e.getBoundingClientRect().width>e.getBoundingClientRect().height*2")
@@ -145,23 +155,20 @@ with sync_playwright() as p:
             expect(page.locator('#mobile-menu')).to_be_hidden()
             expect(page.locator('#find-title')).to_be_in_viewport()
         pins = page.locator('.pins button')
-        methods=['Phone','Email','Website','Social presence']
         for idx, (domain, email, phone) in enumerate(profiles):
             pins.nth(idx).click()
             expect(pins.nth(idx)).to_have_attribute('aria-pressed','true')
             expect(page.locator('#reveal')).to_have_attribute('aria-expanded','false')
             expect(page.locator('[data-cta=sample_local_preview]')).to_be_hidden()
             labels=page.locator('#routes strong')
-            assert labels.all_text_contents()==methods
-            assert page.locator('#routes').text_content()==''.join(methods)
+            assert labels.all_text_contents()==labels_for(idx)
+            assert page.locator('#routes').text_content()==''.join(labels_for(idx))
             assert not page.locator('#routes bdi').count()
             page.locator('#reveal').click()
             expect(page.locator('#reveal')).to_have_attribute('aria-expanded','true')
-            assert labels.all_text_contents()==methods
+            assert labels.all_text_contents()==labels_for(idx)
             values=page.locator('#routes bdi')
-            assert values.all_text_contents()==[
-                '(512) 555-'+phone, f'{email}@{domain}.example', domain+'.example', 'Reported · No profile link'
-            ]
+            assert values.all_text_contents()==values_for(idx)
             assert not page.locator('#routes a').count()
             assert values.evaluate_all('els=>els.every(e=>e.scrollWidth<=e.clientWidth+1 && e.offsetHeight>0)')
             # The toggle and the last field must remain visible without another scroll.
@@ -282,7 +289,7 @@ with sync_playwright() as p:
                 assert editor.input_value()=='Draft for this plumber only'
                 break
             email_page.wait_for_function("()=>{const t=document.querySelector('#email-draft');return t.scrollHeight<=t.clientHeight+1}")
-            assert editor.input_value().startswith('Subject: ')
+            assert editor.input_value().startswith('Subject: ' if 1 in channels[i] else 'Hi, this is [your name].')
             assert email_page.locator('#starter').text_content().strip('“”') in editor.input_value()
             assert email_page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         email_page.evaluate("""Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.emailCopy=value}},configurable:true})""")
@@ -311,6 +318,73 @@ with sync_playwright() as p:
         email_page.locator('#email-example').screenshot(path=str(screens/f'{width}-editor.png'))
         assert email_page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     print(f'PASS {engine} one-tap mobile example, contacts and local CTA together',flush=True)
+    email_page.goto(base+'/find-clients/')
+    email_page.locator('[data-pick="5"]').click()
+    expect(email_page.locator('#fit-angle')).to_contain_text('Save your unlock')
+    expect(email_page.locator('#routes strong')).to_have_text(['Phone'])
+    email_page.locator('#reveal').click()
+    expect(email_page.locator('#email-example summary')).to_have_text('Practice a phone call')
+    email_page.locator('[data-pick="0"]').click()
+    expect(email_page.locator('#routes')).to_contain_text('Email')
+    email_page.locator('#more-quote > summary').click()
+    email_page.locator('.exact-fee summary').click()
+    for key,value in [('hours','7.5'),('rate','63'),('buffer','12')]:
+        email_page.locator('#exact-'+key).fill(value)
+    expect(email_page.locator('[data-fee-total]')).to_have_text(['$529','$529'])
+    email_page.locator('#exact-rate').fill('5')
+    expect(email_page.locator('#numbers-help')).to_contain_text('last valid estimate')
+    email_page.locator('#exact-rate').fill('63')
+    email_page.locator('[data-use-fee]').click()
+    expect(email_page.locator('#more-sign')).to_have_js_property('open', True)
+    email_page.locator('#payroll').check()
+    email_page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.scopeCopy=value}},configurable:true})")
+    email_page.locator('#copy-scope').click()
+    expect(email_page.locator('#scope-status')).to_have_text('Scope and fee copied.')
+    assert 'payroll' in email_page.evaluate('window.scopeCopy') and '$529' in email_page.evaluate('window.scopeCopy')
+    assert not email_page.locator('video').count()
+    for suffix in ('', '-mobile'):
+        path=base+'/assets/v4-release/find-clients'+suffix
+        assert email_page.request.get(path+'.mp4').body()[4:8]==b'ftyp'
+        assert email_page.request.get(path+'.webm').body()[:4]==bytes.fromhex('1a45dfa3')
+    assert email_page.request.get(base+'/assets/v4-release/find-clients.vtt').text().startswith('WEBVTT')
+    email_page.locator('#tour-toggle').click()
+    email_page.wait_for_function("""() => {
+        const video = document.querySelector('video');
+        return (video && video.readyState >= 2) || document.querySelector('.tour-text').open;
+    }""")
+    if email_page.locator('video').count():
+        expect(email_page.locator('video[controls] track[default]')).to_have_count(1)
+        assert 'find-clients-mobile.' in email_page.locator('video').evaluate('v=>v.currentSrc')
+        print('VIDEO loaded', engine, email_page.locator('video').evaluate('v=>v.currentSrc'), flush=True)
+        email_page.locator('#tour-toggle').click()
+    else:
+        expect(email_page.locator('.tour-text p').first).to_be_visible()
+        print('VIDEO native fallback', engine, flush=True)
+    expect(email_page.locator('video')).to_have_count(0)
+    # Keep the error path independent of the decoder cache for the successful run.
+    blocked=browser.new_page(viewport={'width':1024,'height':768})
+    rejected=[]
+    def unavailable(route):
+        url=route.request.url
+        if not url.startswith(base+'/'):
+            route.abort()
+        elif url.endswith(('.mp4','.webm')):
+            rejected.append(url)
+            route.fulfill(status=404,content_type='text/plain',body='Video unavailable')
+        else:
+            route.continue_()
+    blocked.route('**/*', unavailable)
+    blocked.goto(base+'/')
+    blocked.locator('#tour-toggle').click()
+    expect(blocked.locator('.tour-text p').first).to_be_visible(timeout=12000)
+    expect(blocked.locator('#tour-toggle')).to_have_attribute('aria-expanded','false')
+    expect(blocked.locator('video')).to_have_count(0)
+    print('VIDEO missing file fallback',engine,rejected,flush=True)
+    blocked.close()
+    for path, target in [('outreach/', 'plan-starter'), ('pricing/', 'sources'), ('proposals/', 'practice'), ('fee-calculator/', 'watch')]:
+        email_page.goto(base+'/'+path+'#'+target)
+        expect(email_page.locator('#'+target)).to_be_in_viewport()
+    print('PASS contractor choice, custom amounts, payroll scope copy and tutorial',flush=True)
     email_page.close()
     print(f'PASS {engine} per-business drafts, mobile width, copy, fallback and fee impact',flush=True)
     # iPhone-style touch context, not just a narrow desktop viewport.
@@ -353,7 +427,7 @@ with sync_playwright() as p:
     expect(touch.locator('#position')).to_have_text('2 of 6')
     touch.locator('#reveal').tap()
     expect(touch.locator('#routes')).to_contain_text('bluecup.example')
-    expect(touch.locator('#routes bdi').last).to_have_text('Reported · No profile link')
+    expect(touch.locator('#routes bdi').last).to_have_text('bluecup.example')
     expect(touch.locator('#routes bdi').last).to_be_in_viewport()
     sample_cta(touch)
     touch.locator('#reveal').tap()
@@ -376,7 +450,7 @@ with sync_playwright() as p:
     assert page.locator('.pricing [data-amt]').all_text_contents()==['$0','$39','$89','$179']
     assert 'billing=monthly' in page.locator('#plan-starter a[data-plan]').get_attribute('href')
     assert '$348' in page.locator('#plan-starter').inner_text()
-    assert 'Masked business previews' in page.locator('#plan-free').inner_text()
+    assert 'See which contact methods are listed' in page.locator('#plan-free').inner_text()
     expect(page.locator('.billing')).to_be_hidden()
     coverage=page.locator('#coverage')
     coverage.scroll_into_view_if_needed()
@@ -519,19 +593,22 @@ with sync_playwright() as p:
                 expect(button).to_be_focused()
         assert page.locator('script[src*="stories.js"]').count()==int(interactive)
         assert page.locator('.resource-links a').count()==9
+        if slug in ('pricing','proposals','engagement-letters','fee-calculator'):
+            expect(page.locator('#reveal')).to_be_hidden()
+            page.locator('#more-discovery > summary').click()
+            expect(page.locator('#reveal')).to_be_visible()
         expect(page.locator('#watch #reveal span')).to_have_text('Show sample details')
         assert page.locator('header a[href="#watch"]').count()==0
         assert 'No credit used' in page.locator('.demo-action').inner_text()
         assert page.locator('#routes strong').all_text_contents()==methods
         assert 'phone number, email address, website or social media presence' in page.locator('#find').text_content()
         assert page.evaluate("!document.body.innerText.includes('Playback unavailable')")
-        for domain, email, phone in profiles:
+        for idx in range(len(profiles)):
             expect(page.locator('#suggested')).to_be_hidden()
-            assert page.locator('#routes strong').all_text_contents()==methods
+            assert page.locator('#routes strong').all_text_contents()==labels_for(idx)
             assert not page.locator('#routes bdi').count()
             page.locator('#reveal').click()
-            assert page.locator('#routes bdi').all_text_contents()==[
-                '(512) 555-'+phone, f'{email}@{domain}.example', domain+'.example', 'Reported · No profile link']
+            assert page.locator('#routes bdi').all_text_contents()==values_for(idx)
             sample_cta(page)
             page.locator('#next-example').click()
         expect(page.locator('#position')).to_have_text('1 of 6')
@@ -572,7 +649,7 @@ with sync_playwright() as p:
             expect(page.locator('[data-document=letter]')).to_have_attribute('aria-pressed','true')
         image=page.locator('meta[property="og:image"]').get_attribute('content')
         assert image==page.locator('meta[name="twitter:image"]').get_attribute('content')
-        assert image.endswith('/'+slug+('-v5.jpg' if slug=='fee-calculator' else '-v4.jpg'))
+        assert image.endswith('/'+slug+'-'+cfg['cardVersion']+'.jpg')
         assert page.evaluate('''async src=>{const i=new Image();i.src=src;await i.decode();return i.naturalWidth===1200 && i.naturalHeight===630}''',urlparse(image).path)
     print(f'PASS {engine} approved stories and {len(entries)*len(profiles)} sample states',flush=True)
     for slug in entries:
@@ -581,6 +658,8 @@ with sync_playwright() as p:
         page.goto(base+path+tags+'&fbclid=ignore&name=privatecheck')
         link=page.locator('header [data-plan=free]')
         assert link.get_attribute('href')==register
+        if page.locator('#more-discovery').count():
+            page.locator('#more-discovery > summary').click()
         toggle=page.locator('#reveal')
         toggle.press('Enter')
         action=sample_cta(page)
@@ -608,6 +687,10 @@ with sync_playwright() as p:
             if name=='cta_click':
                 assert event['after_demo'] is True
         assert all(x not in json.dumps(events) for x in ('privatecheck','fbclid','78704','signup_completed','purchase'))
+        page.locator('#suggested .preview-note a[href="#pricing"]').click()
+        expect(page.locator('#pricing-title')).to_be_in_viewport()
+        if page.locator('#more-plans').count():
+            expect(page.locator('#more-plans')).to_have_js_property('open', True)
         page.locator('[data-billing-opt=annual]').click()
         query=parse_qs(urlparse(page.locator('#plan-starter a').get_attribute('href')).query)
         assert query=={'utm_source':['facebook'],'utm_medium':['dm'],'utm_campaign':[slug],'plan':['starter'],'billing':['annual']}
