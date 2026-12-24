@@ -361,13 +361,26 @@ with sync_playwright() as p:
         expect(email_page.locator('.tour-text p').first).to_be_visible()
         print('VIDEO native fallback', engine, flush=True)
     expect(email_page.locator('video')).to_have_count(0)
-    email_page.goto(base+'/')
-    email_page.route('**/*.mp4', lambda route: route.abort())
-    email_page.route('**/*.webm', lambda route: route.abort())
-    email_page.locator('#tour-toggle').click()
-    expect(email_page.locator('.tour-text p').first).to_be_visible()
-    expect(email_page.locator('#tour-toggle')).to_have_attribute('aria-expanded','false')
-    expect(email_page.locator('video')).to_have_count(0)
+    # Keep the error path independent of the decoder cache for the successful run.
+    blocked=browser.new_page(viewport={'width':1024,'height':768})
+    rejected=[]
+    def unavailable(route):
+        url=route.request.url
+        if not url.startswith(base+'/'):
+            route.abort()
+        elif url.endswith(('.mp4','.webm')):
+            rejected.append(url)
+            route.fulfill(status=404,content_type='text/plain',body='Video unavailable')
+        else:
+            route.continue_()
+    blocked.route('**/*', unavailable)
+    blocked.goto(base+'/')
+    blocked.locator('#tour-toggle').click()
+    expect(blocked.locator('.tour-text p').first).to_be_visible(timeout=12000)
+    expect(blocked.locator('#tour-toggle')).to_have_attribute('aria-expanded','false')
+    expect(blocked.locator('video')).to_have_count(0)
+    print('VIDEO missing file fallback',engine,rejected,flush=True)
+    blocked.close()
     for path, target in [('outreach/', 'plan-starter'), ('pricing/', 'sources'), ('proposals/', 'practice'), ('fee-calculator/', 'watch')]:
         email_page.goto(base+'/'+path+'#'+target)
         expect(email_page.locator('#'+target)).to_be_in_viewport()
