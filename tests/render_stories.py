@@ -155,6 +155,7 @@ def publish(html, slug, stories, root):
   <section class="wrap" data-stories data-section="stories" aria-labelledby="{label}">
           <h2 id="{label}">How bookkeepers use Evisor</h2>{controls}
           {''.join(articles)}
+          <p class="account-credit">Customer experiences summarized by Evisor with permission. Portraits are illustrative.</p>
         </section>'''
         html = html[:slot]+START+block+END+html[slot:]
     if len(groups) == 1 and len(next(iter(groups.values()))) > 1:

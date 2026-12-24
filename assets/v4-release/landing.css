@@ -2418,3 +2418,28 @@ body[data-intent="find-clients"] .pick-trade {
   body[data-intent="engagement-letters"] .letter {display:flex;flex-direction:column}
   body[data-intent="engagement-letters"] .letter :is(#copy-scope,#scope-status) {order:2}
 }
+
+/* Keep direct links to secondary tools on every campaign. */
+.extra-tools > summary {color:var(--ink);font-size:clamp(17px,2.1vw,22px);padding-block:22px}
+.extra-tools[open] > summary {color:var(--blue)}
+.extra-tools[open] {padding-bottom:0}
+.extra-tools > summary + section:not(.ink,.hero) {padding-top:20px}
+.account-credit {grid-column:1/-1;color:var(--quiet);font-size:14px;line-height:1.45}
+#opening {font-size:16px;margin-top:10px;color:var(--ink)}
+#try-trade {display:block;color:var(--ink)}
+.hero .note .tour-link {font-weight:650;white-space:nowrap;display:inline-block;margin-top:3px}
+.hero .note .unlock-note {margin-right:5px}
+#watch .book-angle strong {font-weight:720}
+#watch .book-angle strong::after {content:' ·';font-weight:550}
+@media (max-width:520px) {
+  body:not([data-intent]) .hero .trust {margin-top:8px}
+  body:not([data-intent]) .hero .note {margin-top:4px}
+  body:not([data-intent]) .hero .intro {margin-top:12px}
+  body:not([data-intent]) .hero .links {margin-top:14px}
+  .extra-tools > summary {padding-block:16px}
+  .hero .variation {line-height:1.4}
+}
+
+#tour-screen video.compact {aspect-ratio:800/956;max-height:68svh}
+#tour-screen video.compact::cue {font-size:15px;background-color:#192c4c}
+#tour-screen video:not(.compact)::cue {font-size:clamp(16px,1.6vw,26px)}

@@ -38,8 +38,8 @@
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/v4-release/landing.css?v=20261224v1">
-  <script src="/assets/v4-release/config.js?v=20261215v4" defer></script>
-  <script src="/assets/v4-release/landing.js?v=20261215v7" defer></script>
+  <script src="/assets/v4-release/config.js?v=20261224v1" defer></script>
+  <script src="/assets/v4-release/landing.js?v=20261224v1" defer></script>
   <script src="/assets/v4-release/experience.js?v=20261224v1" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://evisor.app/#website","url":"https://evisor.app/","name":"Evisor","description":"Explore businesses near you, calculate a bookkeeping fee and send proposals and engagement letters for signature. Start free with masked previews. No card required.","inLanguage":"en-US","publisher":{"@id":"https://evisor.app/#organization"}},{"@type":"Organization","@id":"https://evisor.app/#organization","name":"Evisor","url":"https://evisor.app/","logo":{"@type":"ImageObject","url":"https://evisor.app/assets/v4-release/icon-512.png","width":512,"height":512}}]}</script>
 <!-- published stories --><link rel="stylesheet" href="/assets/v4-release/stories.css?v=4">
@@ -94,7 +94,7 @@
         <div class="answer">
           <div aria-live="polite" aria-atomic="true">
             <strong id="guide-context">Plumbing contractor</strong>
-            <p id="question">When a supplier bill comes in after a job closes, how do you match it to the right job?</p><p id="why">A missed bill makes a job look more profitable than it was. The owner can answer without sharing a dollar amount.</p>
+            <p id="opening">I saw you handle both repairs and remodels.</p><p id="question">When a supplier bill comes in after a job closes, how do you match it to the right job?</p><p id="why">A missed bill makes a job look more profitable than it was. The owner can answer without sharing a dollar amount.</p>
           </div>
 <button class="outline enhanced" id="copy-question" type="button">Copy question</button><span id="copy-status" role="status"></span>
           <a class="jump" href="#example" data-cta="hero_more">See the matching sample <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -130,13 +130,13 @@
             <div class="line caption"><span id="where">Austin, TX · 78704</span><span class="sample-state">Free preview</span></div>
             <h2 id="business">Plumbing contractor</h2>
             <p id="reason">A South Austin plumber who handles repairs and remodels.</p>
-            <p class="book-angle"><strong>Worth checking</strong> <span id="fit-angle">One late supplier bill can change the profit on a remodel.</span></p>
+            <p class="book-angle"><strong>Why it matters</strong> <span id="fit-angle">One late supplier bill can change the profit on a remodel.</span></p>
             <p id="route-label">On file for this business</p>
             <div id="routes"><span>Phone</span><span>Email</span><span>Website</span><span class="social-signal">Social presence</span></div>
           </div>
           <div class="line demo-action enhanced">
             <button id="reveal" type="button" aria-expanded="false" aria-controls="routes suggested"><svg aria-hidden="true"><use href="#i-eye"/></svg><span>Show sample details</span></button>
-            <span>No signup · No credit used</span>
+            <span id="example-action">No signup · No credit used</span>
           </div>
           <div id="suggested" hidden>
             <strong id="starter-label">A question for this owner</strong>
@@ -147,7 +147,7 @@
 
             <a href="#fee-calculator" data-cta="sample_quote">Try the fee calculator</a>
           </div>
-          <p class="variation">Contact options vary. These businesses haven’t asked for quotes.</p>
+          <p class="variation">Contact options vary. A listing doesn’t show who’s hiring.</p>
         </div>
         <div class="map enhanced">
           <span class="map-label">Sample businesses <span class="enhanced">· Austin, TX</span></span>
@@ -184,6 +184,7 @@
       </div>
 
     </article>
+          <p class="account-credit">Customer experiences summarized by Evisor with permission. Portraits are illustrative.</p>
         </section><!-- end stories -->
   <div id="tour" class="wrap tour">
     <div>
@@ -209,7 +210,7 @@
         <details id="sources">
           <summary>Where do the businesses come from?</summary>
           <p>Evisor brings together business listings and, where available, public records such as registrations, sales tax permits and federal contract awards. The evidence varies by business.</p>
-          <p>Take <a href="https://www.usaspending.gov/award/CONT_AWD_47PB5126C0014_4740_-NONE-_-NONE-/">this federal construction award</a>. It was updated in December 2026 but signed in September. A useful question is how the contractor tracks materials by job. Calling it a new December project would be a mistake.</p>
+          <p>Take <a href="https://www.usaspending.gov/award/CONT_AWD_47PB5126C0014_4740_-NONE-_-NONE-/">this federal construction award</a>. It was signed September 24, 2026 and <a href="https://api.usaspending.gov/api/v2/awards/CONT_AWD_47PB5126C0014_4740_-NONE-_-NONE-/">updated December 2</a>. A useful question is how the contractor tracks materials by job. Calling it a new December project would be a mistake.</p>
           <p class="small">Public record example only. An award doesn’t tell you whether the contractor wants a bookkeeper.</p>
         </details>
         <details id="outreach">
@@ -224,8 +225,8 @@
         </details>
       </div>
       <div id="coverage" class="paper">
-        <h3 id="location-title">Check your state</h3>
-        <p>Find Clients covers all 50 states and DC. The businesses and contact details you’ll see vary by ZIP code and industry.</p>
+        <h3 id="location-title">Check coverage by state</h3>
+        <p>Search all 50 states and DC. Use Find Clients in a free account to check actual results by ZIP code and industry.</p>
 <div data-location-ui hidden><label class="sr-only" for="location-state">Your US state</label>
 <div class="location-field"><svg aria-hidden="true"><use href="#i-pin"/></svg><input id="location-state" type="text" autocorrect="off" enterkeyhint="done" role="combobox" aria-autocomplete="list" aria-controls="location-suggestions" aria-expanded="false" aria-describedby="location-help" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Enter your US state" maxlength="50"><button type="button" class="location-clear" data-location-clear aria-label="Clear selected state" hidden>×</button></div>
 <ul class="location-suggestions" role="listbox" id="location-suggestions" aria-label="Matching US states" hidden></ul>
@@ -237,18 +238,20 @@
           <p class="sr-only" role="status" data-location-announcement></p>
         </div>
         <p class="small">This checks state coverage only. In your free account, check for a phone number, email address, website or social media presence. One paid unlock reveals one name and the available details.</p>
-        <div class="links"><a class="btn" data-cta="preview" data-plan="free" href="https://my.evisor.app/register">Search my area free</a><a href="#pricing" data-cta="location_continue">Compare plans</a></div>
+        <div class="links"><a class="btn" data-cta="preview" data-plan="free" href="https://my.evisor.app/register">Check my ZIP free</a><a href="#pricing" data-cta="location_continue">Compare plans</a></div>
         <a class="textlink" href="#example">Explore the sample profiles</a>
       </div>
     </div>
   </section>
+  <details class="extra-tools" id="more-quote">
+    <summary class="wrap">Calculate a monthly bookkeeping fee</summary>
   <section class="section ink" id="quote" data-section="quote" aria-labelledby="quote-title">
     <div class="wrap split" id="fee-calculator" data-fee-lab>
       <div>
         <p class="label">Free bookkeeping fee calculator</p>
         <h2 id="quote-title">What would you charge each month?</h2>
         <p>You’ve counted the reconciliations. Did you count the time chasing receipts? See what two more hours would add.</p>
-        <p class="fee-advice">Last reconciliation in March? Quote the backlog separately. Use a normal month for your recurring fee.</p>
+        <p class="fee-advice">Last reconciliation in March? Quote cleanup separately. In your account, the “Decide what to charge” guide walks you through pricing.</p>
         <a class="jump" href="#sign" data-use-fee>See this fee in a sample proposal <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
       <div class="paper calculator">
@@ -279,15 +282,18 @@
         <p class="small" data-fee-copy-status role="status"></p>
       </div>
     </div>
-  </section>
+  </section>  </details>
+
+  <details class="extra-tools" id="more-sign">
+    <summary class="wrap">Try a proposal and engagement letter</summary>
   <section class="section" id="sign" data-section="sign" aria-labelledby="sign-title">
     <div class="wrap split">
       <div>
         <p class="label">Proposals &amp; engagement letters</p>
         <h2 id="sign-title">“Can you send me a quote?”</h2>
         <p>You quoted for two bank accounts and a credit card. Then the owner asks when you’ll run payroll. Show what the monthly fee covers and what costs extra.</p>
-        <p>Try the scope below. Copy it for your own document on Free. Your client can sign without an account.</p>
-        <p class="small">Free includes e-signatures and three sends a month across both document types. Sending one proposal and one letter uses two.</p>
+        <p>Try changing the scope. Copy it for your own document on Free. Your client can sign without an account.</p>
+        <p class="small">Free includes e-signatures and three sends a month across both document types. One proposal and one letter use two. Learn Evisor includes a video for each.</p>
         <a class="btn" href="https://my.evisor.app/register" data-cta="document" data-plan="free">Create my document free</a>
       </div>
       <div class="paper letter">
@@ -313,7 +319,10 @@
         <p class="small" id="signature" role="status">Example only. Nothing is sent or signed.</p>
       </div>
     </div>
-  </section>
+  </section>  </details>
+
+  <details class="extra-tools" id="more-plans">
+    <summary class="wrap">Compare Free and paid plans from $39/month</summary>
   <section id="pricing" class="section pricing" data-section="pricing" aria-labelledby="pricing-title">
     <div class="wrap">
       <h2 id="pricing-title">Start free. Pay when you need more.</h2>
@@ -438,7 +447,10 @@
         </div>
       </details>
     </div>
-  </section>
+  </section>  </details>
+
+  <details class="extra-tools" id="more-practice">
+    <summary class="wrap">Explore onboarding, renewals and fee reviews</summary>
   <section class="section" id="straight" aria-labelledby="straight-title">
     <div class="wrap resources">
       <div>
@@ -518,7 +530,8 @@
         </details>
       </div>
     </div>
-  </section>
+  </section>  </details>
+
   <section class="section" id="faq" aria-labelledby="faq-title" data-section="faq">
     <div class="wrap resources">
       <div>
@@ -572,7 +585,7 @@
       <a href="/find-clients/">Business profiles</a><a href="/coverage/">US coverage</a><a href="/fee-calculator/">Monthly fee calculator</a>
       <a href="/proposals/">Sample proposal</a><a href="/engagement-letters/">Engagement letters</a><a href="/pricing/">Plans and limits</a>
     </nav>
-    <div class="footlinks"><a href="#journey">Walkthrough</a><a href="#practice">Practice calculator</a><a href="#contact">Contact</a></div>
+    <div class="footlinks"><a href="#tour">Video tour</a><a href="#journey">Client walkthrough</a><a href="#practice">Practice calculator</a><a href="#contact">Contact</a></div>
     <div class="footlinks">
       <a href="https://my.evisor.app/trust">Trust</a><a href="https://my.evisor.app/privacy">Privacy</a><a href="https://my.evisor.app/terms">Terms</a><a href="https://my.evisor.app/refund-policy">Refunds</a><a href="https://my.evisor.app/acceptable-use">Acceptable use</a><a href="https://my.evisor.app/dpa">DPA</a><a href="https://my.evisor.app/subprocessors">Subprocessors</a><a href="https://my.evisor.app/cookie-policy">Cookies</a><button class="plain enhanced" type="button" data-cookie-settings>Cookie settings</button>
     </div>

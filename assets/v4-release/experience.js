@@ -82,7 +82,7 @@
       'Hi, this is [your name]. I’m a bookkeeper. Is now a good time for a quick question?',
       sample.question,
     ].join('\n\n');
-    write('#email-example summary', sample.email ? 'Edit a sample email' : 'Practice a phone call');
+    write('#email-example summary', sample.email ? 'Edit the full email' : 'Practice a phone call');
     copyEmail.textContent = sample.email ? 'Copy email' : 'Copy call notes';
     draftVersion++;
     draft.value = drafts.get(selected) ?? template;
@@ -134,13 +134,15 @@
     write('#reason', sample.reason);
     write('#next-industry', sample.query);
     const comparing = document.body.dataset.intent === 'find-clients';
+    write('.book-angle strong', sample.email ? 'Why it matters' : 'Email only?');
     const hint = sample.email
       ? (comparing && selected === 0 ? 'Email listed. Ask how late bills affect profit on a remodel.' : sample.angle)
-      : 'No email listed. If you only email, save your unlock. ' + (selected === 5 ? 'Try the plumber.' : '');
+      : 'Save your unlock. This listing has no email. ' + (comparing && selected === 5 ? 'Try the plumber.' : '');
     write('#fit-angle', hint.trim());
+    if ($('#example-action')) write('#example-action', opened ? 'Sample only · No credit used' : 'No signup · No credit used');
     write('#starter-label', sample.email ? 'A question for this owner' : 'If you prefer to call');
     select('[data-pick]', $('[data-pick="' + selected + '"]'));
-    write('.sample-state', opened ? 'Paid view' : 'Free preview');
+    write('.sample-state', opened ? 'Sample unlock' : 'Free preview');
     write('#route-label', opened ? 'Sample contact details' : 'On file for this business');
     const list = $('#routes');
     list.classList.toggle('revealed', opened);
@@ -170,6 +172,8 @@
 
     if ($('#question')) {
       const referral = document.body.dataset.intent === 'more-clients';
+      if ($('#opening')) write('#opening', sample.email ? sample.lead : 'Hi, this is [your name]. I’m a bookkeeper.');
+      if ($('#try-trade')) write('#try-trade', 'Try ' + sample.query + ' near your ZIP code.');
       write('#guide-context', referral ? 'Search example' : sample.category);
       write('#question', referral ? sample.search : sample.question);
       const first = document.body.dataset.intent === 'first-client';
@@ -332,15 +336,22 @@
       $('.tour-text').open = true;
       $('.tour-text summary').focus();
     };
-    video.src = '/assets/v4-release/find-clients.mp4';
+    const compact = matchMedia('(max-width: 700px)').matches;
+    video.classList.toggle('compact', compact);
+    video.src = '/assets/v4-release/find-clients' + (compact ? '-mobile' : '') + '.mp4';
     screen.hidden = false;
     showTour.setAttribute('aria-expanded', 'true');
     write('#tour-toggle span', 'Close video');
     screen.append(video);
+    video.addEventListener('playing', () => track('resource_use', {action:'tutorial_play'}), {once:true});
+    video.addEventListener('ended', () => track('resource_use', {action:'tutorial_finished'}), {once:true});
     video.play().catch(() => { /* Manual playback is always available via controls. */ });
-    video.scrollIntoView({block:'nearest'});
+    video.scrollIntoView({block:'center'});
   };
   window.addEventListener('pagehide', closeTour);
+  $('#more-discovery')?.addEventListener('toggle', (e) => {
+    if (!e.target.open) closeTour();
+  });
   if (/FBAN|FBAV|FB_IAB|Messenger/i.test(navigator.userAgent)) {
     const tip = document.createElement('p');
     tip.className = 'fb-help';

@@ -320,12 +320,13 @@ with sync_playwright() as p:
     print(f'PASS {engine} one-tap mobile example, contacts and local CTA together',flush=True)
     email_page.goto(base+'/find-clients/')
     email_page.locator('[data-pick="5"]').click()
-    expect(email_page.locator('#fit-angle')).to_contain_text('save your unlock')
+    expect(email_page.locator('#fit-angle')).to_contain_text('Save your unlock')
     expect(email_page.locator('#routes strong')).to_have_text(['Phone'])
     email_page.locator('#reveal').click()
     expect(email_page.locator('#email-example summary')).to_have_text('Practice a phone call')
     email_page.locator('[data-pick="0"]').click()
     expect(email_page.locator('#routes')).to_contain_text('Email')
+    email_page.locator('#more-quote > summary').click()
     email_page.locator('.exact-fee summary').click()
     for key,value in [('hours','7.5'),('rate','63'),('buffer','12')]:
         email_page.locator('#exact-'+key).fill(value)
@@ -333,19 +334,26 @@ with sync_playwright() as p:
     email_page.locator('#exact-rate').fill('5')
     expect(email_page.locator('#numbers-help')).to_contain_text('last valid estimate')
     email_page.locator('#exact-rate').fill('63')
+    email_page.locator('[data-use-fee]').click()
+    expect(email_page.locator('#more-sign')).to_have_js_property('open', True)
     email_page.locator('#payroll').check()
     email_page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.scopeCopy=value}},configurable:true})")
     email_page.locator('#copy-scope').click()
     expect(email_page.locator('#scope-status')).to_have_text('Scope and fee copied.')
     assert 'payroll' in email_page.evaluate('window.scopeCopy') and '$529' in email_page.evaluate('window.scopeCopy')
     assert not email_page.locator('video').count()
-    assert email_page.request.get(base+'/assets/v4-release/find-clients.mp4').ok
+    for suffix in ('', '-mobile'):
+        response=email_page.request.get(base+'/assets/v4-release/find-clients'+suffix+'.mp4')
+        assert response.ok and response.body()[4:8]==b'ftyp'
     assert email_page.request.get(base+'/assets/v4-release/find-clients.vtt').text().startswith('WEBVTT')
     email_page.locator('#tour-toggle').click()
     email_page.wait_for_function("document.querySelector('video[controls] track[default]') || document.querySelector('.tour-text').open")
     if email_page.locator('video').count():
         email_page.locator('#tour-toggle').click()
     assert not email_page.locator('video').count()
+    for path, target in [('outreach/', 'plan-starter'), ('pricing/', 'sources'), ('proposals/', 'practice'), ('fee-calculator/', 'watch')]:
+        email_page.goto(base+'/'+path+'#'+target)
+        expect(email_page.locator('#'+target)).to_be_in_viewport()
     print('PASS contractor choice, custom amounts, payroll scope copy and tutorial',flush=True)
     email_page.close()
     print(f'PASS {engine} per-business drafts, mobile width, copy, fallback and fee impact',flush=True)
@@ -555,6 +563,10 @@ with sync_playwright() as p:
                 expect(button).to_be_focused()
         assert page.locator('script[src*="stories.js"]').count()==int(interactive)
         assert page.locator('.resource-links a').count()==9
+        if slug in ('pricing','proposals','engagement-letters','fee-calculator'):
+            expect(page.locator('#reveal')).to_be_hidden()
+            page.locator('#more-discovery > summary').click()
+            expect(page.locator('#reveal')).to_be_visible()
         expect(page.locator('#watch #reveal span')).to_have_text('Show sample details')
         assert page.locator('header a[href="#watch"]').count()==0
         assert 'No credit used' in page.locator('.demo-action').inner_text()
@@ -616,6 +628,8 @@ with sync_playwright() as p:
         page.goto(base+path+tags+'&fbclid=ignore&name=privatecheck')
         link=page.locator('header [data-plan=free]')
         assert link.get_attribute('href')==register
+        if page.locator('#more-discovery').count():
+            page.locator('#more-discovery > summary').click()
         toggle=page.locator('#reveal')
         toggle.press('Enter')
         action=sample_cta(page)

@@ -44,6 +44,11 @@ def render_guide(html, slug, config):
     reason = {'first-client': 'cue', 'more-clients': 'referral'}.get(slug, 'why')
     why = '<p id="why">' + escape(first[reason]) + '</p>'
     answer = why + question if slug == 'first-client' else question + why
+    if slug == 'outreach':
+        answer = '<p id="opening">' + escape(first['lead']) + '</p>' + answer
+    if slug in ('first-client', 'more-clients'):
+        fields['next'] = ('<strong id="try-trade">Try plumbing near your ZIP code.</strong> '
+                          'In Find Clients, preview contact options free. Names and available details require a paid unlock.')
     compare = ''
     if slug == 'outreach':
         compare = ('        <details class="compare-opening"><summary>Would that work for a different business?</summary>'
@@ -110,10 +115,10 @@ def render(html, slug, config):
                f'<h1 id="{section}-title">{escape(config["heading"])}</h1>')
     if slug == 'coverage':
         tool = sub(tool, '(?s)<!-- market-intro -->.*?<!-- /market-intro -->',
-                   '<p>Check your state here. For a local search, open Find Clients in a free account and choose your ZIP code and industry.</p>')
+                   '<p>A national search can still be thin in your town. Try one industry near your ZIP code on Free before deciding whether to pay for details.</p>')
     if slug == 'engagement-letters':
         tool = sub(tool, '<p>You quoted for .*?</p>', '<p>Your client sends the bank statements on the 12th. Are reports still due on the 15th? This example makes the deadline depend on receiving records by the 5th.</p>')
-        tool = sub(tool, '<p>Try the scope.*?</p>', '<p>Try a signature. Clients can sign by link without an Evisor account.</p>')
+        tool = sub(tool, '<p>Try changing the scope.*?</p>', '<p>Try a signature. Clients can sign by link without an Evisor account.</p>')
         tool = tool.replace('Preview engagement letter</button>', 'Try a sample signature</button>')
         tool = tool.replace('class="scope-choice enhanced"', 'class="scope-choice enhanced" hidden')
         tool = tool.replace('aria-pressed="true" data-document="proposal"', 'aria-pressed="false" data-document="proposal"')
@@ -139,6 +144,40 @@ def render(html, slug, config):
     return html.replace('  <section class="hero"', primary + '  <section class="hero"')
 
 
+def focus(html, slug):
+    """Keep secondary tools one tap away without losing bookmarks or no-JS access."""
+    if slug == 'home':
+        return html
+
+    def fold(page, start, end, key, summary):
+        a = page.index(start)
+        b = page.index(end, a) + len(end)
+        return (page[:a] + f'  <details class="extra-tools" id="more-{key}">\n'
+                + f'    <summary class="wrap">{escape(summary)}</summary>\n'
+                + page[a:b] + '  </details>\n' + page[b:])
+
+    if slug in ('fee-calculator', 'proposals', 'engagement-letters', 'pricing'):
+        consent = re.search(r'(?s)  <aside id="cookie-consent".*?</aside>', html).group()
+        html = html.replace(consent, '').replace('  <section class="hero"', consent+'\n  <section class="hero"')
+        # Include the tour and coverage card. The primary tool and story stay visible.
+        a = html.index('  <section id="find"')
+        end = html.index('  </section>', a) + len('  </section>')
+        html = html[:end] + '<!-- end discovery -->' + html[end:]
+        html = fold(html, '  <section class="hero"', '<!-- end discovery -->', 'discovery',
+                    'Explore Find Clients and watch the walkthrough')
+    if slug != 'fee-calculator':
+        html = fold(html, '  <section class="section ink" id="quote"', '  </section>', 'quote',
+                    'Calculate a monthly bookkeeping fee')
+    if slug not in ('proposals', 'engagement-letters', 'fee-calculator'):
+        html = fold(html, '  <section class="section" id="sign"', '  </section>', 'sign',
+                    'Try a proposal and engagement letter')
+    if slug != 'pricing':
+        html = fold(html, '  <section id="pricing"', '  </section>', 'plans',
+                    'Compare Free and paid plans from $39/month')
+    return fold(html, '  <section class="section" id="straight"', '  </section>', 'practice',
+                'Explore onboarding, renewals and fee reviews')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
@@ -151,7 +190,7 @@ if __name__ == '__main__':
 
     for key, cfg in CAMPAIGNS.items():
         path = (ROOT if key == 'home' else ROOT / key) / 'index.html'
-        content = publish(render(source, key, cfg), key, stories, ROOT)
+        content = focus(publish(render(source, key, cfg), key, stories, ROOT), key)
         if args.write:
             path.parent.mkdir(exist_ok=True)
             path.write_text(content)
