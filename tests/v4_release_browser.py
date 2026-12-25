@@ -76,7 +76,7 @@ def sample_cta(page, expected_href=register):
     industry=['plumbing','cafés','landscaping','dental practices','cleaning services','construction'][idx]
     expect(page.locator('#suggested .preview-note')).to_have_text([
         f'No card required. Open Find Clients and try {industry} near your ZIP code.',
-        'Essentials · $39/month includes 10 unlocks. Each reveals one business name and its available details.'])
+        'One unlock reveals a business name and its available details. Compare plans'])
     expect(page.locator('#suggested [data-cta=sample_quote]')).to_have_attribute('href','#fee-calculator')
     assert not page.locator('#routes .social-signal :is(svg,a,button)').count()
     assert page.locator('#routes .social-signal strong').all_text_contents()==(['Social presence'] if 3 in channels[idx] else [])
@@ -123,6 +123,8 @@ with sync_playwright() as p:
             assert plan['contract']['unlocks']==(source['findclients']['unlocksPerMonthOrg'] or source['findclients']['unlocksPerMonth'])
             assert plan['contract']['seats']==source['seats']
             assert plan['contract']['territories']==source['findclients']['territories']
+        assert '$' not in page.locator('.hero').text_content()
+        assert not page.locator('.billing-row :is(h2,h3)').count()
         assert page.locator('.release-plans .plan').count()==3
         assert page.locator('h1').count()==1
         assert page.evaluate("new Set(Array.from(document.querySelectorAll('[id]'),e=>e.id)).size === document.querySelectorAll('[id]').length")

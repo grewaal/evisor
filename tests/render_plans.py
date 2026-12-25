@@ -43,8 +43,7 @@ html = f'''
         </div>
         <div class="free-action-quiet"><a class="btn" href="{register}" data-plan="free" data-cta="plan_free">Create free account</a><span>No card required</span></div>
       </article>
-      <div class="line billing-row">
-        <h3>Paid plans</h3>
+      <div class="line billing-row" style="justify-content:flex-end">
         <div class="billing switch enhanced" role="group" aria-label="Billing period">
           <button type="button" data-billing-opt="monthly" aria-pressed="true">Monthly</button>
           <button type="button" data-billing-opt="annual" aria-pressed="false">Annual</button>
