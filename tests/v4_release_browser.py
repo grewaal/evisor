@@ -135,7 +135,7 @@ with sync_playwright() as p:
             assert free.evaluate("e=>Math.abs(e.getBoundingClientRect().width-document.querySelector('.release-plans').getBoundingClientRect().width)<3 && e.getBoundingClientRect().width>e.getBoundingClientRect().height*2")
             assert free.evaluate("e=>e.querySelector('.free-identity').getBoundingClientRect().left<e.querySelector('.free-details').getBoundingClientRect().left && e.querySelector('.free-details').getBoundingClientRect().left<e.querySelector('.free-action-quiet').getBoundingClientRect().left")
         assert page.locator('.pricing .plan-name').all_text_contents()==['Free','Essentials','Growth','Firm']
-        expect(page.locator('h1')).to_have_text('You know the books. Find your next client.')
+        expect(page.locator('h1')).to_have_text('Find your next client. Know what to say.')
         assert page.evaluate('window.EVISOR_CONFIG.coverage.live.length')==51
         expect(page.locator('[data-location-status]')).to_have_text('Texas is covered.')
         assert page.locator('a[data-plan=free]').count()==7
@@ -343,24 +343,30 @@ with sync_playwright() as p:
     assert 'payroll' in email_page.evaluate('window.scopeCopy') and '$529' in email_page.evaluate('window.scopeCopy')
     assert not email_page.locator('video').count()
     for suffix in ('', '-mobile'):
-        path=base+'/assets/v4-release/find-clients'+suffix
+        path=base+'/assets/v4-release/find-clients-story'+suffix
         assert email_page.request.get(path+'.mp4').body()[4:8]==b'ftyp'
         assert email_page.request.get(path+'.webm').body()[:4]==bytes.fromhex('1a45dfa3')
-    assert email_page.request.get(base+'/assets/v4-release/find-clients.vtt').text().startswith('WEBVTT')
+    assert email_page.request.get(base+'/assets/v4-release/find-clients-story.vtt').text().startswith('WEBVTT')
     email_page.locator('#tour-toggle').click()
     email_page.wait_for_function("""() => {
         const video = document.querySelector('video');
         return (video && video.readyState >= 2) || document.querySelector('.tour-text').open;
     }""")
     if email_page.locator('video').count():
-        expect(email_page.locator('video[controls] track[default]')).to_have_count(1)
-        assert 'find-clients-mobile.' in email_page.locator('video').evaluate('v=>v.currentSrc')
+        expect(email_page.locator('video[controls] track[kind=captions]')).to_have_count(1)
+        assert abs(email_page.locator('video').evaluate('v=>v.duration')-30)<0.2
+        assert 'find-clients-story-mobile.' in email_page.locator('video').evaluate('v=>v.currentSrc')
         print('VIDEO loaded', engine, email_page.locator('video').evaluate('v=>v.currentSrc'), flush=True)
         email_page.locator('#tour-toggle').click()
     else:
         expect(email_page.locator('.tour-text p').first).to_be_visible()
         print('VIDEO native fallback', engine, flush=True)
     expect(email_page.locator('video')).to_have_count(0)
+    email_page.locator('.tour-text').evaluate('el=>el.open=true')
+    email_page.locator('#copy-bakery').click()
+    expect(email_page.locator('#bakery-status')).to_have_text('Email copied.')
+    assert '\n\nHi Emily,\n\n' in email_page.evaluate('window.scopeCopy')
+    assert 'in-house only?' in email_page.evaluate('window.scopeCopy')
     # Keep the error path independent of the decoder cache for the successful run.
     blocked=browser.new_page(viewport={'width':1024,'height':768})
     rejected=[]
@@ -519,6 +525,10 @@ with sync_playwright() as p:
         res=page.goto(base+path)
         assert res.status==200 and not res.request.redirected_from
         assert page.title()==cfg['title']
+        expect(page.locator('#founder')).to_contain_text('Built by Grewal')
+        assert 'Sukhraj' not in page.content()
+        assert '54-second' not in page.content()
+        assert page.locator('#tour-toggle img').get_attribute('src')=='/assets/v4-release/find-clients-story.jpg'
         canonical='https://evisor.app'+path
         assert page.locator('link[rel=canonical]').get_attribute('href')==canonical
         assert page.locator('meta[property="og:url"]').get_attribute('content')==canonical

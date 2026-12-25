@@ -318,24 +318,24 @@
     screen.replaceChildren();
     screen.hidden = true;
     showTour.setAttribute('aria-expanded', 'false');
-    write('#tour-toggle span', 'Watch 54 seconds');
+    write('#tour-verb', 'Watch 30 seconds');
   }
   showTour.onclick = () => {
     if (!screen.hidden) return closeTour();
     const video = document.createElement('video');
     video.controls = video.playsInline = true;
-    video.setAttribute('aria-label', 'Find Clients on Essentials, 54 seconds');
+    video.setAttribute('aria-label', 'Find Clients, a 30-second fictional bakery example with on-screen text');
     const captions = document.createElement('track');
     Object.assign(captions, {
-      src: '/assets/v4-release/find-clients.vtt', kind: 'captions', srclang: 'en', label: 'English', default: true,
+      src: '/assets/v4-release/find-clients-story.vtt', kind: 'captions', srclang: 'en', label: 'English',
     });
     video.append(captions);
     const compact = matchMedia('(max-width: 700px)').matches;
     video.classList.toggle('compact', compact);
-    const path = '/assets/v4-release/find-clients' + (compact ? '-mobile' : '');
+    const path = '/assets/v4-release/find-clients-story' + (compact ? '-mobile' : '');
     const formats = [
-      ['.mp4', 'video/mp4; codecs="avc1.64001f, mp4a.40.2"'],
-      ['.webm', 'video/webm; codecs="vp9, opus"'],
+      ['.mp4', compact ? 'video/mp4; codecs="avc1.640020"' : 'video/mp4; codecs="avc1.640028"'],
+      ['.webm', 'video/webm; codecs="vp9"'],
     ].filter(([, mime]) => video.canPlayType(mime));
     function loadFormat() {
       const next = formats.shift();
@@ -353,12 +353,41 @@
     };
     screen.hidden = false;
     showTour.setAttribute('aria-expanded', 'true');
-    write('#tour-toggle span', 'Close video');
+    write('#tour-verb', 'Close video');
     screen.append(video);
     video.addEventListener('playing', () => track('resource_use', {action:'tutorial_play'}), {once:true});
-    video.addEventListener('ended', () => track('resource_use', {action:'tutorial_finished'}), {once:true});
+    video.addEventListener('ended', () => {
+      track('resource_use', {action:'tutorial_finished'});
+      $('.tour-text').open = true;
+    }, {once:true});
     loadFormat();
-    if (video.isConnected) video.scrollIntoView({block:'center'});
+    if (video.isConnected) $('#tour').scrollIntoView({block:'start'});
+  };
+  // A single deliberate tap in the hero also starts playback. The anchor
+  // continues to work as a plain link with scripting disabled.
+  all('[data-play-tour]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (screen.hidden) showTour.click();
+      const video = screen.querySelector('video');
+      if (video) {
+        video.focus({preventScroll:true});
+        $('#tour').scrollIntoView({block:'start'});
+      }
+    });
+  });
+  $('#copy-bakery').onclick = async () => {
+    const draft = $('#bakery-draft');
+    const body = [...draft.children].map(el => el.textContent.trim()).join('\n\n');
+    try {
+      await navigator.clipboard.writeText(body);
+      write('#bakery-status', 'Email copied.');
+    } catch {
+      const selection = window.getSelection();
+      selection?.selectAllChildren(draft);
+      write('#bakery-status', 'Select the email above and choose Copy.');
+    }
   };
   window.addEventListener('pagehide', closeTour);
   $('#more-discovery')?.addEventListener('toggle', (e) => {
