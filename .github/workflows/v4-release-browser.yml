@@ -1,7 +1,7 @@
 name: V4 release candidate browser QA
 on:
   push:
-    branches: [marketing/bookkeeper-first-dec24, marketing/v4-nationwide-release-20261207, marketing/v4-location-conversion-20261207, marketing/v4-horizontal-free-20261207, marketing/v4-clarity-20261207, marketing/v4-touch-seo-20261207, marketing/v4-conversion-20261215, marketing/landing-conversion-v3-20261215, marketing/facebook-v4-20261215, marketing/bookkeeper-stories-20261215, marketing/story-refinement-20261215, marketing/facebook-preview-handoff-20261215, marketing/return-to-sample-20261215]
+    branches: [marketing/find-clients-proof-dec25, marketing/bookkeeper-first-dec24, marketing/v4-nationwide-release-20261207, marketing/v4-location-conversion-20261207, marketing/v4-horizontal-free-20261207, marketing/v4-clarity-20261207, marketing/v4-touch-seo-20261207, marketing/v4-conversion-20261215, marketing/landing-conversion-v3-20261215, marketing/facebook-v4-20261215, marketing/bookkeeper-stories-20261215, marketing/story-refinement-20261215, marketing/facebook-preview-handoff-20261215, marketing/return-to-sample-20261215]
 permissions:
   contents: read
 jobs:

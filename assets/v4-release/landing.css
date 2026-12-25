@@ -2374,23 +2374,76 @@ body[data-intent="find-clients"] .pick-trade {
 #plan-free .fb-help {max-width:24ch;margin-top:6px;font-size:14px}
 #suggested .preview-note a {display:inline;min-height:0}
 #next-industry {font-weight:650}
+/* Product story. The poster is lazy. No video loads until someone presses Play. */
 .tour {
-  padding-block:32px;
+  padding-block:clamp(30px,4vw,62px);
   display:grid;
   align-items:center;
-  grid-template-columns:minmax(0,1fr) auto;
-  gap:10px 28px;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+  grid-template-rows:auto auto;
+  gap:12px var(--gap);
   border-bottom:1px solid var(--line);
 }
-#tour-label {font-size:clamp(22px,2vw,28px);letter-spacing:-.04em;color:var(--ink)}
-.tour p {margin:5px 0 0;color:var(--body);line-height:1.48}
-.tour .learn-count {color:var(--green);font-weight:580;font-size:15px}
-.tour-text, #tour-screen {grid-column:1/-1}
-.tour .tour-text {border:none;padding:0;max-width:72ch}
-.tour .tour-text summary {font-size:15px;color:var(--blue);min-height:44px;padding:8px 0;justify-content:flex-start;gap:10px}
+#tour-label {font-size:clamp(31px,3.3vw,46px);letter-spacing:-.045em;color:var(--ink);text-wrap:balance}
+.tour-copy {align-self:end}
+.tour-copy .label {margin-bottom:14px}
+.tour-copy p:not(.label), .tour-text p {margin:12px 0 0;color:var(--body);line-height:1.5}
+.tour .tour-copy .learn-count {color:var(--green);font-weight:600;font-size:15px}
+.tour-cover {
+  grid-column:2;
+  grid-row:1/3;
+  display:grid;
+  position:relative;
+  place-items:center;
+  width:100%;
+  overflow:hidden;
+  border-radius:18px;
+  box-shadow:0 12px 36px -17px #13294d60;
+  background:var(--deep);
+}
+.tour-cover img {width:100%;height:auto;display:block}
+.tour-action {
+  position:absolute;
+  left:4%;
+  bottom:7%;
+  background:white;
+  color:var(--ink);
+  display:inline-flex;
+  min-height:44px;
+  padding:10px 17px;
+  align-items:center;
+  gap:9px;
+  border-radius:28px;
+  font-size:16px;
+  font-weight:680;
+  letter-spacing:-.02em;
+  box-shadow:0 4px 24px #112b5040;
+}
+.tour-cover:hover .tour-action {background:#e0f6ed}
+.tour-cover[aria-expanded="true"] {width:auto;justify-self:center;box-shadow:none}
+.tour-cover[aria-expanded="true"] :is(img, svg) {display:none}
+.tour-cover[aria-expanded="true"] .tour-action {position:static;border:1px solid var(--line);box-shadow:none;border-radius:14px}
+.tour:has(#tour-toggle[aria-expanded="true"]) {grid-template-columns:minmax(0,1fr) auto}
+.tour:has(#tour-toggle[aria-expanded="true"]) .tour-cover {grid-row:1;grid-column:2}
+.tour:has(#tour-toggle[aria-expanded="true"]) .tour-copy {align-self:center}
+.tour:has(#tour-toggle[aria-expanded="true"]) .tour-copy > :not(.label) {display:none}
+.tour:has(#tour-toggle[aria-expanded="true"]) .tour-copy .label {margin:0}
+.tour:has(#tour-toggle[aria-expanded="true"]) .tour-text {grid-column:1/-1}
+.tour-cover[aria-expanded="true"] .tour-action {min-height:44px}
+#tour-screen {grid-column:1/-1}
+#tour-screen video {display:block;background:#122b50;width:100%;max-width:min(100%,121vh);aspect-ratio:16/9;border-radius:14px;margin:0 auto}
+.tour .tour-text {border:none;padding:0;align-self:start;grid-column:1}
+.tour .tour-text[open],.tour:has(#tour-toggle[aria-expanded="true"]) .tour-text {grid-column:1/-1;max-width:68ch}
+.tour:has(.tour-text[open]) .tour-cover {grid-row:1}
+.tour .tour-text summary {font-size:16px;color:var(--blue);min-height:44px;padding:8px 0;justify-content:flex-start;gap:12px}
 .tour .tour-text p {font-size:16px}
-#tour-screen video {display:block;background:var(--ink);width:100%;max-height:72vh;aspect-ratio:16/9;border-radius:14px}
-#tour-toggle[aria-expanded="true"] svg {display:none}
+#bakery-draft {background:var(--mist);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:20px;margin:18px 0 10px;user-select:all}
+#bakery-draft strong,#bakery-draft p {color:var(--ink)}
+#bakery-status {font-size:15px;font-weight:600;color:var(--green)}
+.tour-guides {grid-column:1/-1;color:var(--quiet);font-size:15px;line-height:1.5;margin-top:6px}
+.tour-guides a {font-weight:615}
+html:not(.js) .tour {display:block}
+html:not(.js) .tour .tour-text {margin-top:14px}
 #scope-status {white-space:pre-line}
 #scope-status:empty,#numbers-help:empty {display:none}
 #copy-scope {margin-top:12px}
@@ -2402,8 +2455,16 @@ body[data-intent="find-clients"] .pick-trade {
 .fee-fields input[aria-invalid="true"] {border-color:#a33528}
 .calculator #numbers-help {margin:0 0 12px;color:#923727}
 @media (max-width:800px) {
-  .tour {grid-template-columns:1fr;gap:10px;padding-block:24px}
-  #tour-toggle {justify-self:start;margin-top:6px}
+  .tour {grid-template-columns:1fr;gap:12px;padding-block:30px}
+  .tour:has(#tour-toggle[aria-expanded="true"]) .tour-copy .label {font-size:15px;letter-spacing:0}
+  .tour:has(#tour-toggle[aria-expanded="true"]) .tour-copy .label::before {display:none}
+  .tour #tour-toggle[aria-expanded="false"] {grid-area:auto;justify-self:start;margin-top:6px}
+  .tour-cover {border-radius:14px}
+  .tour-action {min-height:40px;font-size:15px;gap:6px;padding:8px 13px}
+  #tour-toggle[aria-expanded="false"] .tour-action {font-size:14px;gap:4px;padding:6px 10px}
+  .tour-copy .label {margin-bottom:9px}
+  .tour .tour-copy .learn-count {font-size:14px}
+  .tour-guides {margin-top:0}
   .profile .book-angle {padding:8px 10px;margin:8px 0}
   body[data-intent="find-clients"] .hero .split {gap:11px}
   .hero .links {row-gap:4px}
@@ -2428,7 +2489,14 @@ body[data-intent="find-clients"] .pick-trade {
 .account-credit {grid-column:1/-1;color:var(--quiet);font-size:14px;line-height:1.45}
 #opening {font-size:16px;margin-top:10px;color:var(--ink)}
 #try-trade {display:block;color:var(--ink)}
-.hero .note .tour-link {font-weight:650;white-space:nowrap;display:inline-block;margin-top:3px}
+.hero .note .tour-link {
+  font-weight:660;white-space:nowrap;display:flex;align-items:center;gap:8px;
+  min-height:44px;width:max-content;max-width:100%;margin-top:4px;text-decoration:none;
+}
+.tour-link svg {width:22px;height:22px}
+.tour-link span {font-size:13px;font-weight:650;background:#e5ecf6;color:var(--blue);border-radius:5px;padding:2px 6px}
+.tour-link:hover {text-decoration:underline}
+.hero #hero-title {text-wrap:balance}
 .hero .note .unlock-note {margin-right:5px}
 #watch .book-angle strong {font-weight:720}
 #watch .book-angle strong::after {content:' ·';font-weight:550}
@@ -2441,6 +2509,6 @@ body[data-intent="find-clients"] .pick-trade {
   .hero .variation {line-height:1.4}
 }
 
-#tour-screen video.compact {aspect-ratio:800/956;max-height:68svh}
+#tour-screen video.compact {aspect-ratio:864/1168;max-width:min(100%,51svh);max-height:69svh}
 #tour-screen video.compact::cue {font-size:15px;background-color:#192c4c}
 #tour-screen video:not(.compact)::cue {font-size:clamp(16px,1.6vw,26px)}

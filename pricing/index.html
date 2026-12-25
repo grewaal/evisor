@@ -37,10 +37,10 @@
   <link rel="manifest" href="/assets/v4-release/site.webmanifest?v=20261215v4">
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/v4-release/landing.css?v=20261224v1">
+  <link rel="stylesheet" href="/assets/v4-release/landing.css?v=20261225v1">
   <script src="/assets/v4-release/config.js?v=20261224v1" defer></script>
   <script src="/assets/v4-release/landing.js?v=20261224v1" defer></script>
-  <script src="/assets/v4-release/experience.js?v=20261224v1" defer></script>
+  <script src="/assets/v4-release/experience.js?v=20261225v1" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://evisor.app/#website","url":"https://evisor.app/","name":"Evisor","description":"Explore businesses near you, calculate a bookkeeping fee and send proposals and engagement letters for signature. Start free with masked previews. No card required.","inLanguage":"en-US","publisher":{"@id":"https://evisor.app/#organization"}},{"@type":"Organization","@id":"https://evisor.app/#organization","name":"Evisor","url":"https://evisor.app/","logo":{"@type":"ImageObject","url":"https://evisor.app/assets/v4-release/icon-512.png","width":512,"height":512}}]}</script>
 <!-- published stories --><link rel="stylesheet" href="/assets/v4-release/stories.css?v=4">
 <script src="/assets/v4-release/stories.js?v=3" defer></script>
@@ -276,14 +276,14 @@
     <div class="wrap split">
       <div class="hero-copy">
         <p class="label">For US bookkeepers</p>
-        <h2 id="hero-title" data-hero-h1>You know the books. Find your next client.</h2>
-        <p class="intro">Find businesses by industry and ZIP code. Draft a first email, price the work and send a proposal.</p>
+        <h2 id="hero-title" data-hero-h1>Find your next client. Know what to say.</h2>
+        <p class="intro">Search by industry and ZIP code. See why a business might be a fit, draft a first email and turn a reply into a proposal.</p>
         <div class="links">
           <a class="btn primary" data-cta="hero" data-plan="free" href="https://my.evisor.app/register">Search my area free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <a class="jump" data-cta="hero_more" href="#example"><span>Try a sample</span></a>
         </div>
-        <p class="trust"><svg aria-hidden="true"><use href="#i-check"/></svg>Start free · No card required</p>
-        <p class="note"><span class="unlock-note">Preview contact options. <a href="#pricing">10 unlocks for $39/month</a> reveal names and available details.</span> <a href="#tour" class="tour-link">Watch the 54-second tour</a></p>
+        <p class="trust"><svg aria-hidden="true"><use href="#i-check"/></svg>No credit card required</p>
+        <p class="note"><span class="unlock-note">Preview contact options free. <a href="#pricing">$39/month</a> unlocks 10 business names and their available details.</span> <a href="#tour" class="tour-link" data-play-tour><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M9 6.8L17 12 9 17.2Z" fill="white"/></svg>See Find Clients in action <span>0:30</span></a></p>
       </div>
       <div class="sample" id="example" aria-label="Fictional business profiles in Austin, Texas" role="group">
         <div class="pick-trade enhanced" role="group" aria-label="Compare two sample contractors">
@@ -301,7 +301,7 @@
           <div aria-live="polite" aria-atomic="true">
             <div class="line caption"><span id="where">Austin, TX · 78704</span><span class="sample-state">Free preview</span></div>
             <h2 id="business">Plumbing contractor</h2>
-            <p id="reason">A South Austin plumber who handles repairs and remodels.</p>
+            <p id="reason">The plumber’s website lists repairs and kitchen remodels.</p>
             <p class="book-angle"><strong>Why it matters</strong> <span id="fit-angle">One late supplier bill can change the profit on a remodel.</span></p>
             <p id="route-label">On file for this business</p>
             <div id="routes"><span>Phone</span><span>Email</span><span>Website</span><span class="social-signal">Social presence</span></div>
@@ -347,17 +347,31 @@
   </section>
 
   <div id="tour" class="wrap tour">
-    <div>
-      <strong id="tour-label">See Find Clients in action</strong>
-      <p>Choose an area, review a business and see a paid unlock on Essentials.</p>
-      <p class="learn-count">14 step-by-step guides inside Learn Evisor · Captions and transcripts</p>
+    <div class="tour-copy">
+      <p class="label">Inside Find Clients</p>
+      <h2 id="tour-label">Would you email this bakery?</h2>
+      <p>They just opened a second shop and posted a bookkeeping job. Before you pitch, there’s one thing worth asking.</p>
+      <p class="learn-count">A fictional sample from Evisor · No signup needed</p>
     </div>
-    <button class="btn enhanced" type="button" id="tour-toggle" aria-expanded="false" aria-controls="tour-screen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z" fill="currentColor" stroke="none"/></svg><span>Watch 54 seconds</span></button>
+    <button class="enhanced tour-cover" type="button" id="tour-toggle" aria-expanded="false" aria-controls="tour-screen">
+      <img src="/assets/v4-release/find-clients-story.jpg" width="960" height="540" loading="lazy" decoding="async" alt="">
+      <span class="tour-action"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z" fill="currentColor" stroke="none"/></svg><span id="tour-verb">Watch 30 seconds</span></span>
+    </button>
     <div id="tour-screen" hidden></div>
     <details class="tour-text">
-      <summary>Read the walkthrough</summary>
-      <p>Choose the area where you'd like to find clients. It doesn't have to match your own practice address. This practice is set to Austin, Texas, 78702. You can adjust the state, ZIP and distance anytime.</p><p> Take a closer look at Northline Design Studio. Review what the business does, where it's located and the information Evisor has brought together — then decide if it's a good fit.</p><p> When you're ready, select Unlock business details. Northline is now unlocked. The available contact routes are visible, so you can prepare a more informed next step.</p><p> The brief separates what Evisor knows from general industry ideas. Use verified business details as facts, and treat general talking points as prompts—not claims about Northline.</p>
+      <summary>Read the example and get the email</summary>
+      <p>Juniper Street Bakery opened a second shop in Denver. Its sample careers page lists 12–16 hours of bookkeeping a week, including Square deposits, supplier bills and monthly reports.</p>
+      <p>The second shop gives you a reason to ask about reconciling sales across locations. The posting leaves one question open. Would the owner consider an independent bookkeeper?</p>
+      <div id="bakery-draft"><strong>Subject: Bookkeeping for your second location</strong>
+        <p>Hi Emily,</p>
+        <p>I saw that your new shop is open and you’re looking for help with Square payouts and supplier bills.</p>
+        <p>Would you consider an independent bookkeeper, or is the role in-house only?</p>
+        <p>[Your name]</p>
+      </div>
+      <div class="email-tools enhanced"><button id="copy-bakery" type="button" class="outline">Copy example email</button><span id="bakery-status" role="status"></span></div>
+      <p class="small">Use only details you can confirm. Real listings vary. A job post doesn’t mean the owner wants to outsource.</p>
     </details>
+    <p class="tour-guides">New to Evisor? Your account includes <a href="#learn">14 step-by-step video guides</a> with captions and transcripts.</p>
   </div>
   <section id="find" data-section="find" class="section" aria-labelledby="find-title">
     <div class="wrap split">
@@ -572,7 +586,7 @@
         <p>Still unsure? <a href="#contact">Ask us about your practice</a>.</p>
       </div>
       <div>
-        <details id="learn"><summary>Can someone walk me through it?</summary><p>Open Learn Evisor in your account for 14 step-by-step video guides with captions and transcripts. Start with finding a business, preparing an email or pricing a job. <a href="#tour">Preview Find Clients here</a>.</p></details>
+        <details id="learn"><summary>Can someone walk me through it?</summary><p>Open Learn Evisor in your account for 14 step-by-step video guides with captions and transcripts. Start with finding a business, preparing an email or pricing a job. <a href="#tour">See the bakery example</a>.</p></details>
         <details id="clients"><summary>Do these businesses need a bookkeeper?</summary><p>The list shows businesses that fit your search. Some may already have a bookkeeper. A listing doesn’t mean the owner has requested a quote. An unlock gives you the available contact details. It doesn’t guarantee a reply.</p></details>
         <details id="data"><summary>Why use Evisor if I already use Maps or AI?</summary><p>If your current research works, keep it. Evisor lets you review location, industry and reported contact methods together, then track prospects on paid plans. You can also bring a referral straight to the fee calculator and proposal without using an unlock.</p><p>Business listings and available public evidence can be incomplete. An observation date may refer to a listing update, so check the source before treating a business as newly opened.</p></details>
         <details id="unlock"><summary>What if the contact details are wrong?</summary><p>One unlock reveals a business name and the contact details available for that profile. Check which methods are listed before using one. A phone listing doesn’t mean an email is included.</p><p>If Evisor can’t deliver a promised contact method at unlock, the app can return that unlock to your allowance. For outdated details, <a href="#contact">ask support to review the listing</a>. A missing reply doesn’t qualify for a replacement. <a href="https://my.evisor.app/refund-policy">Subscription refunds</a> are separate.</p></details>
@@ -595,7 +609,7 @@
     </div>
   </section>
   <section class="wrap contact" aria-label="Support">
-    <div id="founder"><strong id="founder-title">About Evisor</strong><p>Built by Sukhraj Grewal for independent bookkeepers. <a href="mailto:grewal@evisor.app">grewal@evisor.app</a> · <a href="https://my.evisor.app/terms">Operator and terms</a></p></div>
+    <div id="founder"><strong id="founder-title">About Evisor</strong><p>Built by Grewal for independent bookkeepers. <a href="mailto:grewal@evisor.app">grewal@evisor.app</a> · <a href="https://my.evisor.app/terms">Operator and terms</a></p></div>
     <details id="contact">
       <summary id="contact-title">Contact Evisor</summary>
       <p>Email <a href="mailto:hello@evisor.app">hello@evisor.app</a> or send a question here. Please leave out client and financial details.</p>
@@ -608,7 +622,7 @@
     </form>
     </details>
   </section>
-  <script id="guide-data" type="application/json">[{"category":"Plumbing contractor","reason":"A South Austin plumber who handles repairs and remodels.","question":"When a supplier bill comes in after a job closes, how do you match it to the right job?","why":"A missed bill makes a job look more profitable than it was. The owner can answer without sharing a dollar amount.","search":"Construction trades · South Austin","referral":"If you like tracking costs by job, look for a plumber who does remodels. Materials and labor need to land on the same job.","cue":"Look for a plumber who does remodels. If you know job costing, start with a bill that arrives late.","subject":"Job costs on remodels","lead":"I saw you handle both repairs and remodels.","benefit":"I’m a bookkeeper and I help contractors see what each job earned after materials and labor.","angle":"One late supplier bill can change the profit on a remodel.","query":"plumbing"},{"category":"Neighborhood café","reason":"An East Austin café taking orders in person and online.","question":"When you close out the day, do tips and processing fees show up on the same report?","why":"A café can have a full day of card sales and a smaller deposit. Tips, fees and payout dates are all worth checking.","search":"Food service · East Austin","referral":"If visits made it easier to collect records, look for another café within the area you already serve.","cue":"Look for a café that takes card payments. If you reconcile deposits, ask about the daily sales report.","subject":"Matching café deposits","lead":"I noticed you take orders online and at the counter.","benefit":"I help café owners match their sales reports to what actually lands in the bank.","angle":"Card fees and tips can make deposits hard to match to sales.","query":"cafés"},{"category":"Landscaping service","reason":"A South Austin crew offering weekly mowing and garden projects.","question":"Can you see what you earn on weekly mowing separately from one-off projects?","why":"The same crew may do both kinds of work at different margins.","search":"Outdoor services · South Austin","referral":"Try businesses with both recurring and project work.","cue":"Look for a landscaper who offers both weekly mowing and one-time projects.","subject":"Mowing and project costs","lead":"I saw you offer weekly mowing as well as garden projects.","benefit":"I’m a bookkeeper and I help owners see which jobs pay off after crew time and materials.","angle":"Recurring routes and one-off projects earn different margins.","query":"landscaping"},{"category":"Dental practice","reason":"A Northwest Austin practice taking insurance and card payments.","question":"When several claims land in one deposit, how do you match them to individual payments?","why":"Use this only if you know how to reconcile payments across different sources.","search":"Dental practices · Northwest Austin","referral":"Look for a similar mix of payment sources.","cue":"Look for a practice that takes insurance as well as card payments.","subject":"Matching insurance deposits","lead":"I saw your practice takes both insurance and card payments.","benefit":"I help dental offices reconcile the bank deposits with the payments in their practice software.","angle":"One insurance deposit can cover several patients.","query":"dental practices"},{"category":"Cleaning service","reason":"A Southeast Austin cleaning crew with recurring weekly jobs.","question":"How do you spot when a regular job starts taking your crew longer than you quoted for?","why":"An extra half hour every week adds up. A time record by address can show which jobs need a closer look.","search":"Cleaning services · Southeast Austin","referral":"If recurring work suits you, try cleaning companies. Ask how they track time across regular visits.","cue":"Look for a cleaning company that offers weekly visits. If you track payroll by job, ask how the crew logs time.","subject":"Time on weekly cleans","lead":"I noticed you offer weekly cleanings.","benefit":"I’m a bookkeeper and I help owners spot jobs where extra crew time is eating into a flat fee.","angle":"Extra time on a weekly clean adds up over a month.","query":"cleaning services"},{"category":"General contractor","reason":"A West Austin builder handling changes to custom home projects.","question":"When a client changes the plans, where do you track the extra labor and materials against the new price?","why":"This works if you can help the owner compare actual costs with an updated estimate.","search":"Construction · West Austin","referral":"Try contractors whose projects involve change orders.","cue":"Look for a builder who does custom work. Ask how a mid-project change affects the budget.","subject":"Costs on change orders","lead":"I saw you build custom homes.","benefit":"I help builders track how changes during a build affect the profit on each job.","angle":"A change order can add labor before the invoice changes.","query":"construction"}]</script>
+  <script id="guide-data" type="application/json">[{"category":"Plumbing contractor","reason":"The plumber’s website lists repairs and kitchen remodels.","question":"When a supplier bill comes in after a job closes, how do you match it to the right job?","why":"A missed bill makes a job look more profitable than it was. The owner can answer without sharing a dollar amount.","search":"Construction trades · South Austin","referral":"If you like tracking costs by job, look for a plumber who does remodels. Materials and labor need to land on the same job.","cue":"Look for a plumber who does remodels. If you know job costing, start with a bill that arrives late.","subject":"Job costs on remodels","lead":"I saw you handle both repairs and remodels.","benefit":"I’m a bookkeeper and I help contractors see what each job earned after materials and labor.","angle":"One late supplier bill can change the profit on a remodel.","query":"plumbing"},{"category":"Neighborhood café","reason":"An East Austin café taking orders in person and online.","question":"When you close out the day, do tips and processing fees show up on the same report?","why":"A café can have a full day of card sales and a smaller deposit. Tips, fees and payout dates are all worth checking.","search":"Food service · East Austin","referral":"If visits made it easier to collect records, look for another café within the area you already serve.","cue":"Look for a café that takes card payments. If you reconcile deposits, ask about the daily sales report.","subject":"Matching café deposits","lead":"I noticed you take orders online and at the counter.","benefit":"I help café owners match their sales reports to what actually lands in the bank.","angle":"Card fees and tips can make deposits hard to match to sales.","query":"cafés"},{"category":"Landscaping service","reason":"A South Austin crew offering weekly mowing and garden projects.","question":"Can you see what you earn on weekly mowing separately from one-off projects?","why":"The same crew may do both kinds of work at different margins.","search":"Outdoor services · South Austin","referral":"Try businesses with both recurring and project work.","cue":"Look for a landscaper who offers both weekly mowing and one-time projects.","subject":"Mowing and project costs","lead":"I saw you offer weekly mowing as well as garden projects.","benefit":"I’m a bookkeeper and I help owners see which jobs pay off after crew time and materials.","angle":"Recurring routes and one-off projects earn different margins.","query":"landscaping"},{"category":"Dental practice","reason":"A Northwest Austin practice taking insurance and card payments.","question":"When several claims land in one deposit, how do you match them to individual payments?","why":"Use this only if you know how to reconcile payments across different sources.","search":"Dental practices · Northwest Austin","referral":"Look for a similar mix of payment sources.","cue":"Look for a practice that takes insurance as well as card payments.","subject":"Matching insurance deposits","lead":"I saw your practice takes both insurance and card payments.","benefit":"I help dental offices reconcile the bank deposits with the payments in their practice software.","angle":"One insurance deposit can cover several patients.","query":"dental practices"},{"category":"Cleaning service","reason":"A Southeast Austin cleaning crew with recurring weekly jobs.","question":"How do you spot when a regular job starts taking your crew longer than you quoted for?","why":"An extra half hour every week adds up. A time record by address can show which jobs need a closer look.","search":"Cleaning services · Southeast Austin","referral":"If recurring work suits you, try cleaning companies. Ask how they track time across regular visits.","cue":"Look for a cleaning company that offers weekly visits. If you track payroll by job, ask how the crew logs time.","subject":"Time on weekly cleans","lead":"I noticed you offer weekly cleanings.","benefit":"I’m a bookkeeper and I help owners spot jobs where extra crew time is eating into a flat fee.","angle":"Extra time on a weekly clean adds up over a month.","query":"cleaning services"},{"category":"General contractor","reason":"A West Austin builder handling changes to custom home projects.","question":"When a client changes the plans, where do you track the extra labor and materials against the new price?","why":"This works if you can help the owner compare actual costs with an updated estimate.","search":"Construction · West Austin","referral":"Try contractors whose projects involve change orders.","cue":"Look for a builder who does custom work. Ask how a mid-project change affects the budget.","subject":"Costs on change orders","lead":"I saw you build custom homes.","benefit":"I help builders track how changes during a build affect the profit on each job.","angle":"A change order can add labor before the invoice changes.","query":"construction"}]</script>
 </main>
 <footer>
   <div class="wrap">
@@ -618,7 +632,7 @@
       <a href="/find-clients/">Business profiles</a><a href="/coverage/">US coverage</a><a href="/fee-calculator/">Monthly fee calculator</a>
       <a href="/proposals/">Sample proposal</a><a href="/engagement-letters/">Engagement letters</a><a href="/pricing/">Plans and limits</a>
     </nav>
-    <div class="footlinks"><a href="#tour">Video tour</a><a href="#journey">Client walkthrough</a><a href="#practice">Practice calculator</a><a href="#contact">Contact</a></div>
+    <div class="footlinks"><a href="#tour">Find Clients video</a><a href="#journey">Client walkthrough</a><a href="#practice">Practice calculator</a><a href="#contact">Contact</a></div>
     <div class="footlinks">
       <a href="https://my.evisor.app/trust">Trust</a><a href="https://my.evisor.app/privacy">Privacy</a><a href="https://my.evisor.app/terms">Terms</a><a href="https://my.evisor.app/refund-policy">Refunds</a><a href="https://my.evisor.app/acceptable-use">Acceptable use</a><a href="https://my.evisor.app/dpa">DPA</a><a href="https://my.evisor.app/subprocessors">Subprocessors</a><a href="https://my.evisor.app/cookie-policy">Cookies</a><button class="plain enhanced" type="button" data-cookie-settings>Cookie settings</button>
     </div>
