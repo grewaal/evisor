@@ -74,7 +74,11 @@ def visit(browser, width, height, *, javascript=True, path='/'):
             page.wait_for_function("document.fonts.status === 'loaded'")
         initial = sum(len(gzip.compress(f.read_bytes())) for f in assets
                       if f.suffix in ('.html', '.css', '.js', '.svg'))
-        assert initial <= 60 * 1024, f'First load exceeds 60 KiB gzip: {initial} bytes'
+        assert initial <= 32 * 1024, f'First load exceeds 32 KiB gzip: {initial} bytes'
+        if javascript and not path:
+            first = initial + sum(f.stat().st_size for f in assets if f.suffix in ('.woff2','.webp','.avif'))
+            print(f'{width}px estimated initial payload {first} bytes, code {initial} bytes')
+            assert first < 310 * 1024, first
         assert not any(f.suffix in ('.mp4', '.webm') for f in assets), 'Video downloaded before play'
         yield page, tags
         assert not errors, errors
@@ -296,6 +300,80 @@ def check_shortcuts(browser):
         page.wait_for_url(ORIGIN + '/#pricing')
 
 
+def check_sources(browser):
+    # Redirects only pass a known platform. A tagged link takes precedence.
+    cases = [
+        ('/outreach/', 'https://l.facebook.com/private?x=123', 'facebook', 'referrer'),
+        ('/', 'https://www.youtube.com/watch?v=123', 'youtube', 'referrer'),
+        ('/?utm_source=instagram&utm_medium=social&utm_campaign=precision&utm_content=bio',
+         'https://l.facebook.com/private', 'instagram', 'tagged'),
+        ('/', 'https://youtube.com.example.org/private', 'other_referral', 'referrer'),
+        ('/', None, 'direct_or_unknown', 'unknown'),
+    ]
+    for path, referrer, value, method in cases:
+        with visit(browser, 390, 844) as (page, tags):
+            if referrer:
+                page.goto(ORIGIN + path, referer=referrer, wait_until='commit')
+                if path == '/outreach/':
+                    page.wait_for_url(ORIGIN+'/?via=facebook#outreach')
+                page.wait_for_load_state()
+            hero = page.locator('a[data-cta=hero]')
+            check_signup(hero)
+            assert not tags
+            page.locator('[data-consent=granted]').click()
+            info = page.evaluate("window.dataLayer.find(x=>x[1]==='landing_context')[2]")
+            assert info['landing_source'] == value and info['source_method'] == method, info
+            query = parse_qs(urlsplit(hero.get_attribute('href')).query)
+            if value in ['facebook', 'youtube', 'instagram']:
+                assert query['utm_source'] == [value], query
+            else:
+                assert 'utm_source' not in query
+            if value == 'instagram':
+                assert query['utm_content'] == ['bio'] and query['utm_campaign'] == ['precision']
+            assert 'private' not in page.evaluate('JSON.stringify(window.dataLayer)')
+
+
+def check_demo(browser):
+    for width, quality in [(390, 720), (1440, 1080)]:
+        with visit(browser, width, 880) as (page, tags):
+            player = page.locator('#walkthrough-video')
+            assert not player.get_attribute('src')
+            expect(player).to_be_hidden()
+            expect(page.locator('.poster img')).to_have_attribute('loading', 'lazy')
+            expect(page.locator('.review:visible')).to_have_count(1)
+            for i, name in enumerate(['Greg Thompson','Julian Reyes','Claire Andrews','Sarah Jenkins']):
+                page.locator(f'[data-review="{i}"]').click()
+                expect(page.locator('.review:visible h3')).to_contain_text(name)
+            assert not player.get_attribute('src')
+            # Some Linux runners lack licensed H.264 decoding. Simulate only the
+            # media clock. Exercise the production event handlers and source choice.
+            page.evaluate("""() => {
+              const v=document.querySelector('video');
+              Object.defineProperty(v,'play',{value:()=>Promise.resolve()});
+              Object.defineProperty(v,'duration',{value:73});
+              Object.defineProperty(v,'played',{get:()=>({length:1,start:()=>0,end:()=>window.watched||0})});
+            }""")
+            page.locator('[data-consent=granted]').click()
+            page.locator('[data-play=hero]').click()
+            expect(player).to_be_visible()
+            expect(player).to_have_attribute('src', re.compile(f'precision-{quality}.mp4'))
+            expect(player.locator('track')).to_have_attribute('src', re.compile('precision.en.vtt'))
+            player.evaluate("v=>v.dispatchEvent(new Event('playing'))")
+            page.locator('[data-time="49"]').click()
+            player.evaluate("v=>{ window.watched=3; v.dispatchEvent(new Event('timeupdate')) }")
+            events = page.evaluate("window.dataLayer.map(x=>x[1])")
+            assert 'video_progress' not in events and 'video_start' in events and 'demo_chapter' in events
+            player.evaluate("""v=>{window.watched=73;v.dispatchEvent(new Event('timeupdate'));
+                v.dispatchEvent(new Event('timeupdate'));v.dispatchEvent(new Event('ended'));}""")
+            expect(page.locator('#film-end')).to_be_visible()
+            events = page.evaluate("window.dataLayer.map(x=>x[1])")
+            assert events.count('video_progress') == 4 and events.count('video_complete') == 1, events
+            check_signup(page.locator('[data-cta=video_end]'))
+            assert len(tags) == 1
+    print(f'PASS {ENGINE} reviews, video controls, conversion events and consented referral sources')
+
+
+
 if __name__ == '__main__':
     faulthandler.dump_traceback_later(75, repeat=True)
     with sync_playwright() as playwright:
@@ -307,6 +385,8 @@ if __name__ == '__main__':
             for viewport in [(375, 812), (1280, 800)]:
                 check_device(browser, *viewport, javascript=False)
             check_consent(browser)
+            check_sources(browser)
+            check_demo(browser)
             check_shortcuts(browser)
             print(f'PASS {ENGINE} consent and legacy links')
         finally:

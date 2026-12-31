@@ -11,7 +11,7 @@
   const entry = location.hash.slice(1);
   const campaigns = ['first-client', 'more-clients', 'find-clients', 'outreach', 'fee-calculator',
     'proposals', 'engagement-letters', 'coverage', 'pricing'];
-  const campaignPage = campaigns.includes(entry) ? entry : 'home';
+  const campaignPage = [...campaigns, 'watch', 'tour', 'stories', 'example', 'faq'].includes(entry) ? entry : 'home';
   const angles = new Map([
     ['new', 'first-client'], ['referrals', 'more-clients'], ['leads', 'outreach'],
     ['pricing', 'fee-calculator'], ['book', 'fee-calculator'], ['signing', 'engagement-letters'],
@@ -32,8 +32,8 @@
     $('#hero-title').firstChild.textContent = first ? 'Find your first' : 'Between referrals?';
     if (!first) $('#hero-title span').textContent = 'Find your next client.';
     $('#pitch').textContent = first
-      ? 'Start with a trade you know and a ZIP code. Pick a business, find a reason to write and ask the owner one question about their books.'
-      : 'Think of a client you enjoy working with. Search for businesses in the same industry and see how to start a conversation with the owner.';
+      ? 'Start with a trade you know. Evisor finds local businesses, explains why they might be a fit and drafts an email you can make your own.'
+      : 'Think of a client you enjoy working with. Evisor helps you find similar businesses and drafts an opening email for each one.';
   }
   const menu = $('#menu');
   const nav = $('#mobile-menu');
@@ -59,72 +59,53 @@
   if (desktop.addEventListener) desktop.addEventListener('change', () => setMenu(false));
   else desktop.addListener(() => setMenu(false));
 
-  // Only fixed campaign labels may cross domains. Never forward free text or click IDs.
+  // Source names and placements are a closed vocabulary. Never send a URL path,
+  // search term, click ID, free-text parameter or message to analytics.
+  const { gaId, consentKey, edition, sources } = C.analytics;
   const allowed = {
-    utm_source: [
-      'facebook',
-      'youtube',
-      'referral',
-      'partner',
-      'reddit',
-      'fb',
-      'messenger',
-      'instagram',
-      'google',
-      'newsletter',
-      'email',
-      'linkedin',
-      'qa',
-    ],
-    utm_medium: [
-      'organic',
-      'video',
-      'bio',
-      'social',
-      'organic_social',
-      'referral',
-      'dm',
-      'messenger',
-      'email',
-      'post',
-      'comment',
-      'paid_social',
-      'cpc',
-    ],
-    utm_campaign: [
-      'home',
-      'find',
-      'find_clients',
-      'find-clients',
-      'first-client',
-      'more-clients',
-      'outreach',
-      'coverage',
-      'fee-calculator',
-      'proposals',
-      'engagement-letters',
-      'new',
-      'referrals',
-      'pricing',
-      'fee_calculator',
-      'signing',
-      'engagement_letters',
-      'book',
-      'firm',
-      'leads',
-      'facebook',
-      'bookkeeping',
-      'launch',
-    ],
+    utm_source: [...new Set(Object.values(sources)), 'fb', 'email', 'newsletter', 'partner',
+      'referral', 'educator', 'podcast', 'qa'],
+    utm_medium: ['organic', 'video', 'bio', 'social', 'organic_social', 'referral', 'dm',
+      'messenger', 'email', 'post', 'comment', 'paid_social', 'cpc', 'paid', 'social_media',
+      'shorts', 'reels', 'organic_video', 'group', 'partner', 'community'],
+    utm_campaign: ['home', 'find', 'find_clients', ...campaigns, ...angles.keys(),
+      'fee_calculator', 'engagement_letters', 'facebook', 'bookkeeping', 'launch', 'demo',
+      'precision', 'first_client', 'more_clients', 'youtube', 'instagram', 'new_year', 'jan_2027'],
     utm_content: ['comment', 'post', 'reply', 'dm', 'profile', 'group', 'messenger', 'link',
-      'video', 'description', 'bio', 'short', 'shorts', 'reel', 'reels', 'pinned_comment'],
+      'video', 'description', 'bio', 'short', 'shorts', 'reel', 'reels', 'pinned_comment',
+      'story', 'stories', 'channel', 'community', 'pinned', 'caption', 'partner', 'precision'],
   };
   const campaign = {};
   for (const [key, values] of Object.entries(allowed)) {
     const value = (params.get(key) || '').toLowerCase();
     if (values.includes(value)) campaign[key] = value;
   }
-  const { gaId, consentKey, edition } = C.analytics;
+  const viaLabel = params.get('via');
+  const referredBy = Object.values(sources).includes(viaLabel) || viaLabel === 'other_referral'
+    ? viaLabel : '';
+  let refHost = '';
+  try { if (document.referrer) refHost = new URL(document.referrer).hostname; } catch {}
+  const match = Object.keys(sources).find(host => refHost === host || refHost.endsWith('.' + host));
+  const external = refHost && refHost !== location.hostname && refHost !== 'evisor.app' && !refHost.endsWith('.evisor.app');
+  const platform = referredBy || sources[match] || (external ? 'other_referral' : '');
+  const method = campaign.utm_source ? 'tagged' : platform ? 'referrer' : 'unknown';
+  if (!campaign.utm_source && platform && platform !== 'other_referral') {
+    campaign.utm_source = platform;
+    // Only the referring site is known. Do not guess ad, group, DM or search campaign.
+    if (!campaign.utm_medium) campaign.utm_medium = 'referral';
+  }
+  const attribution = {
+    entry: campaignPage,
+    landing_source: campaign.utm_source || platform || 'direct_or_unknown',
+    landing_medium: campaign.utm_medium || (external ? 'referral' : 'unknown'),
+    source_method: method,
+  };
+  const gaCampaign = {};
+  for (const [field, key] of Object.entries({source: 'utm_source', medium: 'utm_medium',
+      name: 'utm_campaign', content: 'utm_content'})) {
+    if (campaign[key]) gaCampaign['campaign_' + field] = campaign[key];
+  }
+
   let consent = null,
     loaded = false,
     billing = C.defaultBilling;
@@ -132,12 +113,14 @@
     consent = localStorage.getItem(consentKey);
   } catch {}
   const allowedAnalytics = () => consent === 'granted';
-  let demoUsed = false;
+  let demoUsed = false, watchedDemo = false;
   function track(name, data = {}) {
     if (!allowedAnalytics() || !loaded) return;
     if (name === 'demo_interaction' || name === 'resource_use' || name === 'fee_calculator') demoUsed = true;
-    if (name === 'cta_click') data = { ...data, after_demo: demoUsed };
-    window.gtag('event', name, { landing_edition: edition, ...data });
+    if (name === 'video_start') watchedDemo = true;
+    if (['cta_click', 'app_handoff', 'plan_selected', 'registration_entry'].includes(name))
+      data = { ...data, after_demo: demoUsed, after_video: watchedDemo };
+    window.gtag('event', name, { landing_edition: edition, ...attribution, ...data });
   }
   function enableAnalytics() {
     window['ga-disable-' + gaId] = false;
@@ -149,9 +132,9 @@
     };
     const source = new URL($('link[rel=canonical]').href);
     Object.entries(campaign).forEach(([key, value]) => source.searchParams.set(key, value));
-    const referrer = document.referrer && new URL(document.referrer).origin;
+    const referrer = match ? 'https://' + match + '/' : '';
     window.gtag('js', new Date());
-    window.gtag('set', { page_location: source.href, page_referrer: referrer || '' });
+    window.gtag('set', { page_location: source.href, page_referrer: referrer, ...gaCampaign });
     window.gtag('config', gaId, {
       send_page_view: false,
       allow_google_signals: false,
@@ -218,7 +201,7 @@
         } catch {}
         if (allowedAnalytics()) enableAnalytics();
         else {
-          demoUsed = false;
+          watchedDemo = demoUsed = false;
           window['ga-disable-' + gaId] = true;
           for (const key of [
             '_ga',
@@ -270,16 +253,16 @@
       offer: 'I help cafés match sales to bank deposits. If that takes time each week, I’d be happy to compare notes.',
     },
     florist: {
-      name: 'Fern & Field', detail: 'Wedding flowers and a retail shop',
+      name: 'Fern & Field', detail: 'Wedding deposits can sit on the books for months alongside daily retail sales.',
       routes: 'Email and phone listed',
       question: 'When a couple pays a deposit months before the wedding, how do you keep it separate from this week’s shop sales?',
       intro: 'I noticed you do wedding flowers as well as daily arrangements.',
       offer: 'I’m a bookkeeper. If tracking those deposits takes time, I’d be happy to share a simple way to organize them.',
     },
     contractor: {
-      name: 'Oakline Remodels', detail: 'Kitchen remodels and repairs',
+      name: 'Oakline Remodels', detail: 'Materials for several remodels can appear on one supplier bill. Each job needs its share.',
       routes: 'Email, phone and website listed',
-      question: 'When a supplier bill comes in after a remodel wraps up, how do you match it to the right job?',
+      question: 'When you buy materials for two jobs on one invoice, how do you split the cost between them?',
       intro: 'I saw that you handle both repairs and kitchen remodels.',
       offer: 'I’m a bookkeeper. If you’re piecing job costs together by hand, would it help to see a sample job report?',
     },
@@ -311,7 +294,7 @@
   function openEmail(show) {
     draft.hidden = !show;
     toggle.setAttribute('aria-expanded', String(show));
-    $('span', toggle).textContent = show ? 'Close draft' : 'Edit the first email';
+    $('span', toggle).textContent = show ? 'Close draft' : 'Edit this email';
     status.textContent = hint;
   }
   toggle.addEventListener('click', () => {
@@ -339,10 +322,6 @@
       editor.select();
       status.textContent = 'Text selected. Use Copy on your device.';
     }
-  });
-  $('.jump').addEventListener('click', () => {
-    if (draft.hidden) openEmail(true);
-    $('[data-trade][aria-pressed=true]').focus({preventScroll: true});
   });
   selectTrade('cafe');
 
@@ -406,13 +385,99 @@
     track('billing_toggle', {billing});
   });
 
-  const slot = $('#walkthrough-video');
-  const player = $('video', slot.content);
-  if (player.hasAttribute('poster') && $('source[src]', player) && $('track[src]', player)) {
-    player.addEventListener('play', () => track('demo_interaction', { action: 'watch_tour' }), { once: true });
-    player.addEventListener('error', () => player.remove(), true);
-    slot.replaceWith(player);
+  // Keep MP4 and caption URLs out of the loading path until a deliberate play.
+  const video = $('#walkthrough-video');
+  const cover = $('.poster');
+  const done = $('#film-end');
+  const failure = $('#film-error');
+  const moments = all('[data-time]');
+  const highlights = new Set();
+  let quality, origin, seek = null, started = false;
+  const videoInfo = () => ({ video_title: 'precision', video_provider: 'evisor',
+    video_duration: 73, video_quality: quality, play_from: origin });
+  function seekToChapter() {
+    if (seek === null || video.readyState < 1) return;
+    video.currentTime = seek;
+    seek = null;
   }
+  function watch(button) {
+    const from = button.dataset.play;
+    if (from === 'chapter') {
+      seek = Number(button.dataset.time);
+      track('demo_chapter', {second: Math.round(seek)});
+    }
+    if (!video.hasAttribute('src') || video.error) {
+      const network = navigator.connection;
+      const light = matchMedia('(max-width: 820px)').matches ||
+        network?.saveData || ['2g','slow-2g','3g'].includes(network?.effectiveType);
+      quality = light ? '720p' : '1080p';
+      const trackElement = $('track', video);
+      trackElement.src = trackElement.dataset.file;
+      video.src = light ? cover.href : '/assets/v4-release/tour/precision-1080.mp4';
+    }
+    if (!started) origin = from;
+    cover.hidden = done.hidden = failure.hidden = true;
+    video.hidden = false;
+    seekToChapter();
+    // Native playback inside the same tap keeps mobile media policies intact.
+    const play = video.play();
+    if (play) play.catch(error => {
+      if (error.name !== 'AbortError' && error.name !== 'NotAllowedError') failure.hidden = false;
+    });
+    video.focus({preventScroll: true});
+    video.scrollIntoView({block: 'center'});
+  }
+  for (const button of all('[data-play]')) button.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    watch(button);
+  });
+  video.addEventListener('loadedmetadata', seekToChapter);
+  video.addEventListener('playing', () => {
+    done.hidden = failure.hidden = true;
+    if (!started) {
+      started = true;
+      track('video_start', videoInfo());
+    }
+  });
+  video.addEventListener('timeupdate', () => {
+    if (!started) return;
+    const active = moments.filter(b => Number(b.dataset.time) <= video.currentTime).pop();
+    for (const b of moments) b.setAttribute('aria-current', String(b === active));
+    // Seeking directly to a chapter must not count skipped minutes as watched.
+    let watched = 0;
+    for (let i = 0; i < video.played.length; i++)
+      watched += video.played.end(i) - video.played.start(i);
+    for (const percent of [25, 50, 75, 90]) {
+      if (watched >= video.duration * percent / 100 && !highlights.has(percent)) {
+        highlights.add(percent);
+        track('video_progress', { ...videoInfo(), video_percent: percent });
+      }
+    }
+  });
+  video.addEventListener('ended', () => {
+    done.hidden = false;
+    track('video_end', { ...videoInfo(), reached_90: highlights.has(90) });
+    if (highlights.has(90)) track('video_complete', videoInfo());
+    started = false;
+    highlights.clear();
+  });
+  video.addEventListener('error', () => {
+    failure.hidden = false;
+    track('video_error', { ...videoInfo(), reason: video.error?.code || 0 });
+  });
+  if ('IntersectionObserver' in window) {
+    const onScreen = new IntersectionObserver(([item]) => {
+      if (!item.isIntersecting && !video.paused && !doc.fullscreenElement &&
+          !doc.pictureInPictureElement && !video.webkitDisplayingFullscreen) video.pause();
+    });
+    onScreen.observe($('.screen'));
+  }
+  for (const button of all('[data-review]')) button.addEventListener('click', () => {
+    for (const choice of all('[data-review]')) choice.setAttribute('aria-pressed', String(choice === button));
+    for (const story of all('.review')) story.classList.toggle('current', story.id === button.getAttribute('aria-controls'));
+    track('review_selected', { topic: button.textContent });
+  });
 
   // Known bookmarks open the requested example, including legacy campaign links.
   function follow(section) {
@@ -423,6 +488,7 @@
     if (['engagement-letters', 'sign', 'proposals'].includes(section)) {
       showDocument(section === 'engagement-letters' ? 'letter' : 'proposal');
     }
+    if (section === 'coverage') $('#sources').open = true;
     const el = section && doc.getElementById(section);
     if (el && el.tagName === 'DETAILS') el.open = true;
     if (el && section !== location.hash.slice(1)) el.scrollIntoView();

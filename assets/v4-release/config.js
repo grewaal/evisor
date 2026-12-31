@@ -319,7 +319,37 @@ window.EVISOR_CONFIG = {
   "analytics": {
     "gaId": "G-B4347EDBV9",
     "consentKey": "evisor_analytics_consent",
-    "edition": "landing_20261231"
+    "edition": "landing_video_20261231",
+    "sources": {
+      "youtube.com": "youtube",
+      "youtu.be": "youtube",
+      "facebook.com": "facebook",
+      "fb.com": "facebook",
+      "messenger.com": "messenger",
+      "instagram.com": "instagram",
+      "threads.net": "threads",
+      "threads.com": "threads",
+      "reddit.com": "reddit",
+      "linkedin.com": "linkedin",
+      "tiktok.com": "tiktok",
+      "x.com": "x",
+      "t.co": "x",
+      "twitter.com": "x",
+      "pinterest.com": "pinterest",
+      "google.com": "google",
+      "google.co.uk": "google",
+      "google.ca": "google",
+      "google.co.in": "google",
+      "bing.com": "bing",
+      "duckduckgo.com": "duckduckgo",
+      "search.yahoo.com": "yahoo",
+      "chatgpt.com": "chatgpt",
+      "perplexity.ai": "perplexity",
+      "claude.ai": "claude",
+      "substack.com": "substack",
+      "linktr.ee": "linktree",
+      "intuit.com": "intuit"
+    }
   },
   "offerRevision": "2026_11",
   "offerSource": {

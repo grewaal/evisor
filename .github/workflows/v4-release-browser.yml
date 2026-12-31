@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [codex/landing-bookkeeper-journey]
+    branches: [codex/landing-video-and-attribution]
   workflow_dispatch:
 
 permissions:
