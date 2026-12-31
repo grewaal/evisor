@@ -97,7 +97,7 @@
   const attribution = {
     entry: campaignPage,
     landing_source: campaign.utm_source || platform || 'direct_or_unknown',
-    landing_medium: campaign.utm_medium || (external ? 'referral' : 'unknown'),
+    landing_medium: campaign.utm_medium || (platform ? 'referral' : 'unknown'),
     source_method: method,
   };
   const gaCampaign = {};
@@ -283,8 +283,10 @@
     $('#routes').textContent = item.routes;
     $('#opener').textContent = '“' + item.question + '”';
     editor.value = item.draft ?? ['Hi there,', item.intro + ' ' + item.question, item.offer, '[Your name]'].join('\n\n');
-    editor.setSelectionRange(0, 0);
-    editor.scrollTop = 0;
+    if (!draft.hidden) {
+      editor.setSelectionRange(0, 0);
+      editor.scrollTop = 0;
+    }
     status.textContent = hint;
   }
   for (const b of all('[data-trade]')) b.addEventListener('click', () => {
@@ -392,7 +394,7 @@
   const failure = $('#film-error');
   const moments = all('[data-time]');
   const highlights = new Set();
-  let quality, origin, seek = null, started = false;
+  let quality, origin, seek = null, started = false, completed = false;
   const videoInfo = () => ({ video_title: 'precision', video_provider: 'evisor',
     video_duration: 73, video_quality: quality, play_from: origin });
   function seekToChapter() {
@@ -458,9 +460,11 @@
   video.addEventListener('ended', () => {
     done.hidden = false;
     track('video_end', { ...videoInfo(), reached_90: highlights.has(90) });
-    if (highlights.has(90)) track('video_complete', videoInfo());
-    started = false;
-    highlights.clear();
+    // played covers this source's lifetime, including replays.
+    if (!completed && highlights.has(90)) {
+      track('video_complete', videoInfo());
+      completed = true;
+    }
   });
   video.addEventListener('error', () => {
     failure.hidden = false;

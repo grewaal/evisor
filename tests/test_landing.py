@@ -318,6 +318,15 @@ def check_sources(browser):
                 def referring_page(route):
                     route.fulfill(content_type='text/html', body=f'<a href="{ORIGIN}{path}">Open Evisor</a>')
                 page.route(referrer, referring_page)
+                if ENGINE == 'firefox':
+                    # Firefox route.fulfill does not pass document.referrer on a
+                    # synthetic origin. Supply only this known fixture when absent.
+                    page.add_init_script("""
+                      if (location.hostname === 'evisor.test' && !document.referrer &&
+                          location.pathname === %s) {
+                        Object.defineProperty(document, 'referrer', {value: %s});
+                      }
+                    """ % (json.dumps(urlsplit(path).path), json.dumps(referrer)))
                 page.goto(referrer)
                 page.get_by_role('link', name='Open Evisor').click(no_wait_after=True)
                 destination = '/?via=facebook#outreach' if path == '/outreach/' else path
@@ -337,6 +346,24 @@ def check_sources(browser):
             if value == 'instagram':
                 assert query['utm_content'] == ['bio'] and query['utm_campaign'] == ['precision']
             assert 'private' not in page.evaluate('JSON.stringify(window.dataLayer)')
+
+
+def check_private_referral(browser):
+    # A messaging app or private browser may omit the referrer. A tagged link
+    # should still identify the source while a plain link remains unattributed.
+    for suffix in ['', '?utm_source=facebook&utm_medium=dm&utm_content=dm']:
+        with visit(browser, 390, 844) as (page, tags):
+            src = 'https://www.facebook.com/test-link'
+            def incoming(route):
+                route.fulfill(content_type='text/html', body=f'<a rel="noreferrer" href="{ORIGIN}/first-client/{suffix}">Open</a>')
+            page.route(src, incoming)
+            page.goto(src)
+            page.get_by_role('link', name='Open').click(no_wait_after=True)
+            page.wait_for_url(re.compile('^' + re.escape(ORIGIN+'/'+suffix+'#first-client') + '$'), timeout=8000)
+            assert not tags
+            page.locator('[data-consent=granted]').click()
+            info = page.evaluate("window.dataLayer.find(x=>x[1]==='landing_context')[2]")
+            assert info['landing_source'] == ('facebook' if suffix else 'direct_or_unknown'), info
 
 
 def check_demo(browser):
@@ -391,6 +418,7 @@ if __name__ == '__main__':
             for viewport in [(375, 812), (1280, 800)]:
                 check_device(browser, *viewport, javascript=False)
             check_consent(browser)
+            check_private_referral(browser)
             check_sources(browser)
             check_demo(browser)
             check_shortcuts(browser)

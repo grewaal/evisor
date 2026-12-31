@@ -34,6 +34,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/v4-release/favicon-32.png?v=20261215v4">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/v4-release/apple-touch-icon.png?v=20261215v4">
   <link rel="manifest" href="/assets/v4-release/site.webmanifest?v=20261215v4">
+  <link rel="preload" as="image" type="image/avif" fetchpriority="high" media="(max-width: 500px)" href="/assets/v4-release/street-790.avif">
   <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
   <script>document.documentElement.classList.add('js')</script>
   <link rel="stylesheet" href="/assets/v4-release/landing.css?v=20261231b">
@@ -88,6 +89,7 @@
           <span class="anchor" id="find-clients"></span><span class="anchor" id="outreach"></span>
           <div class="street">
             <picture>
+              <source media="(max-width: 500px)" type="image/avif" srcset="/assets/v4-release/street-790.avif">
               <source type="image/avif" srcset="/assets/v4-release/street-660.avif 660w, /assets/v4-release/street-1100.avif 1100w" sizes="(max-width: 860px) min(92vw, 610px), (max-width: 1280px) 46vw, 590px">
               <img src="/assets/v4-release/shops.webp" srcset="/assets/v4-release/shops-small.webp 780w, /assets/v4-release/shops.webp 1440w" sizes="(max-width: 860px) min(92vw, 610px), (max-width: 1280px) 46vw, 590px" width="1440" height="534" alt="" fetchpriority="high">
             </picture>
@@ -135,8 +137,11 @@
         </div>
         <div class="film-feature" id="tour">
           <div class="screen">
-            <a class="poster" href="/assets/v4-release/tour/precision-720.mp4" data-play="poster" aria-label="Play the Evisor demo, 1 minute 13 seconds">
-              <img src="/assets/v4-release/tour/cover.webp" srcset="/assets/v4-release/tour/cover-small.webp 640w, /assets/v4-release/tour/cover.webp 1152w" sizes="(max-width: 860px) min(90vw, 610px), 54vw" width="1152" height="648" loading="lazy" decoding="async" fetchpriority="low" alt="">
+            <a class="poster" href="/assets/v4-release/tour/precision-720.mp4" data-play="poster" aria-label="Play demo, 1 minute 13 seconds">
+              <picture>
+                <source media="(max-width: 500px)" srcset="/assets/v4-release/tour/cover-small.webp">
+                <img src="/assets/v4-release/tour/cover.webp" srcset="/assets/v4-release/tour/cover-small.webp 640w, /assets/v4-release/tour/cover.webp 1152w" sizes="(max-width: 860px) min(90vw, 610px), 54vw" width="1152" height="648" loading="lazy" decoding="async" fetchpriority="low" alt="">
+              </picture>
               <span><svg aria-hidden="true"><use href="#play"/></svg>Play demo</span>
             </a>
             <video hidden id="walkthrough-video" controls playsinline preload="none" width="1280" height="720" aria-label="Evisor demo with a fictional bakery" aria-describedby="film-note">
