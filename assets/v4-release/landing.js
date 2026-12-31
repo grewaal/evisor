@@ -5,6 +5,7 @@
   const $ = (selector, root = doc) => root.querySelector(selector);
   const all = (selector) => [...doc.querySelectorAll(selector)];
   const C = window.EVISOR_CONFIG;
+  if (!C) return;
   const LINKS = C.links;
   const params = new URLSearchParams(location.search);
   const entry = location.hash.slice(1);
@@ -17,7 +18,15 @@
     ['firm', 'plan-firm'], ['elsewhere', 'fee-calculator'],
   ]);
   const angle = (params.get('angle') || '').toLowerCase();
-  const target = entry || angles.get(angle);
+  const bookmarks = new Map([
+    ['email-example', 'outreach'], ['email-draft', 'outreach'], ['own-list', 'outreach'],
+    ['asking', 'faq'], ['learn', 'faq'], ['data', 'sources'],
+    ['journey', 'find'], ['after', 'pricing'], ['practice', 'pricing'], ['firm', 'plan-firm'],
+    ['sign-example', 'engagement-letters'], ['signature', 'engagement-letters'],
+    ['letter-note', 'engagement-letters'], ['rates', 'fee-calculator'], ['review', 'fee-calculator'],
+    ['straight', 'pricing'], ['raise', 'fee-calculator'], ['international', 'coverage'],
+  ]);
+  const target = bookmarks.get(entry) || entry || angles.get(angle);
   if (target === 'first-client' || target === 'more-clients') {
     const first = target === 'first-client';
     $('#hero-title').firstChild.textContent = first ? 'Find your first' : 'Between referrals?';
@@ -46,7 +55,9 @@
   doc.addEventListener('click', ({target}) => {
     if (!menu.contains(target)) setMenu(false);
   });
-  matchMedia('(min-width: 761px)').addEventListener('change', () => setMenu(false));
+  const desktop = matchMedia('(min-width: 761px)');
+  if (desktop.addEventListener) desktop.addEventListener('change', () => setMenu(false));
+  else desktop.addListener(() => setMenu(false));
 
   // Only fixed campaign labels may cross domains. Never forward free text or click IDs.
   const allowed = {
@@ -181,6 +192,8 @@
     }
   }
   for (const link of all('a[data-plan="free"]')) {
+    const quoting = ['fee-calculator', 'quote', 'proposals', 'engagement-letters', 'sign'].includes(target);
+    if (quoting && link.dataset.cta === 'nav') continue;
     if (new URL(link.href).searchParams.get('next') === '/find-clients') link.setAttribute('data-find', '');
   }
   syncLinks();
@@ -400,7 +413,6 @@
     player.addEventListener('error', () => player.remove(), true);
     slot.replaceWith(player);
   }
-  doc.documentElement.classList.add('js');
 
   // Known bookmarks open the requested example, including legacy campaign links.
   function follow(section) {
@@ -411,9 +423,13 @@
     if (['engagement-letters', 'sign', 'proposals'].includes(section)) {
       showDocument(section === 'engagement-letters' ? 'letter' : 'proposal');
     }
-    if (section === 'sources') $('#sources').open = true;
+    const el = section && doc.getElementById(section);
+    if (el && el.tagName === 'DETAILS') el.open = true;
+    if (el && section !== location.hash.slice(1)) el.scrollIntoView();
   }
   follow(target);
-  window.addEventListener('hashchange', () => follow(location.hash.slice(1)));
-  if (!entry && angles.has(angle)) doc.getElementById(target).scrollIntoView();
+  window.addEventListener('hashchange', () => {
+    const key = location.hash.slice(1);
+    follow(bookmarks.get(key) || key);
+  });
 })();

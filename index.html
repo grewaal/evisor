@@ -35,9 +35,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/v4-release/apple-touch-icon.png?v=20261215v4">
   <link rel="manifest" href="/assets/v4-release/site.webmanifest?v=20261215v4">
   <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.classList.add('js')</script>
   <link rel="stylesheet" href="/assets/v4-release/landing.css?v=20261231">
-  <script src="/assets/v4-release/config.js?v=20261231" defer></script>
-  <script src="/assets/v4-release/landing.js?v=20261231" defer></script>
+  <script src="/assets/v4-release/config.js?v=20261231" defer onerror="document.documentElement.classList.remove('js')"></script>
+  <script src="/assets/v4-release/landing.js?v=20261231" defer onerror="document.documentElement.classList.remove('js')"></script>
   <script type="application/ld+json">
     {"@context":"https://schema.org","@graph":[
       {"@type":"WebSite","url":"https://evisor.app/","name":"Evisor","inLanguage":"en-US","publisher":{"@id":"https://evisor.app/#organization"}},
@@ -99,7 +100,7 @@
               <p class="routes"><svg aria-hidden="true"><use href="#mail"/></svg><span id="routes">Email and website listed</span></p>
               <div class="question">
                 <h3>What to ask the owner</h3>
-                <p id="opener">“Do your online orders and counter sales come through as one deposit, or do you match separate payouts each week?”</p>
+                <p id="opener">“Do online and in-store sales hit your bank as one deposit, or do you match them separately?”</p>
               </div>
             </div>
             <button type="button" class="text-btn enhanced" id="draft-toggle" aria-expanded="false" aria-controls="draft"><svg aria-hidden="true"><use href="#pen"/></svg><span>Edit the first email</span></button>
@@ -129,7 +130,7 @@
             <li><h3>Start with a trade you know.</h3>
               <p>Choose an industry and a ZIP code. Search all 50 states and DC, including places you serve remotely.</p></li>
             <li><h3>Check how to reach the owner.</h3>
-              <p>Prefer email? See who lists an email address before you use one of your monthly contacts. Skip phone-only listings.</p></li>
+              <p>Prefer email? Even on Free, you can see which businesses list an email address and skip the ones that only list a phone number.</p></li>
             <li><h3>Give them a reason to reply.</h3>
               <p>Use a detail you can verify to ask a question about their books. One good question is easier to answer than a list of services.</p></li>
           </ol>
@@ -137,7 +138,7 @@
         <article class="record" aria-labelledby="record-title">
           <p class="record-meta"><svg aria-hidden="true"><use href="#pin"/></svg>Austin, Texas <span>Public records</span></p>
           <h3 id="record-title">One business, two addresses.</h3>
-          <p>We checked Texas sales tax permits. The same business had permits at two Austin addresses.</p>
+          <p>Two Texas sales tax permits share a taxpayer number. That gives you a reason to ask about reporting by location.</p>
           <dl>
             <div><dt>Address A · permit issued</dt><dd><time datetime="2023-01-31">Jan 31, 2023</time></dd></div>
             <div><dt>Address B · permit issued</dt><dd><time datetime="2026-08-18">Aug 18, 2026</time></dd></div>

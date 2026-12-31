@@ -92,6 +92,8 @@ def check_layout(page):
     assert content <= width + 1, f'{content}px content overflows {width}px viewport'
     expect(page.locator('h1')).to_be_visible()
     expect(page.locator('a[data-cta=hero]')).to_be_visible()
+    expect(page.locator('a[data-cta=hero]')).to_have_attribute(
+        'href', re.compile(r'/register\?next=%2Ffind-clients'))
 
 
 def check_links(page):
@@ -279,11 +281,15 @@ def check_shortcuts(browser):
             print(f'Check {slug}')
             page.goto(f'{ORIGIN}/{slug}', wait_until='commit')
             page.wait_for_url(re.compile('^' + re.escape(f'{ORIGIN}/{expected}') + '$'))
+            if slug in ('fee-calculator/?utm_source=qa', 'proposals/?utm_source=qa', 'engagement-letters/?utm_source=qa'):
+                expect(page.locator('[data-cta=nav]')).to_have_attribute('href', 'https://my.evisor.app/register')
             if slug.startswith('outreach/'):
                 expect(page.locator('#editor')).to_be_visible()
                 expect(page.locator('[data-trade=contractor]')).to_have_attribute('aria-pressed', 'true')
             if slug.startswith('engagement-letters/'):
                 expect(page.locator('#letter-copy')).to_be_visible()
+        page.goto(ORIGIN + '/#email-example')
+        expect(page.locator('#editor')).to_be_visible()
         assert not tags
     with visit(browser, 390, 844, javascript=False) as (page, _):
         page.goto(ORIGIN + '/pricing/', wait_until='commit')
