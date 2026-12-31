@@ -75,7 +75,7 @@ def visit(browser, width, height, *, javascript=True, path='/'):
         initial = sum(len(gzip.compress(f.read_bytes())) for f in assets
                       if f.suffix in ('.html', '.css', '.js', '.svg'))
         assert initial <= 32 * 1024, f'First load exceeds 32 KiB gzip: {initial} bytes'
-        if javascript and not path:
+        if javascript and path == '/':
             first = initial + sum(f.stat().st_size for f in assets if f.suffix in ('.woff2','.webp','.avif'))
             print(f'{width}px estimated initial payload {first} bytes, code {initial} bytes')
             assert first < 310 * 1024, first
@@ -313,9 +313,15 @@ def check_sources(browser):
     for path, referrer, value, method in cases:
         with visit(browser, 390, 844) as (page, tags):
             if referrer:
-                page.goto(ORIGIN + path, referer=referrer, wait_until='commit')
-                if path == '/outreach/':
-                    page.wait_for_url(ORIGIN+'/?via=facebook#outreach')
+                # Use an intercepted origin and real link navigation. Setting a synthetic
+                # Referer request header does not set document.referrer in all engines.
+                def referring_page(route):
+                    route.fulfill(content_type='text/html', body=f'<a href="{ORIGIN}{path}">Open Evisor</a>')
+                page.route(referrer, referring_page)
+                page.goto(referrer)
+                page.get_by_role('link', name='Open Evisor').click(no_wait_after=True)
+                destination = '/?via=facebook#outreach' if path == '/outreach/' else path
+                page.wait_for_url(re.compile('^' + re.escape(ORIGIN+destination) + '$'), timeout=8000)
                 page.wait_for_load_state()
             hero = page.locator('a[data-cta=hero]')
             check_signup(hero)

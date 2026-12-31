@@ -55,6 +55,39 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  speed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Measure the local page on mobile and desktop
+        run: |
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund lighthouse@13.9.1
+          python3 -m http.server 8117 --bind 127.0.0.1 > "$RUNNER_TEMP/server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          mkdir -p "$RUNNER_TEMP/lab"
+          for mode in mobile desktop; do
+            options=()
+            if [ "$mode" = desktop ]; then options+=(--preset=desktop); fi
+            "$RUNNER_TEMP/node_modules/.bin/lighthouse" http://127.0.0.1:8117/ "${options[@]}" \
+              --chrome-flags="--headless --disable-dev-shm-usage" --only-categories=performance,accessibility,seo \
+              --output=json --output-path="$RUNNER_TEMP/lab/$mode.json" --quiet
+            python3 tests/speed_summary.py "$RUNNER_TEMP/lab/$mode.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-local
+          path: ${{ runner.temp }}/lab
+          if-no-files-found: ignore
+          retention-days: 7
+
   # Keep public release checks separate from offline PRs and branch previews.
   brand-assets:
     if: github.event_name == 'workflow_dispatch'
