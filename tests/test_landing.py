@@ -376,6 +376,39 @@ def check_private_referral(browser):
             assert info['landing_source'] == ('facebook' if suffix else 'direct_or_unknown'), info
 
 
+def check_review_rotation(browser):
+    with visit(browser, 390, 844) as (page, tags):
+        page.clock.install()
+        page.goto(ORIGIN + '/#stories')
+        voices = page.locator('#reviews-list')
+        control = page.locator('#review-rotation')
+        current = page.locator('.review.current h3')
+        expect(voices).to_be_in_viewport(ratio=0.5)
+        # Reduced motion defaults to manual selection.
+        expect(control).to_have_accessible_name('Play review rotation')
+        page.clock.fast_forward(16000)
+        expect(current).to_have_text('Greg Thompson')
+        page.emulate_media(reduced_motion='no-preference')
+        expect(control).to_have_accessible_name('Pause review rotation')
+        expect(voices).to_have_attribute('aria-live', 'off')
+        page.clock.fast_forward(14000)
+        expect(current).to_have_text('Greg Thompson')
+        page.clock.fast_forward(1500)
+        expect(current).to_have_text('Julian Reyes')
+        control.click()
+        expect(voices).to_have_attribute('aria-live', 'polite')
+        page.clock.fast_forward(16000)
+        expect(current).to_have_text('Julian Reyes')
+        page.locator('[data-review="3"]').click()
+        expect(current).to_have_text('Sarah Jenkins')
+        control.click()
+        page.clock.fast_forward(16000)
+        expect(current).to_have_text('Greg Thompson')
+        expect(page.locator('[data-review="0"]')).to_have_attribute('aria-pressed','true')
+        assert not tags
+    print(f'PASS {ENGINE} review timer, reduced motion, pause, manual selection and wraparound')
+
+
 def check_demo(browser):
     for width, quality in [(390, 720), (1440, 1080)]:
         with visit(browser, width, 880) as (page, tags):
@@ -386,7 +419,11 @@ def check_demo(browser):
             expect(page.locator('.review:visible')).to_have_count(1)
             for i, name in enumerate(['Greg Thompson','Julian Reyes','Claire Andrews','Sarah Jenkins']):
                 page.locator(f'[data-review="{i}"]').click()
-                expect(page.locator('.review:visible h3')).to_contain_text(name)
+                expect(page.locator('.review:visible h3')).to_have_text(name)
+                expect(page.locator('.review:visible p')).to_have_text(re.compile('^“.+”$'))
+                image = page.locator('.review:visible img')
+                expect(image).to_have_attribute('loading', 'lazy')
+                expect(image).to_have_js_property('naturalWidth', 192)
             assert not player.get_attribute('src')
             # Some Linux runners lack licensed H.264 decoding. Simulate only the
             # media clock. Exercise the production event handlers and source choice.
@@ -431,6 +468,7 @@ if __name__ == '__main__':
             check_private_referral(browser)
             check_sources(browser)
             check_demo(browser)
+            check_review_rotation(browser)
             check_shortcuts(browser)
             print(f'PASS {ENGINE} consent and legacy links')
         finally:

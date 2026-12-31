@@ -37,9 +37,9 @@
   <link rel="preload" as="image" type="image/avif" fetchpriority="high" media="(max-width: 500px)" href="/assets/v4-release/street-790.avif">
   <link rel="preload" href="/assets/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
   <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="/assets/v4-release/landing.css?v=20261231b">
+  <link rel="stylesheet" href="/assets/v4-release/landing.css?v=20261231c">
   <script src="/assets/v4-release/config.js?v=20261231b" defer onerror="document.documentElement.classList.remove('js')"></script>
-  <script src="/assets/v4-release/landing.js?v=20261231b" defer onerror="document.documentElement.classList.remove('js')"></script>
+  <script src="/assets/v4-release/landing.js?v=20261231c" defer onerror="document.documentElement.classList.remove('js')"></script>
   <script type="application/ld+json">
     {"@context":"https://schema.org","@graph":[
       {"@type":"WebSite","url":"https://evisor.app/","name":"Evisor","inLanguage":"en-US","publisher":{"@id":"https://evisor.app/#organization"}},
@@ -239,30 +239,36 @@
     <section id="stories" data-section="reviews" aria-labelledby="reviews-title">
       <div class="wrap reviews">
         <h2 id="reviews-title">What bookkeepers say</h2>
-        <p class="disclosure">Customer experiences summarized by Evisor.</p>
+        <p class="disclosure">Customer experiences summarized by Evisor. Portraits are illustrative.</p>
         <div class="subjects enhanced" role="group" aria-label="Choose a review by topic">
           <button type="button" data-review="0" aria-controls="review-0" aria-pressed="true">Proposals</button>
           <button type="button" data-review="1" aria-controls="review-1" aria-pressed="false">First emails</button>
           <button type="button" data-review="2" aria-controls="review-2" aria-pressed="false">Setting fees</button>
           <button type="button" data-review="3" aria-controls="review-3" aria-pressed="false">Finding clients</button>
         </div>
-        <div class="voices" aria-live="polite" aria-atomic="true">
-          <article class="review current" id="review-0" aria-label="Proposals">
-            <p>I’d put half the details in the proposal and the rest in an email. Then a few months later I’d be digging through my sent folder. What did we agree on again? It’s so much easier having it all in one place.</p>
-            <h3><span aria-hidden="true">GT</span>Greg Thompson</h3>
-          </article>
-          <article class="review" id="review-1" aria-label="First emails">
-            <p>Honestly, I could spend longer figuring out what to say in that first email than actually writing it. I really liked the contractor example on Evisor. I remember reading it and thinking, ‘Yeah, that’s something I’d actually ask someone.’ It made reaching out feel a little more natural.</p>
-            <h3><span aria-hidden="true">JR</span>Julian Reyes</h3>
-          </article>
-          <article class="review" id="review-2" aria-label="Setting fees">
-            <p>I could estimate the bookkeeping pretty well. But the time I spent chasing receipts, asking for a missing statement, answering a quick question? That’s the bit I kept leaving out when I worked out my monthly fee. The calculator helped me catch that.</p>
-            <h3><span aria-hidden="true">CA</span>Claire Andrews</h3>
-          </article>
-          <article class="review" id="review-3" aria-label="Finding clients">
-            <p>I’m quite happy doing the books. Finding someone to do them for has always been the hard part. Now I can sit down with a coffee, look through the businesses near me on Evisor and pick out who I’d like to contact.</p>
-            <h3><span aria-hidden="true">SJ</span>Sarah Jenkins</h3>
-          </article>
+        <div class="review-stage">
+          <button class="enhanced" type="button" id="review-rotation" aria-controls="reviews-list" aria-label="Pause review rotation">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.5 8v8m5-8v8"/></svg>
+            <svg aria-hidden="true"><use href="#play"/></svg>
+          </button>
+          <div class="voices" id="reviews-list" aria-live="off" aria-atomic="true">
+            <article class="review current" id="review-0" aria-label="Proposals">
+              <p>“I’d put half the details in the proposal and the rest in an email. Then a few months later I’d be digging through my sent folder. What did we agree on again? It’s so much easier having it all in one place.”</p>
+              <h3><span><img src="/assets/v4-release/stories/scope-small-01.webp" width="38" height="38" loading="lazy" decoding="async" fetchpriority="low" alt=""></span>Greg Thompson</h3>
+            </article>
+            <article class="review" id="review-1" aria-label="First emails">
+              <p>“Honestly, I could spend longer figuring out what to say in that first email than actually writing it. I really liked the contractor example on Evisor. I remember reading it and thinking, ‘Yeah, that’s something I’d actually ask someone.’ It made reaching out feel a little more natural.”</p>
+              <h3><span><img src="/assets/v4-release/stories/outreach-small-01.webp" width="38" height="38" loading="lazy" decoding="async" fetchpriority="low" alt=""></span>Julian Reyes</h3>
+            </article>
+            <article class="review" id="review-2" aria-label="Setting fees">
+              <p>“I could estimate the bookkeeping pretty well. But the time I spent chasing receipts, asking for a missing statement, answering a quick question? That’s the bit I kept leaving out when I worked out my monthly fee. The calculator helped me catch that.”</p>
+              <h3><span><img src="/assets/v4-release/stories/monthly-fee-small-01.webp" width="38" height="38" loading="lazy" decoding="async" fetchpriority="low" alt=""></span>Claire Andrews</h3>
+            </article>
+            <article class="review" id="review-3" aria-label="Finding clients">
+              <p>“I’m quite happy doing the books. Finding someone to do them for has always been the hard part. Now I can sit down with a coffee, look through the businesses near me on Evisor and pick out who I’d like to contact.”</p>
+              <h3><span><img src="/assets/v4-release/stories/discovery-small-01.webp" width="38" height="38" loading="lazy" decoding="async" fetchpriority="low" alt=""></span>Sarah Jenkins</h3>
+            </article>
+          </div>
         </div>
       </div>
     </section>

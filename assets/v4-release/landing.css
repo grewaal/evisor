@@ -458,16 +458,27 @@ footer nav a,footer nav button { display: inline-flex; align-items: center; min-
 .subjects button { border-radius: 9px; padding: 10px 22px; color: #384e6b; font-weight: 615; font-size: .94rem; min-height: 44px }
 .subjects button[aria-pressed=true] { background: white; color: var(--blue); box-shadow: 0 1px 4px #0b285822 }
 .subjects button:hover { color: var(--blue) }
-.voices { max-width: 804px; margin: 0 auto }
+.review-stage { position: relative; max-width: 804px; margin: 0 auto }
+#review-rotation {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  position: absolute; right: 0; bottom: -3px; z-index: 1;
+  color: var(--sub); border-radius: 50%;
+}
+#review-rotation:hover { color: var(--blue); background: #e3ebf7 }
+#review-rotation:not(.paused) svg:last-child, #review-rotation.paused svg:first-child { display: none }
 .js .voices { display: grid }
 .js .review { grid-area: 1/1; display: flex; flex-direction: column; justify-content: space-between; gap: 15px }
 .js .review:not(.current) { visibility: hidden; pointer-events: none }
 .review p { color: var(--ink); font-weight: 510; font-size: clamp(1.1rem, 1.6vw, 1.36rem); line-height: 1.5; letter-spacing: -.01em; text-wrap: balance }
 .review h3 { display: flex; align-items: center; justify-content: center; gap: 11px; font-size: 1rem; letter-spacing: -.006em }
 .review h3 span {
-  display: grid; place-items: center; width: 38px; height: 38px;
-  border-radius: 50%; background: #d7e4f9; font-size: .85rem; color: #1a478f;
+  width: 38px; height: 38px; flex: none; overflow: hidden;
+  border-radius: 50%; background: #d7e4f9;
 }
+.review img { display: block; object-fit: cover; object-position: center 10% }
+#review-0 img { transform: scale(1.52); transform-origin: 46% 31% }
+#review-1 img { transform: scale(1.32); transform-origin: 88% 38%; object-position: center 20% }
+#review-2 img { transform: scale(1.34); transform-origin: 80% 35% }
 html:not(.js) .review { margin-top: 28px }
 html:not(.js) .review h3 { margin: 14px 0 30px }
 @media (prefers-reduced-motion: no-preference) {
@@ -492,6 +503,7 @@ html:not(.js) .review h3 { margin: 14px 0 30px }
   .subjects { display: grid; grid-template-columns: 1fr 1fr; margin: 22px auto; width: 100%; max-width: 390px }
   .subjects button { padding-inline: 6px; font-size: .9rem }
   .review p { font-size: 1.045rem; text-align: left; text-wrap: pretty }
+  .js .review h3 { padding-right: 48px }
   .review h3 { justify-content: flex-start }
   .reviews { text-align: left }
   #film-note { margin-top: 10px; font-size: .82rem }

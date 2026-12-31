@@ -485,11 +485,56 @@
     });
     onScreen.observe($('.screen'));
   }
-  for (const button of all('[data-review]')) button.addEventListener('click', () => {
-    for (const choice of all('[data-review]')) choice.setAttribute('aria-pressed', String(choice === button));
-    for (const story of all('.review')) story.classList.toggle('current', story.id === button.getAttribute('aria-controls'));
-    track('review_selected', { topic: button.textContent });
+  const reviews = all('.review');
+  const topics = all('[data-review]');
+  const voices = $('#reviews-list');
+  const rotation = $('#review-rotation');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let reviewIndex = 0, reviewTimer;
+  let inView = !('IntersectionObserver' in window);
+  let paused = reducedMotion.matches;
+
+  function scheduleReview() {
+    clearTimeout(reviewTimer);
+    if (paused || !inView || doc.hidden) return;
+    reviewTimer = setTimeout(() => showReview((reviewIndex + 1) % topics.length), 15000);
+  }
+  function showReview(index) {
+    reviewIndex = index;
+    topics.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    reviews.forEach((story, i) => story.classList.toggle('current', i === index));
+    scheduleReview();
+  }
+  function pauseReviews(value) {
+    paused = value;
+    rotation.classList.toggle('paused', paused);
+    rotation.title = paused ? 'Play review rotation' : 'Pause review rotation';
+    rotation.setAttribute('aria-label', rotation.title);
+    voices.setAttribute('aria-live', paused ? 'polite' : 'off');
+    scheduleReview();
+  }
+  topics.forEach((button, index) => {
+    button.addEventListener('focus', () => {
+      if (button.matches(':focus-visible')) pauseReviews(true);
+    });
+    button.addEventListener('click', () => {
+      showReview(index);
+      // Only manual choices indicate interest in a topic.
+      track('review_selected', { topic: button.textContent });
+    });
   });
+  rotation.addEventListener('click', () => pauseReviews(!paused));
+  doc.addEventListener('visibilitychange', scheduleReview);
+  if (reducedMotion.addEventListener)
+    reducedMotion.addEventListener('change', event => pauseReviews(event.matches));
+  if ('IntersectionObserver' in window) {
+    const visibleReviews = new IntersectionObserver(([item]) => {
+      inView = item.intersectionRatio >= 0.5;
+      scheduleReview();
+    }, { threshold: 0.5 });
+    visibleReviews.observe(voices);
+  }
+  pauseReviews(paused);
 
   // Known bookmarks open the requested example, including legacy campaign links.
   function follow(section) {
