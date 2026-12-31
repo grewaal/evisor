@@ -3,6 +3,7 @@
 Serve the working tree through Playwright interception. No HTTP server, live
 registration, analytics traffic, or access to a real user's browser is needed.
 """
+import faulthandler
 import gzip
 import json
 import os
@@ -69,7 +70,8 @@ def visit(browser, width, height, *, javascript=True, path='/'):
     page.on('pageerror', lambda error: errors.append(str(error)))
     try:
         page.goto(ORIGIN + path)
-        page.evaluate('document.fonts.ready.then(() => true)')
+        if javascript:
+            page.wait_for_function("document.fonts.status === 'loaded'")
         initial = sum(len(gzip.compress(f.read_bytes())) for f in assets
                       if f.suffix in ('.html', '.css', '.js', '.svg'))
         assert initial <= 60 * 1024, f'First load exceeds 60 KiB gzip: {initial} bytes'
@@ -151,10 +153,15 @@ def check_sample(page):
     page.locator('#draft-toggle').press('Enter')
     editor = page.locator('#editor')
     expect(editor).to_be_visible()
-    assert editor.input_value().strip()
+    assert editor.input_value().startswith('Hi there,')
+    assert editor.evaluate('el => el.scrollTop') == 0
     editor.fill(PRIVATE)
     page.locator('#copy-email').press('Enter')
     page.wait_for_function('value => window.copied === value', arg=PRIVATE)
+    page.locator('[data-trade=florist]').press('Enter')
+    assert PRIVATE not in editor.input_value()
+    page.locator('[data-trade=cafe]').press('Enter')
+    expect(editor).to_have_value(PRIVATE)
     for field, value in (('hours', '8'), ('rate', '50'), ('buffer', '20')):
         expect(page.locator('#' + field)).to_have_value(value)
     for element in ('#fee-total', '#proposal-total'):
@@ -163,6 +170,10 @@ def check_sample(page):
     page.locator('#hours').press('Tab')
     for element in ('#fee-total', '#proposal-total'):
         expect(page.locator(element)).to_contain_text('$600')
+    page.locator('#rate').fill('')
+    expect(page.locator('#proposal-total')).to_have_text('—')
+    expect(page.locator('#rate')).to_have_attribute('aria-invalid', 'true')
+    page.locator('#rate').fill('50')
     for kind in ('letter', 'proposal'):
         option = page.locator(f'button[data-document="{kind}"]')
         option.press('Enter')
@@ -265,8 +276,14 @@ def check_shortcuts(browser):
                   ('first-client/#quote', '#fee-calculator'),
                   ('pricing/#unknown', '#pricing')]
         for slug, expected in cases:
+            print(f'Check {slug}')
             page.goto(f'{ORIGIN}/{slug}', wait_until='commit')
             page.wait_for_url(re.compile('^' + re.escape(f'{ORIGIN}/{expected}') + '$'))
+            if slug.startswith('outreach/'):
+                expect(page.locator('#editor')).to_be_visible()
+                expect(page.locator('[data-trade=contractor]')).to_have_attribute('aria-pressed', 'true')
+            if slug.startswith('engagement-letters/'):
+                expect(page.locator('#letter-copy')).to_be_visible()
         assert not tags
     with visit(browser, 390, 844, javascript=False) as (page, _):
         page.goto(ORIGIN + '/pricing/', wait_until='commit')
@@ -274,6 +291,7 @@ def check_shortcuts(browser):
 
 
 if __name__ == '__main__':
+    faulthandler.dump_traceback_later(75, repeat=True)
     with sync_playwright() as playwright:
         browser = getattr(playwright, ENGINE).launch()
         try:

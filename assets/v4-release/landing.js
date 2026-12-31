@@ -287,6 +287,8 @@
     $('#routes').textContent = item.routes;
     $('#opener').textContent = '“' + item.question + '”';
     editor.value = item.draft ?? ['Hi there,', item.intro + ' ' + item.question, item.offer, '[Your name]'].join('\n\n');
+    editor.setSelectionRange(0, 0);
+    editor.scrollTop = 0;
     status.textContent = hint;
   }
   for (const b of all('[data-trade]')) b.addEventListener('click', () => {
@@ -302,7 +304,9 @@
   toggle.addEventListener('click', () => {
     openEmail(draft.hidden);
     if (!draft.hidden) {
+      editor.setSelectionRange(0, 0);
       editor.focus();
+      editor.scrollTop = 0;
       track('demo_interaction', {action: 'draft_open', industry: selected});
     }
   });

@@ -75,12 +75,12 @@
           <span class="anchor" id="more-clients"></span>
           <p class="kicker" id="audience"><svg aria-hidden="true"><use href="#pin"/></svg>For US bookkeepers</p>
           <h1 id="hero-title">Find your next<br><span>bookkeeping client.</span></h1>
-          <p class="lead" id="pitch">Pick an industry and a ZIP code. Evisor helps you choose who to approach, what to say and how much to quote when they ask.</p>
+          <p class="lead" id="pitch">Search by industry and ZIP code. See who you can reach, write a first email that fits their business and turn a reply into a proposal.</p>
           <div class="actions">
             <a class="btn primary" data-cta="hero" data-plan="free" href="https://my.evisor.app/register?next=%2Ffind-clients">Create free account <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-            <a class="jump enhanced" href="#example" data-cta="try_example">Try an example</a>
+            <a class="jump enhanced" href="#example" data-cta="try_example">See a first email</a>
           </div>
-          <p class="fine">No card required. Preview businesses for free.<br>Paid plans reveal names and available contact details.</p>
+          <p class="fine">Free business previews. No credit card required.<br>Names and contact details come with a paid plan.</p>
         </div>
         <div class="demo" id="example" role="region" aria-label="Interactive outreach example" data-section="example">
           <span class="anchor" id="find-clients"></span><span class="anchor" id="outreach"></span><span class="anchor" id="stories"></span>
@@ -99,13 +99,13 @@
               <p class="routes"><svg aria-hidden="true"><use href="#mail"/></svg><span id="routes">Email and website listed</span></p>
               <div class="question">
                 <h3>What to ask the owner</h3>
-                <p id="opener">“Do your online orders and counter sales land in one deposit, or do you match separate payouts each week?”</p>
+                <p id="opener">“Do your online orders and counter sales come through as one deposit, or do you match separate payouts each week?”</p>
               </div>
             </div>
             <button type="button" class="text-btn enhanced" id="draft-toggle" aria-expanded="false" aria-controls="draft"><svg aria-hidden="true"><use href="#pen"/></svg><span>Edit the first email</span></button>
             <div id="draft" hidden>
               <label for="editor">Your draft</label>
-              <textarea id="editor" rows="7" autocomplete="off" spellcheck="false"></textarea>
+              <textarea id="editor" rows="10" autocomplete="off" spellcheck="false"></textarea>
               <div class="copy-line"><button type="button" class="btn" id="copy-email"><svg aria-hidden="true"><use href="#copy"/></svg>Copy email</button>
                 <span id="copy-status" role="status">Edits stay on this page.</span>
               </div>
@@ -122,27 +122,35 @@
     </aside>
     <section class="wrap walkthrough" id="find" aria-labelledby="how-title" data-section="how">
       <span class="anchor" id="watch"></span><span class="anchor" id="tour"></span>
-      <h2 id="how-title">Who would you email first?</h2>
-      <div class="steps">
+      <div class="research">
         <div id="coverage">
-          <svg aria-hidden="true"><use href="#pin"/></svg>
-          <h3>Start with a trade you know</h3>
-          <p>Like working with contractors? Search near you or in a market you serve. Evisor covers all 50 states and DC. Results vary by ZIP code.</p>
+          <h2 id="how-title">Who’s worth an email?</h2>
+          <ol class="steps">
+            <li><h3>Start with a trade you know.</h3>
+              <p>Choose an industry and a ZIP code. Search all 50 states and DC, including places you serve remotely.</p></li>
+            <li><h3>Check how to reach the owner.</h3>
+              <p>Prefer email? See who lists an email address before you use one of your monthly contacts. Skip phone-only listings.</p></li>
+            <li><h3>Give them a reason to reply.</h3>
+              <p>Use a detail you can verify to ask a question about their books. One good question is easier to answer than a list of services.</p></li>
+          </ol>
         </div>
-        <div>
-          <svg aria-hidden="true"><use href="#mail"/></svg>
-          <h3>See how to reach them</h3>
-          <p>Prefer email? Check which businesses list an address before you reveal a name. Skip the ones that only list a phone number.</p>
-        </div>
-        <div>
-          <svg aria-hidden="true"><use href="#pen"/></svg>
-          <h3>Ask about their work</h3>
-          <p>A remodeler buys materials for several jobs at once. Ask how they split a supplier bill between jobs. That gives the owner a reason to reply.</p>
-        </div>
+        <article class="record" aria-labelledby="record-title">
+          <p class="record-meta"><svg aria-hidden="true"><use href="#pin"/></svg>Austin, Texas <span>Public records</span></p>
+          <h3 id="record-title">One business, two addresses.</h3>
+          <p>We checked Texas sales tax permits. The same business had permits at two Austin addresses.</p>
+          <dl>
+            <div><dt>Address A · permit issued</dt><dd><time datetime="2023-01-31">Jan 31, 2023</time></dd></div>
+            <div><dt>Address B · permit issued</dt><dd><time datetime="2026-08-18">Aug 18, 2026</time></dd></div>
+          </dl>
+          <h4>A question to ask</h4>
+          <p class="operator-question">“When you close the month, can you see what each location earned, or do you get one total for both?”</p>
+          <p class="citation"><a href="https://data.texas.gov/Government-and-Taxes/Active-Sales-Tax-Permit-Holders/jrea-zgmq/about_data" target="_blank" rel="noopener noreferrer">Texas Comptroller data</a> · Anonymized example</p>
+        </article>
       </div>
       <details id="sources">
         <summary>Where do the businesses come from?</summary>
-        <p>Evisor uses public business listings, registrations, permits and federal award records where available. A listing is a starting point for research. Owners haven’t asked Evisor to connect them with a bookkeeper. Check their website and confirm the details before you write.</p>
+        <p>Evisor combines business listings with registrations, sales tax permits and federal award records where available. Results and contact methods vary by location.</p>
+        <p>The Austin example comes directly from the state’s public data. We grouped permits by taxpayer and counted distinct addresses. These dates show when permits were issued. They don’t establish opening dates. <a href="https://data.texas.gov/resource/jrea-zgmq.json?%24select=min(outlet_permit_issue_date)%20as%20earlier_permit%2Cmax(outlet_permit_issue_date)%20as%20later_permit%2Ccount(distinct%20outlet_address)%20as%20addresses&amp;%24where=outlet_city%3D%27AUSTIN%27%20AND%20outlet_naics_code%3D%27722515%27%20AND%20outlet_permit_issue_date%20IN%20(%272023-01-31T00%3A00%3A00%27%2C%272026-08-18T00%3A00%3A00%27)&amp;%24group=taxpayer_number&amp;%24having=count(distinct%20outlet_address)%3D2" target="_blank" rel="noopener noreferrer">Check the anonymized dates in the state dataset</a>.</p>
       </details>
       <!-- Video slot. Add local MP4, poster and English WebVTT paths to this template.
            No player, download or empty space until all three are supplied. -->
@@ -168,6 +176,7 @@
           <noscript><p>For example, 8 hours at $50 plus a 20% buffer.</p></noscript>
           <div class="estimate"><span>Estimated monthly fee</span><output id="fee-total" for="hours rate buffer">$480</output></div>
           <p class="formula" id="calculation">8 hours × $50 + $80 buffer</p>
+          <a class="quote-link" data-plan="free" data-cta="quote" href="https://my.evisor.app/register">Create a free account to send proposals <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <div class="documents" id="proposals">
           <span class="anchor" id="sign"></span><span class="anchor" id="engagement-letters"></span>
@@ -201,7 +210,7 @@
     </section>
     <section class="wrap pricing" id="pricing" aria-labelledby="pricing-title" data-section="pricing">
       <h2 id="pricing-title">Start with the work you have.</h2>
-      <p class="section-lead">Have a referral? Send your first proposal free. Ready to reach out to new businesses? Essentials gives you contact details for 10 each month.</p>
+      <p class="section-lead">Have a referral? Send your first proposal free. For outreach, Essentials includes details for 10 businesses a month.</p>
       <!-- Catalog start -->
       <div class="billing switch enhanced" role="group" aria-label="Billing period">
         <button type="button" data-billing-opt="monthly" aria-pressed="true">Monthly</button>
