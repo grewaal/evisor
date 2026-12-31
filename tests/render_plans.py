@@ -30,55 +30,60 @@ for p in cfg['plans']:
         p['cta'] = 'Choose ' + p['name']
 
 register = cfg['links']['register']
-free, *paid = cfg['plans']
-f = free['contract']
-assert free['price']['monthly'] == f['unlocks'] == 0
-html = f'''
-      <article id="plan-free" tabindex="-1">
-        <div class="free-identity"><h3 class="plan-name" id="free-plan-title">Free</h3><strong data-amt>$0</strong> <span>No time limit</span></div>
-        <div class="free-details">
-          <strong>{f['clients']} active clients · {f['documentSends']} document sends a month</strong>
-          <p>Fee calculator, e-signatures and Evisor-branded documents.</p>
-          <p class="free-access-note">See which contact methods are listed. Names and contact details stay hidden.</p>
-        </div>
-        <div class="free-action-quiet"><a class="btn" href="{register}" data-plan="free" data-cta="plan_free">Create free account</a><span>No card required</span></div>
-      </article>
-      <div class="line billing-row" style="justify-content:flex-end">
-        <div class="billing switch enhanced" role="group" aria-label="Billing period">
-          <button type="button" data-billing-opt="monthly" aria-pressed="true">Monthly</button>
-          <button type="button" data-billing-opt="annual" aria-pressed="false">Annual</button>
-        </div>
+free = cfg['plans'][0]
+assert free['key'] == 'free'
+assert free['price']['monthly'] == free['contract']['unlocks'] == 0
+assert free['contract']['documentSends'] == 3
+assert plans['free']['findclients']['feed'] == 'masked'
+assert all(plans[key]['findclients']['feed'] == 'full' for key in ('starter', 'practice', 'firm'))
+
+html = """
+      <div class="billing switch enhanced" role="group" aria-label="Billing period">
+        <button type="button" data-billing-opt="monthly" aria-pressed="true">Monthly</button>
+        <button type="button" data-billing-opt="annual" aria-pressed="false">Annual</button>
       </div>
-      <div class="release-plans">'''
-benefits = {
-    'starter': ['Branding, proposal templates and payment links', 'View tracking and quote PDFs'],
-    'practice': ['Everything in Essentials', 'Automated follow-ups, renewals and proposal-to-letter conversion'],
-    'firm': ['Everything in Growth', 'Team roles, approvals and shared templates']
+      <div class="plans">"""
+taglines = {
+    'free': 'Explore your area or quote a referral.',
+    'starter': 'Reach out and send branded proposals.',
+    'practice': 'Manage follow-ups and renewals.',
+    'firm': 'Work together on one client list.',
 }
-for p in paid:
+benefits = {
+    'free': ['Fee calculator and e-signatures'],
+    'starter': ['Track prospects', 'Your branding and payment links'],
+    'practice': ['Automatic follow-ups and renewals', 'Turn proposals into letters'],
+    'firm': [f"{plans['firm']['seats']} seats included", 'Shared templates and approvals'],
+}
+for p in cfg['plans']:
     key, c, price = p['key'], p['contract'], p['price']
-    shared = ' shared' if key == 'firm' else ''
-    bullets = [f"<strong>{c['unlocks']}{shared} business unlocks</strong> a month",
-               f"{c['clients'] or 'Unlimited'} active clients",
-               f"{c['documentSends']}{shared} document sends a month",
-               f"{c['seats']} seat" + ("s included" if c['seats'] > 1 else ""),
-               *benefits[key]]
+    badge = '<span class="pick">For solo outreach</span>' if key == 'starter' else ''
+    button = 'btn primary' if key == 'starter' else 'btn'
+    if key == 'free':
+        href = f'{register}?next=%2Ffind-clients'
+        billing = 'No card required. No time limit.'
+        bullets = ['See which contact methods are listed', 'Names and contact details stay hidden']
+    else:
+        href = f'{register}?plan={key}&amp;billing=monthly'
+        billing = f"Or ${price['annualMonthly']}/mo billed annually at ${price['annualTotal']:,}."
+        bullets = [f"Details for {c['unlocks']} businesses a month"]
+    clients = 'Unlimited' if c['clients'] is None else c['clients']
+    bullets.extend([f'{clients} active clients', f"Send {c['documentSends']} documents a month", *benefits[key]])
     lines = '\n'.join(f'            <li>{b}</li>' for b in bullets)
-    html += f'''
+    html += f"""
         <article class="plan" id="plan-{key}">
-          <h4 class="plan-name">{p['name']}</h4>
-          <p>{p['tagline']}</p>
-          <div><strong data-amt>${price['monthly']}</strong> / month</div>
-          <p data-billed>Billed monthly</p>
-          <noscript>${price['annualMonthly']}/month if billed annually at ${price['annualTotal']:,}.</noscript>
-          <a class="btn" data-cta="plan_{key}" data-plan="{key}" href="{register}?plan={key}&amp;billing=monthly">{p['cta']}</a>
+          {badge}<h3>{p['name']}</h3>
+          <p>{taglines[key]}</p>
+          <div class="price"><strong data-amt>${price['monthly']}</strong> /month</div>
+          <p data-billed>{billing}</p>
+          <a class="{button}" data-cta="plan_{key}" data-plan="{key}" href="{href}">{p['cta']}</a>
           <ul>
 {lines}
           </ul>
-        </article>'''
+        </article>"""
 html += '''
       </div>
-      <p class="small">Proposals and engagement letters share one monthly send limit. One unlock shows a business name and available contact details. On Firm, the whole team shares both monthly allowances.</p>
+      <p class="plan-note">Each business you choose on a paid plan reveals its name and available contact details. Sending a proposal and an engagement letter counts as two documents. On Firm, the team shares both monthly limits.</p>
       <details class="plan-matrix">
         <summary>Compare all features and limits</summary>
         <div tabindex="0" role="region" aria-label="Plan comparison, scroll horizontally for more plans">
@@ -96,20 +101,20 @@ def limits(key, shared=False):
         yield f'{value} shared' if shared and plan['key'] == 'firm' else value
 
 row('Active clients', limits('clients'))
-row('Document sends / month', limits('documentSends', True))
+row('Documents sent per month', limits('documentSends', True))
 row('Active proposals and letters', [f"{a} each" if a else None for a in limits('proposals')])
 assert all(a == b for a,b in zip(limits('proposals'),limits('letters')))
 row('Saved templates', limits('templates'))
 row('Seats', limits('seats'))
-row('Business unlocks / month', limits('unlocks', True))
+row('Businesses you can reveal per month', limits('unlocks', True))
 row('Saved territories', limits('territories'))
-row('Introduction PDFs / month', [p['findclients']['lettersPerMonth'] for p in plans.values()])
-row('Business feed', ['Masked' if p['findclients']['feed']=='masked' else 'Details on unlock' for p in plans.values()])
+row('Introduction PDFs per month', [p['findclients']['lettersPerMonth'] for p in plans.values()])
+row('Business names and contact details', ['Hidden' if p['findclients']['feed'] == 'masked' else 'Available when selected' for p in plans.values()])
 features = {'pricing_v2':'Fee calculator', 'cosigners':'E-signatures and co-signers',
-            'branding':'Custom branding', 'tracking':'View tracking', 'pricing_personalised':'Personalized pricing',
+            'branding':'Custom branding', 'tracking':'See when a client opens a document', 'pricing_personalised':'Personalized pricing',
             'payment_links':'Payment links', 'proposal_templates':'Proposal templates', 'quotePdf':'Quote PDFs',
-            'pipeline':'Prospect pipeline','csvExport':'Pipeline CSV export','premium_templates':'Premium templates',
-            'chain':'Proposal to letter','followups':'Automatic follow-ups','renewals':'Renewals',
+            'pipeline':'Track prospects','csvExport':'Export prospects to CSV','premium_templates':'Premium templates',
+            'chain':'Turn a proposal into a letter','followups':'Automatic follow-ups','renewals':'Renewals',
             'quickcharges':'Quick charges','analytics':'Analytics','firm_dashboard':'Firm dashboard',
             'approvals':'Approvals','roles':'Team roles','shared_templates':'Shared templates'}
 for key, label in features.items():
@@ -117,7 +122,7 @@ for key, label in features.items():
 html += '''
           </tbody></table>
         </div>
-        <p>These are new account plans. Existing customers can check their terms in their account. Archiving a document frees active space without restoring a send.</p>
+        <p>These plans apply to new accounts. Existing customers can check their plan in Evisor. Archiving a document frees a slot but does not change how many documents you sent this month.</p>
       </details>
       '''
 index = root / 'index.html'

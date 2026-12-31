@@ -1,152 +1,65 @@
 {
-  "home": {
-    "title": "Find and sign bookkeeping clients | Evisor",
-    "description": "See why a business may be worth approaching, what to ask the owner and how to price the work. Try Evisor’s bookkeeping examples without signing up.",
-    "alt": "Evisor · Find your next bookkeeping client. Know what to say.",
-    "cardVersion": "v7"
-  },
   "first-client": {
-    "title": "Who would you email for your first bookkeeping client? | Evisor",
-    "description": "Choose a business you understand. See what to look for and edit a first email to a contractor, café or cleaning company.",
+    "title": "Finding your first bookkeeping client | Evisor",
+    "description": "Start with a trade you know. See how a bookkeeper can turn a familiar task into a question a business owner can answer.",
+    "action": "Explore a first client example",
     "alt": "Evisor · Who would you email first? Your first bookkeeping client",
-    "section": "guide",
-    "label": "Finding your first client",
-    "heading": "Who would you email first?",
-    "intro": "Pick a trade you know. Turn one familiar bookkeeping task into a question an owner can answer.",
-    "prompt": "Which industry do you know?",
-    "choices": [
-      "Contractors",
-      "Cafés",
-      "Cleaning"
-    ],
-    "next": "In Find Clients, try this industry near your ZIP code. Preview for free. Names and contact details require a paid unlock.",
-    "cardVersion": "v6",
-    "close": [
-      "Start with one business you understand.",
-      "Choose one trade near you. Look for a way to reach the owner before you pay for details.",
-      "Preview businesses free"
-    ]
+    "cardVersion": "v6"
   },
   "more-clients": {
     "title": "How to find another client like your best one | Evisor",
-    "description": "Turn what worked with a past referral into a search by industry or area, then try a sample business.",
+    "description": "Think about the clients you enjoy working with. See how to find similar businesses by industry and location.",
+    "action": "Find similar businesses",
     "alt": "Evisor · Between referrals? Find another client like your best one",
-    "section": "guide",
-    "label": "Building on referrals",
-    "heading": "Want another client like your best one?",
-    "intro": "Think of one client you’d happily take on twice. Use what you like about the work to narrow your search.",
-    "prompt": "What made that client a good fit?",
-    "choices": [
-      "Job costs",
-      "Nearby",
-      "Repeat work"
-    ],
-    "next": "Choose that industry or area in Find Clients. Preview for free before paying for names and available details.",
-    "cardVersion": "v6",
-    "close": [
-      "Find another business that fits.",
-      "Choose a familiar industry and area. Review the contact options for free.",
-      "Try my search free"
-    ]
+    "cardVersion": "v6"
   },
   "outreach": {
-    "title": "Bookkeeping email openers by industry | Evisor",
-    "description": "See how a bookkeeper might start a conversation with a contractor, café or cleaning company. Edit and copy an example without signing up.",
+    "title": "A first email to a bookkeeping prospect | Evisor",
+    "description": "See how to approach a contractor with one specific question about their books. Adapt the example to sound like you.",
+    "action": "Read the sample email",
     "alt": "Evisor · What would you ask a contractor? Try a first email",
-    "section": "guide",
-    "label": "Bookkeeping outreach",
-    "heading": "What would you ask the owner?",
-    "intro": "Skip the long introduction. Pick a business and try one question about how the owner handles the books.",
-    "prompt": "Choose a business",
-    "choices": [
-      "Contractor",
-      "Café",
-      "Cleaning"
-    ],
-    "next": "Have someone in mind? Adapt the email for them. Otherwise, preview local businesses for free.",
-    "cardVersion": "v6",
-    "close": [
-      "Who would you send that to?",
-      "Bring a business you know or check contact options near you. You decide what to send.",
-      "Preview businesses free"
-    ]
+    "cardVersion": "v6"
   },
   "find-clients": {
-    "title": "Which business would you email first? | Evisor",
-    "description": "Compare sample businesses, see which ones list an email and try a question a bookkeeper could ask. No signup needed.",
-    "alt": "Evisor · Which business would you email first? Compare two contractors",
-    "hero": "Which business would you email first?",
-    "intro": "Compare two contractors. See who lists an email and try a question about job costs.",
-    "cardVersion": "v6",
-    "close": [
-      "Which businesses are near you?",
-      "Check your industry and ZIP code free. Unlock names and available details only on a paid plan.",
-      "Search my area free"
-    ]
+    "title": "How can I reach a business owner? | Evisor",
+    "description": "Check whether a business lists an email address, phone number or website before you decide which prospects to contact.",
+    "action": "Explore sample businesses",
+    "alt": "Evisor · Email, phone or website? See what’s on file first.",
+    "cardVersion": "v4"
   },
   "coverage": {
-    "title": "US coverage for bookkeeping prospect searches | Evisor",
-    "description": "Check state coverage and see why the businesses available to you depend on your ZIP code and industry.",
+    "title": "Where can I search for bookkeeping clients? | Evisor",
+    "description": "Search across all 50 US states and Washington, DC. Available businesses vary by location and industry.",
+    "action": "Check US coverage",
     "alt": "Evisor · Can I search my area? All 50 states and DC",
-    "section": "find",
-    "heading": "Is your area covered?",
-    "cardVersion": "v6",
-    "close": [
-      "Try your ZIP code next.",
-      "See which businesses and contact options are available before spending anything.",
-      "Search my area free"
-    ]
+    "cardVersion": "v6"
   },
   "fee-calculator": {
     "title": "Free monthly bookkeeping fee calculator | Evisor",
-    "description": "Adjust your hours, rate and buffer, copy a monthly estimate and see it in a sample proposal without signing up.",
+    "description": "Turn your estimated hours and hourly rate into a monthly bookkeeping fee. Try the calculator without an account.",
+    "action": "Calculate a monthly fee",
     "alt": "Evisor · What would you charge? Free bookkeeping fee calculator",
-    "cardVersion": "v6",
-    "section": "quote",
-    "heading": "What would you charge each month?",
-    "close": [
-      "Ready to put your fee in writing?",
-      "Copy the estimate and use it in your own proposal. Free includes three document sends each month.",
-      "Create my proposal free"
-    ]
+    "cardVersion": "v6"
   },
   "proposals": {
     "title": "A sample monthly bookkeeping proposal | Evisor",
-    "description": "Adjust a sample scope and see how to show an owner what the monthly fee covers and what needs a separate quote.",
+    "description": "Show a business owner what your monthly bookkeeping fee includes and when you would quote separately for cleanup.",
+    "action": "See the sample proposal",
     "alt": "Evisor · Does that include cleanup? Try a bookkeeping proposal",
-    "section": "sign",
-    "heading": "What’s included in the monthly fee?",
-    "cardVersion": "v6",
-    "close": [
-      "Have a quote to send?",
-      "Use your own client and scope. Free includes three document sends each month.",
-      "Create my proposal free"
-    ]
+    "cardVersion": "v6"
   },
   "engagement-letters": {
     "title": "A bookkeeping engagement letter example | Evisor",
-    "description": "Review the fee, statement deadline and reporting date in a sample engagement letter, then try a signature.",
+    "description": "See how a bookkeeper and a client can agree on the monthly fee, who sends statements and when reports are due.",
+    "action": "See the sample engagement letter",
     "alt": "Evisor · Who sends what, and when? See a sample engagement letter",
-    "section": "sign",
-    "heading": "Who sends what, and when?",
-    "cardVersion": "v6",
-    "close": [
-      "Agree on the scope and the dates.",
-      "Create your own letter on Free. Clients can sign from a link without an Evisor account.",
-      "Create my letter free"
-    ]
+    "cardVersion": "v6"
   },
   "pricing": {
-    "title": "Evisor pricing | Free plan and paid business unlocks",
-    "description": "See what you can do for free, how paid business unlocks work and what each plan costs monthly or annually.",
+    "title": "Evisor pricing | Free and paid plans",
+    "description": "See what you can do for free, which plans include business contact details and what each plan costs.",
+    "action": "Compare plans and prices",
     "alt": "Evisor · What can I do for free? 3 active clients · 3 sends a month",
-    "section": "pricing",
-    "heading": "When is a paid plan worth it?",
-    "cardVersion": "v6",
-    "close": [
-      "Start with the work you have.",
-      "Use Free for up to three active clients. No card required.",
-      "Start free"
-    ]
+    "cardVersion": "v6"
   }
 }

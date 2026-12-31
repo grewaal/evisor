@@ -1,0 +1,289 @@
+"""Run with ENGINE=chromium|firefox|webkit python tests/test_landing.py.
+
+Serve the working tree through Playwright interception. No HTTP server, live
+registration, analytics traffic, or access to a real user's browser is needed.
+"""
+import gzip
+import json
+import os
+import re
+from contextlib import contextmanager
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+PLANS = json.loads((ROOT / 'assets/v4-release/launch-offer.json').read_text())['plans']
+ENGINE = os.environ.get('ENGINE', 'chromium')
+ORIGIN = 'https://evisor.test'
+CONSENT = 'evisor_analytics_consent'
+CAMPAIGN = 'utm_source=youtube&utm_medium=organic&utm_content=video'
+PRIVATE = 'private-draft-123'
+SHORTCUTS = (
+    'first-client', 'more-clients', 'outreach', 'find-clients', 'coverage',
+    'fee-calculator', 'proposals', 'engagement-letters', 'pricing',
+)
+
+
+def local_file(path):
+    file = (ROOT / unquote(path).lstrip('/')).resolve()
+    if file.is_dir():
+        file /= 'index.html'
+    assert file.is_relative_to(ROOT) and file.is_file(), f'Missing local target: {path}'
+    return file
+
+
+@contextmanager
+def visit(browser, width, height, *, javascript=True, path='/'):
+    mobile = width < 500
+    context = browser.new_context(
+        viewport={'width': width, 'height': height},
+        has_touch=mobile, is_mobile=mobile and ENGINE != 'firefox',
+        reduced_motion='reduce', java_script_enabled=javascript, service_workers='block',
+    )
+    errors, tags, assets = [], [], set()
+
+    def intercept(route):
+        url = urlsplit(route.request.url)
+        if url.netloc == 'www.googletagmanager.com' and url.path == '/gtag/js':
+            tags.append(url.query)
+            return route.fulfill(content_type='application/javascript', body='/* offline */')
+        if url.netloc == 'evisor.test':
+            try:
+                asset = local_file(url.path)
+                assets.add(asset)
+                return route.fulfill(path=asset)
+            except AssertionError as error:
+                errors.append(str(error))
+        else:
+            errors.append(f'Unexpected request: {url.geturl()}')
+        route.abort()
+
+    context.route('**/*', intercept)
+    context.add_init_script("""Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: {writeText: async text => { window.copied = text }}
+    })""")
+    page = context.new_page()
+    page.set_default_timeout(6000)
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    try:
+        page.goto(ORIGIN + path)
+        page.evaluate('document.fonts.ready.then(() => true)')
+        initial = sum(len(gzip.compress(f.read_bytes())) for f in assets
+                      if f.suffix in ('.html', '.css', '.js', '.svg'))
+        assert initial <= 60 * 1024, f'First load exceeds 60 KiB gzip: {initial} bytes'
+        assert not any(f.suffix in ('.mp4', '.webm') for f in assets), 'Video downloaded before play'
+        yield page, tags
+        assert not errors, errors
+    except Exception:
+        print(f'FAIL {ENGINE} {width}x{height}, JS={javascript}, {page.url}: {errors}')
+        raise
+    finally:
+        context.close()
+
+
+def check_layout(page):
+    width, content = page.evaluate('''() => [
+        document.documentElement.clientWidth, document.documentElement.scrollWidth
+    ]''')
+    assert content <= width + 1, f'{content}px content overflows {width}px viewport'
+    expect(page.locator('h1')).to_be_visible()
+    expect(page.locator('a[data-cta=hero]')).to_be_visible()
+
+
+def check_links(page):
+    ids = page.locator('[id]').evaluate_all('els => els.map(e => e.id)')
+    assert len(ids) == len(set(ids)), 'Duplicate IDs'
+    missing = set(SHORTCUTS + ('faq', 'contact')) - set(ids)
+    assert not missing, f'Broken shortcuts: {missing}'
+    for href in page.locator('a').evaluate_all('links => links.map(a => a.getAttribute("href"))'):
+        assert href and href != '#', f'Empty link: {href!r}'
+        url = urlsplit(href)
+        assert url.scheme in ('', 'https', 'mailto'), href
+        if url.netloc in ('', 'evisor.app') and url.scheme != 'mailto':
+            local_file(url.path)
+            if url.fragment and url.path in ('', '/', '/index.html'):
+                assert url.fragment in ids, f'Broken fragment: {href}'
+    expect(page.locator('link[rel=canonical]')).to_have_attribute('href', 'https://evisor.app/')
+    image = page.locator('meta[property="og:image"]').get_attribute('content')
+    local_file(urlsplit(image).path)
+
+
+def check_signup(link, plan='free', billing='monthly', campaign=False):
+    url = urlsplit(link.get_attribute('href'))
+    assert (url.scheme, url.netloc, url.path) == ('https', 'my.evisor.app', '/register'), url
+    query = parse_qs(url.query, keep_blank_values=True)
+    expected = parse_qs(CAMPAIGN) if campaign else {}
+    if plan != 'free':
+        expected.update(plan=[plan], billing=[billing])
+    elif 'next' in query:
+        target, = query.pop('next')
+        assert target == '/find-clients', target
+    assert query == expected and not url.fragment and PRIVATE not in unquote(url.geturl()), url
+
+
+def check_prices(page, billing='monthly'):
+    amount = 'annualMonthly' if billing == 'annual' else 'monthly'
+    for key, plan in PLANS.items():
+        card = page.locator('#plan-' + key)
+        expect(card).to_contain_text(plan['displayName'])
+        expect(card.locator('[data-amt]')).to_have_text(f"${plan[amount]}")
+        if key != 'free':
+            expect(card).to_contain_text(f"${plan['annualMonthly']}")
+            expect(card).to_contain_text(f"${plan['annualTotal']:,}")
+        check_signup(card.locator(f'a[data-plan="{key}"]'), key, billing)
+
+
+def check_sample(page):
+    messages = set()
+    for trade in ('contractor', 'florist', 'cafe'):
+        button = page.locator(f'button[data-trade="{trade}"]')
+        if page.viewport_size['width'] < 500:
+            button.tap()
+        else:
+            button.press('Enter')
+        expect(button).to_have_attribute('aria-pressed', 'true')
+        messages.add(page.locator('#opener').inner_text().strip())
+        expect(page.locator('#client')).to_have_text(page.locator('#business').inner_text())
+        check_layout(page)
+    assert len(messages) == 3 and all(messages), messages
+    page.locator('#draft-toggle').press('Enter')
+    editor = page.locator('#editor')
+    expect(editor).to_be_visible()
+    assert editor.input_value().strip()
+    editor.fill(PRIVATE)
+    page.locator('#copy-email').press('Enter')
+    page.wait_for_function('value => window.copied === value', arg=PRIVATE)
+    for field, value in (('hours', '8'), ('rate', '50'), ('buffer', '20')):
+        expect(page.locator('#' + field)).to_have_value(value)
+    for element in ('#fee-total', '#proposal-total'):
+        expect(page.locator(element)).to_contain_text('$480')
+    page.locator('#hours').fill('10')
+    page.locator('#hours').press('Tab')
+    for element in ('#fee-total', '#proposal-total'):
+        expect(page.locator(element)).to_contain_text('$600')
+    for kind in ('letter', 'proposal'):
+        option = page.locator(f'button[data-document="{kind}"]')
+        option.press('Enter')
+        expect(option).to_have_attribute('aria-pressed', 'true')
+        expect(page.locator(f'#{kind}-copy')).to_be_visible()
+        expect(page.locator('#proposal-total')).to_contain_text('$600')
+        check_layout(page)
+
+
+def check_accessibility(page):
+    if not os.getenv('AXE_PATH'):
+        return
+    page.add_script_tag(path=os.environ['AXE_PATH'])
+    violations = page.evaluate('''async () => (await axe.run(document, {
+        runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
+    })).violations.map(v => [v.id, v.nodes.map(n => [n.target, n.failureSummary])])''')
+    assert not violations, json.dumps(violations, indent=2)
+
+
+def check_device(browser, width, height, javascript=True):
+    with visit(browser, width, height, javascript=javascript) as (page, tags):
+        check_layout(page)
+        check_links(page)
+        expect(page.locator('a[data-cta=hero]')).to_have_attribute('data-plan', 'free')
+        for link in page.locator('a[data-plan=free]').all():
+            check_signup(link)
+        check_prices(page)
+        assert not tags, 'Analytics loaded without consent'
+        expect(page.locator('#example')).to_contain_text(re.compile('fictional', re.I))
+        if width in (390, 1440):
+            expect(page.locator('a[data-cta=hero]')).to_be_in_viewport()
+        if not javascript:
+            expect(page.locator('[data-billing-opt=annual]')).to_be_hidden()
+            expect(page.locator('#draft-toggle')).to_be_hidden()
+            return
+        if width in (390, 1440) and os.getenv('QA_SCREEN_DIR'):
+            folder = Path(os.environ['QA_SCREEN_DIR'])
+            folder.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=folder / f'{width}-first-screen.png')
+            page.screenshot(path=folder / f'{width}-full.png', full_page=True)
+        if width <= 760:
+            menu = page.locator('#menu')
+            menu.press('Enter')
+            expect(page.locator('#mobile-menu')).to_be_visible()
+            page.keyboard.press('Escape')
+            expect(page.locator('#mobile-menu')).to_be_hidden()
+            expect(menu).to_be_focused()
+        check_sample(page)
+        page.locator('#pricing .plan-matrix summary').press('Enter')
+        expect(page.locator('.plan-matrix table')).to_be_visible()
+        for billing in ('annual', 'monthly'):
+            option = page.locator(f'[data-billing-opt="{billing}"]')
+            option.press('Enter')
+            expect(option).to_have_attribute('aria-pressed', 'true')
+            check_prices(page, billing)
+            check_layout(page)
+        page.locator('#faq summary').first.press('Enter')
+        expect(page.locator('#faq details').first).to_have_js_property('open', True)
+        if width in (390, 1440):
+            check_accessibility(page)
+        assert not tags, 'An interaction started analytics without consent'
+    print(f'PASS {ENGINE} {width}x{height} JS={javascript}')
+
+
+def check_consent(browser):
+    path = f'/?{CAMPAIGN}&utm_campaign={PRIVATE}&next=//example.org&gclid=abc'
+    with visit(browser, 1280, 850, path=path) as (page, tags):
+        hero = page.locator('a[data-cta=hero]')
+        check_signup(hero)
+        assert not tags
+        # Exercise a real click and the page's event handler without leaving the page.
+        hero.evaluate("a => a.addEventListener('click', e => e.preventDefault())")
+        with page.expect_request('https://www.googletagmanager.com/gtag/js*'):
+            page.locator('[data-consent=granted]').click()
+        assert page.evaluate('key => localStorage.getItem(key)', CONSENT) == 'granted'
+        check_signup(hero, campaign=True)
+        page.locator('#draft-toggle').click()
+        page.locator('#editor').fill(PRIVATE)
+        page.locator('#copy-email').click()
+        hero.click()
+        events = page.evaluate('JSON.stringify(window.dataLayer)')
+        assert 'app_handoff' in events, events
+        assert all(token not in events for token in (PRIVATE, 'gclid', 'signup_completed', 'purchase')), events
+        page.locator('[data-cookie-settings]').click()
+        page.locator('[data-consent=denied]').click()
+        check_signup(hero)
+        assert page.evaluate('key => localStorage.getItem(key)', CONSENT) == 'denied'
+        before = page.evaluate('window.dataLayer.length')
+        hero.click()
+        assert page.evaluate('window.dataLayer.length') == before
+        page.reload()
+        expect(page.locator('#cookie-consent')).to_be_hidden()
+        assert len(tags) == 1, tags
+
+
+def check_shortcuts(browser):
+    with visit(browser, 390, 844) as (page, tags):
+        cases = [(slug + '/?utm_source=qa', '?utm_source=qa#' + slug) for slug in SHORTCUTS]
+        cases += [('first-client/?x=1#pricing', '?x=1#pricing'),
+                  ('first-client/#quote', '#fee-calculator'),
+                  ('pricing/#unknown', '#pricing')]
+        for slug, expected in cases:
+            page.goto(f'{ORIGIN}/{slug}', wait_until='commit')
+            page.wait_for_url(re.compile('^' + re.escape(f'{ORIGIN}/{expected}') + '$'))
+        assert not tags
+    with visit(browser, 390, 844, javascript=False) as (page, _):
+        page.goto(ORIGIN + '/pricing/', wait_until='commit')
+        page.wait_for_url(ORIGIN + '/#pricing')
+
+
+if __name__ == '__main__':
+    with sync_playwright() as playwright:
+        browser = getattr(playwright, ENGINE).launch()
+        try:
+            for viewport in [(320, 640), (375, 812), (390, 844), (430, 932),
+                             (640, 450), (760, 900), (768, 1024), (1024, 768), (1440, 900)]:
+                check_device(browser, *viewport)
+            for viewport in [(375, 812), (1280, 800)]:
+                check_device(browser, *viewport, javascript=False)
+            check_consent(browser)
+            check_shortcuts(browser)
+            print(f'PASS {ENGINE} consent and legacy links')
+        finally:
+            browser.close()
