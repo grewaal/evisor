@@ -59,18 +59,17 @@ def public():
                 page.expose_function('noteTap', lambda t: taps.append(t))
                 marketing = None
                 if path != 'direct':
-                    page.goto('https://evisor.app/'+path+'/', wait_until='domcontentloaded')
+                    page.goto('https://evisor.app/'+path+'/', wait_until='commit')
+                    page.wait_for_url('https://evisor.app/#'+path)
                     marketing = page.evaluate('('+TIMING+')()')['nav']
                     if path == 'outreach':
-                        page.locator('[data-sample="1"]').tap()
-                        page.locator('.answer .jump').tap()
-                        page.wait_for_url('**/#example')
-                    page.locator('#reveal').tap()
-                    cta = page.locator('[data-cta=sample_local_preview]')
-                    assert cta.get_attribute('href') == 'https://my.evisor.app/register'
+                        page.locator('#editor').wait_for(state='visible')
+                    cta = page.locator('[data-cta=nav]')
+                    destination = 'https://my.evisor.app/register?next=%2Ffind-clients'
+                    assert cta.get_attribute('href') == destination
                     cta.evaluate("a=>a.addEventListener('click',e=>noteTap(performance.timeOrigin+e.timeStamp),{once:true})")
                     cta.tap()
-                    page.wait_for_url('https://my.evisor.app/register',wait_until='domcontentloaded')
+                    page.wait_for_url(destination, wait_until='domcontentloaded')
                 else:
                     page.goto('https://my.evisor.app/register', wait_until='domcontentloaded')
                 page.locator('input[type=email]').wait_for(state='visible')
@@ -89,13 +88,11 @@ def public():
                     result['tapToUsable'] = round(result['start'] - taps[0] + result['ready'])
                 if path != 'direct':
                     page.go_back(wait_until='domcontentloaded')
-                    page.wait_for_selector('#position')
+                    page.wait_for_selector('#business')
                     result['back'] = page.evaluate("""()=>({
                       hash:location.hash, name:document.querySelector('#business').textContent,
-                      position:document.querySelector('#position').textContent,
-                      open:document.querySelector('#reveal').getAttribute('aria-expanded'),
-                      fees:document.querySelector('#starter').textContent.includes('processing fees'),
-                      selected:document.querySelector('[data-sample][aria-pressed=true]')?.dataset.sample,
+                      open:document.querySelector('#draft-toggle').getAttribute('aria-expanded'),
+                      selected:document.querySelector('[data-trade][aria-pressed=true]')?.dataset.trade,
                       visible:document.querySelector('#routes').getBoundingClientRect().bottom>0 &&
                         document.querySelector('#routes').getBoundingClientRect().top<innerHeight
                     })""")

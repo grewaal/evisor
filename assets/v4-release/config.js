@@ -1,6 +1,5 @@
 /* New-customer catalog. Keep in sync with launch-offer.json via tests/render_plans.py. */
 window.EVISOR_CONFIG = {
-  "PROOF_PLACEHOLDER": false,
   "links": {
     "app": "https://my.evisor.app",
     "register": "https://my.evisor.app/register",
@@ -15,8 +14,7 @@ window.EVISOR_CONFIG = {
     "cookies": "https://my.evisor.app/cookie-policy",
     "refunds": "https://my.evisor.app/refund-policy",
     "acceptableUse": "https://my.evisor.app/acceptable-use",
-    "email": "hello@evisor.app",
-    "contactEndpoint": "https://formsubmit.co/ajax/hello@evisor.app"
+    "email": "hello@evisor.app"
   },
   "currency": {
     "code": "USD",
@@ -321,7 +319,7 @@ window.EVISOR_CONFIG = {
   "analytics": {
     "gaId": "G-B4347EDBV9",
     "consentKey": "evisor_analytics_consent",
-    "edition": "v4_acquisition_20261224"
+    "edition": "landing_20261231"
   },
   "offerRevision": "2026_11",
   "offerSource": {

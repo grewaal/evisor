@@ -5,95 +5,36 @@
   const $ = (selector, root = doc) => root.querySelector(selector);
   const all = (selector) => [...doc.querySelectorAll(selector)];
   const C = window.EVISOR_CONFIG;
+  if (!C) return;
   const LINKS = C.links;
   const params = new URLSearchParams(location.search);
-  const coverage = C.coverage.live;
-  const area = (params.get('area') || '').toUpperCase();
-  const intents = new Map([
-    [
-      'new',
-      [
-        'You’re ready for your first bookkeeping client.',
-        'You finished the training. Now, who do you approach? Pick a trade you know and see which local businesses fit before you introduce yourself.',
-        'find',
-        'Explore Find Clients',
-      ],
-    ],
-    [
-      'referrals',
-      [
-        'Room for one more client?',
-        'You can make room for a new client this month. You can’t schedule the next referral. Explore nearby businesses in a trade you know and choose who to approach.',
-        'find',
-        'Explore Find Clients',
-      ],
-    ],
-    [
-      'leads',
-      [
-        'Give your next email a reason.',
-        'Already have a list? Look for a reason to write to one owner. Try a sample profile and see a question you could ask about their work.',
-        'find',
-        'Explore Find Clients',
-      ],
-    ],
-    [
-      'pricing',
-      [
-        'What should you charge for bookkeeping?',
-        'Use your own hours and rate to estimate a monthly fee. Try the calculator here without an account, then see how the number looks in a proposal.',
-        'fee-calculator',
-        'Try the calculator',
-      ],
-    ],
-    [
-      'signing',
-      [
-        'Send a bookkeeping engagement letter.',
-        'Put your scope and fee in writing. Your client opens a link and signs on their device. Free includes three proposal and letter sends a month in total.',
-        'sign',
-        'See a sample letter',
-      ],
-    ],
-    [
-      'book',
-      [
-        'Is your monthly fee keeping up?',
-        'Compare the work you do today with the original agreement. Estimate a new fee here and review renewals on Growth or Firm.',
-        'after',
-        'Try a fee review',
-      ],
-    ],
-    [
-      'firm',
-      [
-        'One client list for your bookkeeping team.',
-        'Share templates, review proposals and manage approvals on Firm. Three seats are included.',
-        'plan-firm',
-        'See Firm pricing',
-      ],
-    ],
-    [
-      'elsewhere',
-      [
-        'Quote the work and get it signed.',
-        'Estimate a fee, prepare a proposal and send an engagement letter. Business discovery is for the US.',
-        'fee-calculator',
-        'Try the calculator',
-      ],
-    ],
+  const entry = location.hash.slice(1);
+  const campaigns = ['first-client', 'more-clients', 'find-clients', 'outreach', 'fee-calculator',
+    'proposals', 'engagement-letters', 'coverage', 'pricing'];
+  const campaignPage = campaigns.includes(entry) ? entry : 'home';
+  const angles = new Map([
+    ['new', 'first-client'], ['referrals', 'more-clients'], ['leads', 'outreach'],
+    ['pricing', 'fee-calculator'], ['book', 'fee-calculator'], ['signing', 'engagement-letters'],
+    ['firm', 'plan-firm'], ['elsewhere', 'fee-calculator'],
   ]);
   const angle = (params.get('angle') || '').toLowerCase();
-  const campaignPage = document.body.dataset.intent || 'home';
-  if (intents.has(angle)) {
-    const [heading, description, anchor, label] = intents.get(angle);
-    $('#hero-title').textContent = heading;
-    $('.intro').textContent = description;
-    const link = $('.hero .jump');
-    link.href = '#' + anchor;
-    link.textContent = label;
+  const bookmarks = new Map([
+    ['email-example', 'outreach'], ['email-draft', 'outreach'], ['own-list', 'outreach'],
+    ['asking', 'faq'], ['learn', 'faq'], ['data', 'sources'],
+    ['journey', 'find'], ['after', 'pricing'], ['practice', 'pricing'], ['firm', 'plan-firm'],
+    ['sign-example', 'engagement-letters'], ['signature', 'engagement-letters'],
+    ['letter-note', 'engagement-letters'], ['rates', 'fee-calculator'], ['review', 'fee-calculator'],
+    ['straight', 'pricing'], ['raise', 'fee-calculator'], ['international', 'coverage'],
+  ]);
+  const target = bookmarks.get(entry) || entry || angles.get(angle);
+  if (target === 'first-client' || target === 'more-clients') {
+    const first = target === 'first-client';
+    $('#hero-title').firstChild.textContent = first ? 'Find your first' : 'Between referrals?';
+    if (!first) $('#hero-title span').textContent = 'Find your next client.';
+    $('#pitch').textContent = first
+      ? 'Start with a trade you know and a ZIP code. Pick a business, find a reason to write and ask the owner one question about their books.'
+      : 'Think of a client you enjoy working with. Search for businesses in the same industry and see how to start a conversation with the owner.';
   }
-  // Old bookmarks now land on the interactive profile.
   const menu = $('#menu');
   const nav = $('#mobile-menu');
   function setMenu(open) {
@@ -101,52 +42,31 @@
     menu.setAttribute('aria-expanded', String(open));
     if (open) $('a', nav).focus();
   }
-  menu.onclick = () => setMenu(!nav.classList.contains('open'));
-  doc.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && nav.classList.contains('open')) {
+  menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  doc.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
       setMenu(false);
       menu.focus();
     }
   });
-  doc.addEventListener('focusin', (e) => {
-    if (!nav.contains(e.target) && !menu.contains(e.target)) setMenu(false);
+  doc.addEventListener('focusin', ({target}) => {
+    if (!nav.contains(target) && !menu.contains(target)) setMenu(false);
   });
-  doc.addEventListener('click', (e) => {
-    if (!menu.contains(e.target)) setMenu(false);
+  doc.addEventListener('click', ({target}) => {
+    if (!menu.contains(target)) setMenu(false);
   });
-  matchMedia('(min-width: 961px)').addEventListener('change', () => setMenu(false));
-  function openParents(target) {
-    for (let panel = target?.closest('details'); panel; panel = panel.parentElement?.closest('details')) {
-      panel.open = true;
-    }
-  }
-  function showAnchor(focus) {
-    const key = location.hash.slice(1);
-    const target = doc.getElementById(
-      ['demo', 'demos', 'clips', 'watch-title'].includes(key) ? 'watch' : key,
-    );
-    // A delayed hashchange must not take focus back from a field the visitor just reached.
-    if (!target || (target !== doc.activeElement && target.contains(doc.activeElement))) return;
-    openParents(target);
-    target.scrollIntoView({ block: 'start' });
-    if (focus) {
-      const active = target.matches('details') ? $('summary', target) : target;
-      if (!active.hasAttribute('tabindex') && active.tabIndex < 0) active.tabIndex = -1;
-      active.focus({ preventScroll: true });
-    }
-  }
-  window.addEventListener('hashchange', () => showAnchor(true));
-  doc.addEventListener('click', (e) => {
-    const link = e.target.closest('a[href^="#"]');
-    if (!link) return;
-    const target = doc.getElementById(link.hash.slice(1));
-    openParents(target);
-    if (link.hash === location.hash) showAnchor(true);
-  });
+  const desktop = matchMedia('(min-width: 761px)');
+  if (desktop.addEventListener) desktop.addEventListener('change', () => setMenu(false));
+  else desktop.addListener(() => setMenu(false));
+
   // Only fixed campaign labels may cross domains. Never forward free text or click IDs.
   const allowed = {
     utm_source: [
       'facebook',
+      'youtube',
+      'referral',
+      'partner',
+      'reddit',
       'fb',
       'messenger',
       'instagram',
@@ -158,6 +78,8 @@
     ],
     utm_medium: [
       'organic',
+      'video',
+      'bio',
       'social',
       'organic_social',
       'referral',
@@ -194,7 +116,8 @@
       'bookkeeping',
       'launch',
     ],
-    utm_content: ['comment', 'post', 'reply', 'dm', 'profile', 'group', 'messenger', 'link'],
+    utm_content: ['comment', 'post', 'reply', 'dm', 'profile', 'group', 'messenger', 'link',
+      'video', 'description', 'bio', 'short', 'shorts', 'reel', 'reels', 'pinned_comment'],
   };
   const campaign = {};
   for (const [key, values] of Object.entries(allowed)) {
@@ -216,10 +139,9 @@
     if (name === 'cta_click') data = { ...data, after_demo: demoUsed };
     window.gtag('event', name, { landing_edition: edition, ...data });
   }
-  window.EvisorTrack = track;
   function enableAnalytics() {
     window['ga-disable-' + gaId] = false;
-    if (loaded) return;
+    if (loaded || !['evisor.app', 'www.evisor.app', 'evisor.test'].includes(location.hostname)) return;
     loaded = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () {
@@ -237,8 +159,8 @@
     });
     track('page_view', { page_title: document.title });
     track('landing_context', {
-      entry: new URL(source).pathname,
-      angle: intents.has(angle) ? angle : campaignPage,
+      entry: campaignPage,
+      angle: angles.has(angle) ? angle : campaignPage,
       ...campaign,
     });
     const tag = doc.createElement('script');
@@ -263,10 +185,18 @@
         url.searchParams.set('plan', a.dataset.plan);
         url.searchParams.set('billing', billing);
       }
+      if (a.dataset.plan === 'free' && a.hasAttribute('data-find'))
+        url.searchParams.set('next', '/find-clients');
       if (allowedAnalytics()) Object.entries(campaign).forEach(([k, v]) => url.searchParams.set(k, v));
       a.href = url.href;
     }
   }
+  for (const link of all('a[data-plan="free"]')) {
+    const quoting = ['fee-calculator', 'quote', 'proposals', 'engagement-letters', 'sign'].includes(target);
+    if (quoting && link.dataset.cta === 'nav') continue;
+    if (new URL(link.href).searchParams.get('next') === '/find-clients') link.setAttribute('data-find', '');
+  }
+  syncLinks();
   const banner = $('#cookie-consent');
   let previous = null;
   function settings() {
@@ -315,12 +245,11 @@
     const { cta, plan } = link.dataset;
     const data = {
       cta_id: cta,
-      entry: new URL($('link[rel=canonical]').href).pathname,
+      entry: campaignPage,
       plan: plan || '',
       billing: plan && plan !== 'free' ? billing : '',
     };
     track('cta_click', data);
-    if (cta === 'preview' || cta === 'sample_local_preview') track('preview_entry', data);
     if (plan) {
       track(plan === 'free' ? 'registration_entry' : 'plan_selected', data);
       track('app_handoff', data);
@@ -331,354 +260,176 @@
       if (d.open && d.closest('#faq')) track('faq_open', { faq_id: d.id });
     }),
   );
-  function updatePlans() {
-    for (const button of all('[data-billing-opt]'))
-      button.setAttribute('aria-pressed', String(button.dataset.billingOpt === billing));
-    for (const plan of C.plans.slice(1)) {
-      const card = $('#plan-' + plan.key);
-      const { monthly, annualMonthly, annualTotal } = plan.price;
+
+  // One business stays with the visitor from the initial question to the quote.
+  const trades = {
+    cafe: {
+      name: $('#business').textContent, detail: $('#detail').textContent,
+      routes: $('#routes').textContent, question: $('#opener').textContent.slice(1, -1),
+      intro: 'I saw that you take orders online and at the counter.',
+      offer: 'I help cafés match sales to bank deposits. If that takes time each week, I’d be happy to compare notes.',
+    },
+    florist: {
+      name: 'Fern & Field', detail: 'Wedding flowers and a retail shop',
+      routes: 'Email and phone listed',
+      question: 'When a couple pays a deposit months before the wedding, how do you keep it separate from this week’s shop sales?',
+      intro: 'I noticed you do wedding flowers as well as daily arrangements.',
+      offer: 'I’m a bookkeeper. If tracking those deposits takes time, I’d be happy to share a simple way to organize them.',
+    },
+    contractor: {
+      name: 'Oakline Remodels', detail: 'Kitchen remodels and repairs',
+      routes: 'Email, phone and website listed',
+      question: 'When a supplier bill comes in after a remodel wraps up, how do you match it to the right job?',
+      intro: 'I saw that you handle both repairs and kitchen remodels.',
+      offer: 'I’m a bookkeeper. If you’re piecing job costs together by hand, would it help to see a sample job report?',
+    },
+  };
+  const editor = $('#editor');
+  const toggle = $('#draft-toggle');
+  const draft = $('#draft');
+  const status = $('#copy-status');
+  const hint = status.textContent;
+  let selected;
+  function selectTrade(key) {
+    if (selected) trades[selected].draft = editor.value;
+    selected = key;
+    const item = trades[key];
+    for (const b of all('[data-trade]')) b.setAttribute('aria-pressed', b.dataset.trade === key);
+    $('#business').textContent = $('#client').textContent = item.name;
+    $('#detail').textContent = item.detail;
+    $('#routes').textContent = item.routes;
+    $('#opener').textContent = '“' + item.question + '”';
+    editor.value = item.draft ?? ['Hi there,', item.intro + ' ' + item.question, item.offer, '[Your name]'].join('\n\n');
+    editor.setSelectionRange(0, 0);
+    editor.scrollTop = 0;
+    status.textContent = hint;
+  }
+  for (const b of all('[data-trade]')) b.addEventListener('click', () => {
+    selectTrade(b.dataset.trade);
+    track('demo_interaction', { action: 'select_trade', industry: selected });
+  });
+  function openEmail(show) {
+    draft.hidden = !show;
+    toggle.setAttribute('aria-expanded', String(show));
+    $('span', toggle).textContent = show ? 'Close draft' : 'Edit the first email';
+    status.textContent = hint;
+  }
+  toggle.addEventListener('click', () => {
+    openEmail(draft.hidden);
+    if (!draft.hidden) {
+      editor.setSelectionRange(0, 0);
+      editor.focus();
+      editor.scrollTop = 0;
+      track('demo_interaction', {action: 'draft_open', industry: selected});
+    }
+  });
+  editor.addEventListener('input', () => { status.textContent = hint; });
+  $('#copy-email').addEventListener('click', async () => {
+    if (!editor.value.trim()) {
+      status.textContent = 'Write a message first.';
+      editor.focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(editor.value);
+      status.textContent = 'Email copied.';
+      track('resource_use', {action: 'copy_email', industry: selected});
+    } catch {
+      editor.focus();
+      editor.select();
+      status.textContent = 'Text selected. Use Copy on your device.';
+    }
+  });
+  $('.jump').addEventListener('click', () => {
+    if (draft.hidden) openEmail(true);
+    $('[data-trade][aria-pressed=true]').focus({preventScroll: true});
+  });
+  selectTrade('cafe');
+
+  const money = new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2,
+  });
+  const inputs = all('.numbers input');
+  function calculate() {
+    const values = inputs.map(input => input.valueAsNumber);
+    let error = '';
+    inputs.forEach((input, i) => {
+      const invalid = !Number.isFinite(values[i]) || !input.validity.valid;
+      input.setAttribute('aria-invalid', String(invalid));
+      if (!error && invalid) error = [
+        'Enter 0.25 to 744 hours in quarter-hour increments.',
+        'Enter an hourly rate from $1 to $10,000, to the nearest cent.',
+        'Enter a buffer from 0 to 100%, with up to two decimal places.',
+      ][i];
+    });
+    const [hours, rate, buffer] = values;
+    const base = hours * rate;
+    const extra = base * buffer / 100;
+    $('#fee-total').textContent = $('#proposal-total').textContent = error ? '—' : money.format(base + extra);
+    $('#calculation').textContent = error ||
+      hours + (hours === 1 ? ' hour' : ' hours') + ' × ' + money.format(rate) + ' + ' + money.format(extra) + ' buffer';
+  }
+  inputs.forEach(input => {
+    input.setAttribute('aria-describedby', 'calculation');
+    input.addEventListener('input', calculate);
+    input.addEventListener('change', () => {
+      if (inputs.every(i => i.value && i.validity.valid)) track('fee_calculator', {action: 'estimate'});
+    });
+  });
+  calculate();
+
+  function showDocument(kind) {
+    const letter = kind === 'letter';
+    for (const b of all('[data-document]')) b.setAttribute('aria-pressed', b.dataset.document === kind);
+    $('#proposal-copy').hidden = letter;
+    $('#letter-copy').hidden = !letter;
+    $('#doc-label').textContent = letter ? 'Sample engagement letter' : 'Sample proposal';
+  }
+  for (const b of all('[data-document]')) b.addEventListener('click', () => {
+    showDocument(b.dataset.document);
+    track('demo_interaction', {action: 'document', kind: b.dataset.document});
+  });
+
+  for (const b of all('[data-billing-opt]')) b.addEventListener('click', () => {
+    billing = b.dataset.billingOpt;
+    for (const opt of all('[data-billing-opt]')) opt.setAttribute('aria-pressed', opt === b);
+    for (const { key, price } of C.plans.slice(1)) {
+      const card = $('#plan-' + key);
+      const { monthly, annualMonthly, annualTotal } = price;
       const annual = billing === 'annual';
-      $('[data-amt]', card).textContent = '$' + (annual ? annualMonthly : monthly);
+      $('[data-amt]', card).textContent = money.format(annual ? annualMonthly : monthly);
       $('[data-billed]', card).textContent = annual
-        ? '$' + annualTotal.toLocaleString('en-US') + ' billed yearly · Save $' + (monthly * 12 - annualTotal)
-        : 'Billed monthly';
+        ? money.format(annualTotal) + ' billed yearly. Save ' + money.format(monthly * 12 - annualTotal) + '.'
+        : 'Or ' + money.format(annualMonthly) + '/mo billed annually at ' + money.format(annualTotal) + '.';
     }
     syncLinks();
+    track('billing_toggle', {billing});
+  });
+
+  const slot = $('#walkthrough-video');
+  const player = $('video', slot.content);
+  if (player.hasAttribute('poster') && $('source[src]', player) && $('track[src]', player)) {
+    player.addEventListener('play', () => track('demo_interaction', { action: 'watch_tour' }), { once: true });
+    player.addEventListener('error', () => player.remove(), true);
+    slot.replaceWith(player);
   }
-  all('[data-billing-opt]').forEach(
-    (button) =>
-      (button.onclick = () => {
-        billing = button.dataset.billingOpt;
-        updatePlans();
-        track('billing_toggle', { billing });
-      }),
-  );
-  updatePlans();
-  (function locationSearch() {
-    var ui = $('[data-location-ui]'),
-      input = $('#location-state'),
-      list = $('#location-suggestions'),
-      clear = $('[data-location-clear]'),
-      confirm = $('[data-location-confirm]'),
-      status = $('[data-location-status]'),
-      copy = $('[data-location-copy]'),
-      help = $('#location-help'),
-      announce = $('[data-location-announcement]'),
-      pricing = $('[data-pricing-location]');
-    if (!ui || !input || !list || !coverage.length) return;
-    var selected = null,
-      matches = [],
-      active = -1,
-      gesture = null;
-    var norm = function (v) {
-      return String(v || '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '');
-    };
-    function code(s) {
-      return s.code.slice(3).toLowerCase();
+
+  // Known bookmarks open the requested example, including legacy campaign links.
+  function follow(section) {
+    if (section === 'outreach') {
+      selectTrade('contractor');
+      openEmail(true);
     }
-    function find(q) {
-      var n = norm(q);
-      if (!n) return [];
-      return coverage
-        .map(function (s) {
-          var name = norm(s.name),
-            abbr = code(s),
-            alias = abbr === 'dc' ? 'washingtondc' : '';
-          var score =
-            n === abbr || n === name || n === alias
-              ? 0
-              : name.indexOf(n) === 0 || (alias.indexOf(n) === 0 && alias)
-                ? 1
-                : name.indexOf(n) !== -1
-                  ? 2
-                  : 99;
-          return { state: s, score: score };
-        })
-        .filter(function (s) {
-          return s.score < 99;
-        })
-        .sort(function (a, b) {
-          return a.score - b.score || a.state.name.localeCompare(b.state.name);
-        })
-        .map(function (s) {
-          return s.state;
-        });
+    if (['engagement-letters', 'sign', 'proposals'].includes(section)) {
+      showDocument(section === 'engagement-letters' ? 'letter' : 'proposal');
     }
-    function close() {
-      list.hidden = true;
-      input.setAttribute('aria-expanded', 'false');
-      input.removeAttribute('aria-activedescendant');
-      active = -1;
-    }
-    function unset() {
-      selected = null;
-      confirm.hidden = true;
-      pricing.hidden = true;
-      pricing.textContent = '';
-      clear.hidden = !input.value;
-      input.removeAttribute('aria-invalid');
-    }
-    function setActive(i) {
-      active = i;
-      Array.from(list.children).forEach(function (el, k) {
-        el.setAttribute('aria-selected', String(k === i));
-      });
-      if (i >= 0) {
-        var el = list.children[i];
-        input.setAttribute('aria-activedescendant', el.id);
-        el.scrollIntoView({ block: 'nearest' });
-      } else input.removeAttribute('aria-activedescendant');
-    }
-    function choose(s, report) {
-      selected = s;
-      input.value = s.name;
-      clear.hidden = false;
-      close();
-      input.removeAttribute('aria-invalid');
-      help.textContent = '';
-      status.textContent = s.name + ' is covered.';
-      copy.textContent = 'Search by ZIP code in your account. Results depend on your filters.';
-      confirm.hidden = false;
-      pricing.textContent = 'Check for matches in ' + s.name + ' on Free before you upgrade.';
-      pricing.hidden = false;
-      announce.textContent = s.name + ' is covered. Set your ZIP code in Find Clients.';
-      if (report) track('coverage_selected', { result: 'supported' });
-    }
-    function update() {
-      gesture = null;
-      unset();
-      matches = find(input.value);
-      list.replaceChildren();
-      if (!input.value.trim()) {
-        help.textContent = '';
-        announce.textContent = '';
-        close();
-        return;
-      }
-      if (!matches.length) {
-        help.textContent = 'No matching US state. Try a full state name or two-letter abbreviation.';
-        announce.textContent = 'No matching state.';
-        close();
-        return;
-      }
-      matches.forEach(function (s, i) {
-        var li = doc.createElement('li');
-        li.id = 'state-option-' + i;
-        li.setAttribute('role', 'option');
-        li.setAttribute('aria-selected', 'false');
-        var name = doc.createElement('span');
-        name.textContent = s.name;
-        var abbr = doc.createElement('span');
-        abbr.className = 'location-abbr';
-        abbr.textContent = s.code.slice(3);
-        li.append(name, abbr);
-        li.addEventListener('pointerdown', function (e) {
-          if (e.pointerType === 'mouse') e.preventDefault();
-        });
-        li.addEventListener('mousedown', function (e) {
-          e.preventDefault();
-        });
-        li.addEventListener(
-          'touchstart',
-          function (e) {
-            if (e.touches.length !== 1) {
-              gesture = null;
-              return;
-            }
-            var t = e.touches[0];
-            gesture = { state: s, x: t.clientX, y: t.clientY, id: t.identifier, moved: false };
-          },
-          { passive: true },
-        );
-        li.addEventListener(
-          'touchmove',
-          function (e) {
-            if (!gesture) return;
-            var t = Array.from(e.touches).find(function (t) {
-              return t.identifier === gesture.id;
-            });
-            if (!t || Math.hypot(t.clientX - gesture.x, t.clientY - gesture.y) > 12) gesture.moved = true;
-          },
-          { passive: true },
-        );
-        li.addEventListener(
-          'touchcancel',
-          function () {
-            gesture = null;
-          },
-          { passive: true },
-        );
-        li.addEventListener(
-          'touchend',
-          function (e) {
-            var g = gesture;
-            gesture = null;
-            if (!g || g.state !== s || g.moved || selected) return;
-            var t = Array.from(e.changedTouches).find(function (t) {
-              return t.identifier === g.id;
-            });
-            if (!t || Math.hypot(t.clientX - g.x, t.clientY - g.y) > 12) return;
-            if (e.cancelable) e.preventDefault();
-            choose(s, true);
-            input.blur();
-          },
-          { passive: false },
-        );
-        li.addEventListener('click', function () {
-          if (!selected) {
-            choose(s, true);
-            input.blur();
-          }
-        });
-        list.appendChild(li);
-      });
-      list.hidden = false;
-      input.setAttribute('aria-expanded', 'true');
-      active = -1;
-      help.textContent = '';
-      announce.textContent = matches.length + ' matching states.';
-    }
-    input.addEventListener('input', update);
-    input.addEventListener('focus', function () {
-      if (!selected && input.value.trim()) update();
-    });
-    /* A touch can blur the input before click/touchend on iOS. Keep the list alive until selection or an actual outside interaction. */
-    input.addEventListener('blur', function (e) {
-      if (!gesture && e.relatedTarget && !ui.contains(e.relatedTarget)) close();
-    });
-    doc.addEventListener(
-      'pointerdown',
-      function (e) {
-        if (!ui.contains(e.target)) {
-          gesture = null;
-          close();
-        }
-      },
-      { passive: true },
-    );
-    doc.addEventListener('focusin', function (e) {
-      if (!gesture && !ui.contains(e.target)) close();
-    });
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        close();
-        return;
-      }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        if (selected) return;
-        if (list.hidden) {
-          update();
-        }
-        if (!matches.length) return;
-        e.preventDefault();
-        setActive(
-          active === -1
-            ? e.key === 'ArrowDown'
-              ? 0
-              : matches.length - 1
-            : (active + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length,
-        );
-        return;
-      }
-      if (e.key === 'Enter' && !selected) {
-        e.preventDefault();
-        var exact = matches.find(function (s) {
-          return (
-            norm(s.name) === norm(input.value) ||
-            code(s) === norm(input.value) ||
-            (code(s) === 'dc' && norm(input.value) === 'washingtondc')
-          );
-        });
-        if (active >= 0) choose(matches[active], true);
-        else if (exact) choose(exact, true);
-        else if (matches.length === 1) choose(matches[0], true);
-        else {
-          help.textContent = 'Select a matching state to continue.';
-          input.setAttribute('aria-invalid', 'true');
-        }
-      }
-    });
-    clear.addEventListener('click', function () {
-      input.value = '';
-      update();
-      input.focus();
-    });
-    ui.hidden = false;
-    var initial = coverage.find(function (s) {
-      return s.code === area;
-    });
-    if (initial) {
-      input.value = initial.name;
-      clear.hidden = false;
-      choose(initial, false);
-    }
-  })();
-  (function contact() {
-    var form = $('[data-contact-form]');
-    if (!form) return;
-    form.hidden = false;
-    var status = $('[data-contact-status]', form),
-      btn = $('[data-contact-submit]', form);
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var fields = { name: $('#cf-name'), email: $('#cf-email'), message: $('#cf-message') };
-      var bad = null;
-      Object.keys(fields).forEach(function (k) {
-        var f = fields[k];
-        var ok = f.value.trim() && (k !== 'email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value.trim()));
-        f.setAttribute('aria-invalid', ok ? 'false' : 'true');
-        if (!ok && !bad) bad = f;
-      });
-      if (bad) {
-        status.className = 'form-status is-err';
-        status.textContent = 'Please add your name, a valid email and a message.';
-        bad.focus();
-        return;
-      }
-      btn.disabled = true;
-      btn.textContent = 'Sending…';
-      status.className = 'form-status';
-      status.textContent = '';
-      fetch(LINKS.contactEndpoint || 'https://formsubmit.co/ajax/hello@evisor.app', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: fields.name.value.trim(),
-          email: fields.email.value.trim(),
-          message: fields.message.value.trim(),
-          _subject: '[landingpage] Message from ' + fields.name.value.trim(),
-          _template: 'table',
-          _captcha: 'false',
-        }),
-      })
-        .then(function (r) {
-          return r.json();
-        })
-        .then(function (j) {
-          if (!(j && (j.success === true || j.success === 'true'))) throw new Error('fail');
-          status.className = 'form-status is-ok';
-          status.textContent = 'Sent. We’ll reply by email.';
-          form.reset();
-          track('contact_submit', { status: 'ok' });
-        })
-        .catch(function () {
-          status.className = 'form-status is-err';
-          status.textContent = 'That didn’t send. Please email ' + (LINKS.email || 'hello@evisor.app') + '.';
-          track('contact_submit', { status: 'error' });
-        })
-        .then(function () {
-          btn.disabled = false;
-          btn.textContent = 'Send message';
-        });
-    });
-  })();
-  window.__evLandingReady = true;
-  // Let the browser restore scroll on a traversal. A late font callback
-  // must not scroll back to the top of a just-restored sample.
-  if (location.hash && performance.getEntriesByType?.('navigation')[0]?.type !== 'back_forward') {
-    showAnchor(false);
-    document.fonts.ready.then(() => showAnchor(false));
+    const el = section && doc.getElementById(section);
+    if (el && el.tagName === 'DETAILS') el.open = true;
+    if (el && section !== location.hash.slice(1)) el.scrollIntoView();
   }
+  follow(target);
+  window.addEventListener('hashchange', () => {
+    const key = location.hash.slice(1);
+    follow(bookmarks.get(key) || key);
+  });
 })();
