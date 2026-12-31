@@ -144,6 +144,17 @@ def check_prices(page, billing='monthly'):
 
 
 def check_sample(page):
+    # Opening the default example should work before switching industries.
+    page.locator('#draft-toggle').press('Enter')
+    editor = page.locator('#editor')
+    expect(editor).to_have_value(re.compile(r'^Hi there,.*online', re.S))
+    original = editor.input_value()
+    editor.fill(PRIVATE)
+    page.locator('#draft-toggle').press('Enter')
+    page.locator('#draft-toggle').press('Enter')
+    expect(editor).to_have_value(PRIVATE)
+    editor.fill(original)
+    page.locator('#draft-toggle').press('Enter')
     messages = set()
     for trade in ('contractor', 'florist', 'cafe'):
         button = page.locator(f'button[data-trade="{trade}"]')
@@ -157,9 +168,8 @@ def check_sample(page):
         check_layout(page)
     assert len(messages) == 3 and all(messages), messages
     page.locator('#draft-toggle').press('Enter')
-    editor = page.locator('#editor')
     expect(editor).to_be_visible()
-    assert editor.input_value().startswith('Hi there,')
+    expect(editor).to_have_value(original)
     assert editor.evaluate('el => el.scrollTop') == 0
     editor.fill(PRIVATE)
     page.locator('#copy-email').press('Enter')

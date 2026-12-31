@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [codex/landing-video-and-attribution]
+    branches: [codex/landing-bookkeeper-journey]
   workflow_dispatch:
 
 permissions:
@@ -72,7 +72,7 @@ jobs:
           pid=$!
           trap 'kill "$pid"' EXIT
           mkdir -p "$RUNNER_TEMP/lab"
-          for mode in mobile desktop; do
+          for mode in mobile-1 mobile-2 mobile-3 desktop; do
             options=()
             if [ "$mode" = desktop ]; then options+=(--preset=desktop); fi
             "$RUNNER_TEMP/node_modules/.bin/lighthouse" http://127.0.0.1:8117/ "${options[@]}" \
@@ -80,6 +80,7 @@ jobs:
               --output=json --output-path="$RUNNER_TEMP/lab/$mode.json" --quiet
             python3 tests/speed_summary.py "$RUNNER_TEMP/lab/$mode.json" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+          python3 tests/speed_summary.py "$RUNNER_TEMP"/lab/mobile-*.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

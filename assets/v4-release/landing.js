@@ -174,12 +174,12 @@
       a.href = url.href;
     }
   }
+  const quoting = ['fee-calculator', 'quote', 'proposals', 'engagement-letters', 'sign'].includes(target);
   for (const link of all('a[data-plan="free"]')) {
-    const quoting = ['fee-calculator', 'quote', 'proposals', 'engagement-letters', 'sign'].includes(target);
     if (quoting && link.dataset.cta === 'nav') continue;
     if (new URL(link.href).searchParams.get('next') === '/find-clients') link.setAttribute('data-find', '');
   }
-  syncLinks();
+  if (quoting || allowedAnalytics()) syncLinks();
   const banner = $('#cookie-consent');
   let previous = null;
   function settings() {
@@ -272,9 +272,16 @@
   const draft = $('#draft');
   const status = $('#copy-status');
   const hint = status.textContent;
-  let selected;
+  // The initial café example is already rendered in HTML. Build its draft on demand.
+  let selected = 'cafe';
+  function fillDraft() {
+    const item = trades[selected];
+    editor.value = item.draft ?? ['Hi there,', item.intro + ' ' + item.question, item.offer, '[Your name]'].join('\n\n');
+    editor.setSelectionRange(0, 0);
+    editor.scrollTop = 0;
+  }
   function selectTrade(key) {
-    if (selected) trades[selected].draft = editor.value;
+    if (!draft.hidden) trades[selected].draft = editor.value;
     selected = key;
     const item = trades[key];
     for (const b of all('[data-trade]')) b.setAttribute('aria-pressed', b.dataset.trade === key);
@@ -282,11 +289,7 @@
     $('#detail').textContent = item.detail;
     $('#routes').textContent = item.routes;
     $('#opener').textContent = '“' + item.question + '”';
-    editor.value = item.draft ?? ['Hi there,', item.intro + ' ' + item.question, item.offer, '[Your name]'].join('\n\n');
-    if (!draft.hidden) {
-      editor.setSelectionRange(0, 0);
-      editor.scrollTop = 0;
-    }
+    if (!draft.hidden) fillDraft();
     status.textContent = hint;
   }
   for (const b of all('[data-trade]')) b.addEventListener('click', () => {
@@ -294,7 +297,10 @@
     track('demo_interaction', { action: 'select_trade', industry: selected });
   });
   function openEmail(show) {
+    if (show === !draft.hidden) return;
+    if (!show) trades[selected].draft = editor.value;
     draft.hidden = !show;
+    if (show) fillDraft();
     toggle.setAttribute('aria-expanded', String(show));
     $('span', toggle).textContent = show ? 'Close draft' : 'Edit this email';
     status.textContent = hint;
@@ -302,9 +308,7 @@
   toggle.addEventListener('click', () => {
     openEmail(draft.hidden);
     if (!draft.hidden) {
-      editor.setSelectionRange(0, 0);
       editor.focus();
-      editor.scrollTop = 0;
       track('demo_interaction', {action: 'draft_open', industry: selected});
     }
   });
@@ -325,11 +329,14 @@
       status.textContent = 'Text selected. Use Copy on your device.';
     }
   });
-  selectTrade('cafe');
 
-  const money = new Intl.NumberFormat('en-US', {
-    style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2,
-  });
+  let currency;
+  function money(amount) {
+    if (!currency) currency = new Intl.NumberFormat('en-US', {
+      style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2,
+    });
+    return currency.format(amount);
+  }
   const inputs = all('.numbers input');
   function calculate() {
     const values = inputs.map(input => input.valueAsNumber);
@@ -346,9 +353,9 @@
     const [hours, rate, buffer] = values;
     const base = hours * rate;
     const extra = base * buffer / 100;
-    $('#fee-total').textContent = $('#proposal-total').textContent = error ? '—' : money.format(base + extra);
+    $('#fee-total').textContent = $('#proposal-total').textContent = error ? '—' : money(base + extra);
     $('#calculation').textContent = error ||
-      hours + (hours === 1 ? ' hour' : ' hours') + ' × ' + money.format(rate) + ' + ' + money.format(extra) + ' buffer';
+      hours + (hours === 1 ? ' hour' : ' hours') + ' × ' + money(rate) + ' + ' + money(extra) + ' buffer';
   }
   inputs.forEach(input => {
     input.setAttribute('aria-describedby', 'calculation');
@@ -357,7 +364,8 @@
       if (inputs.every(i => i.value && i.validity.valid)) track('fee_calculator', {action: 'estimate'});
     });
   });
-  calculate();
+  // Keep the server-rendered quote unless the browser restored previous form values.
+  if (inputs.some(input => input.value !== input.defaultValue)) calculate();
 
   function showDocument(kind) {
     const letter = kind === 'letter';
@@ -378,10 +386,10 @@
       const card = $('#plan-' + key);
       const { monthly, annualMonthly, annualTotal } = price;
       const annual = billing === 'annual';
-      $('[data-amt]', card).textContent = money.format(annual ? annualMonthly : monthly);
+      $('[data-amt]', card).textContent = money(annual ? annualMonthly : monthly);
       $('[data-billed]', card).textContent = annual
-        ? money.format(annualTotal) + ' billed yearly. Save ' + money.format(monthly * 12 - annualTotal) + '.'
-        : 'Or ' + money.format(annualMonthly) + '/mo billed annually at ' + money.format(annualTotal) + '.';
+        ? money(annualTotal) + ' billed yearly. Save ' + money(monthly * 12 - annualTotal) + '.'
+        : 'Or ' + money(annualMonthly) + '/mo billed annually at ' + money(annualTotal) + '.';
     }
     syncLinks();
     track('billing_toggle', {billing});
