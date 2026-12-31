@@ -27,11 +27,21 @@
   <meta name="twitter:image" content="https://evisor.app/assets/v4-release/share/more-clients-v6.jpg">
   <meta name="twitter:image:alt" content="Evisor · Between referrals? Find another client like your best one">
   <script>
-    const sections = ["first-client", "more-clients", "outreach", "find-clients", "coverage", "fee-calculator", "proposals", "engagement-letters", "pricing", "faq", "contact"];
-    const aliases = {"find": "find-clients", "example": "find-clients", "watch": "find-clients", "tour": "find-clients", "sources": "find-clients", "more-discovery": "find-clients", "stories": "find-clients", "practice": "more-clients", "journey": "more-clients", "after": "more-clients", "more-practice": "more-clients", "email-example": "outreach", "email-draft": "outreach", "own-list": "outreach", "quote": "fee-calculator", "more-quote": "fee-calculator", "sign": "proposals", "more-sign": "proposals", "sign-example": "engagement-letters", "signature": "engagement-letters", "letter-note": "engagement-letters", "more-plans": "pricing", "plan-free": "pricing", "plan-starter": "pricing", "plan-practice": "pricing", "plan-firm": "pricing", "free": "pricing", "unlock": "pricing", "trial": "pricing", "learn": "faq", "international": "faq", "existing": "faq"};
+    const sections = ["first-client", "more-clients", "outreach", "find-clients", "coverage", "fee-calculator", "proposals", "engagement-letters", "pricing", "faq", "contact", "watch", "stories"];
+    const aliases = {"find": "find-clients", "example": "find-clients", "sources": "find-clients", "more-discovery": "find-clients", "tour": "watch", "practice": "more-clients", "journey": "more-clients", "after": "more-clients", "more-practice": "more-clients", "email-example": "outreach", "email-draft": "outreach", "own-list": "outreach", "quote": "fee-calculator", "more-quote": "fee-calculator", "sign": "proposals", "more-sign": "proposals", "sign-example": "engagement-letters", "signature": "engagement-letters", "letter-note": "engagement-letters", "more-plans": "pricing", "plan-free": "pricing", "plan-starter": "pricing", "plan-practice": "pricing", "plan-firm": "pricing", "free": "pricing", "unlock": "pricing", "trial": "pricing", "learn": "faq", "international": "faq", "existing": "faq"};
     const key = location.hash.slice(1);
     const section = Object.prototype.hasOwnProperty.call(aliases, key) ? aliases[key] : key;
-    location.replace('/' + location.search + '#' + (sections.includes(section) ? section : 'more-clients'));
+    // Preserve a known external platform over the internal redirect, never its URL.
+    let query = location.search;
+    if (document.referrer && !new URLSearchParams(query).has('utm_source')) {
+      const host = new URL(document.referrer).hostname;
+      if (host && host !== location.hostname && host !== 'evisor.app' && !host.endsWith('.evisor.app')) {
+        const sources = {"youtube.com":"youtube","youtu.be":"youtube","facebook.com":"facebook","fb.com":"facebook","messenger.com":"messenger","instagram.com":"instagram","threads.net":"threads","threads.com":"threads","reddit.com":"reddit","linkedin.com":"linkedin","tiktok.com":"tiktok","x.com":"x","t.co":"x","twitter.com":"x","pinterest.com":"pinterest","google.com":"google","google.co.uk":"google","google.ca":"google","google.co.in":"google","bing.com":"bing","duckduckgo.com":"duckduckgo","search.yahoo.com":"yahoo","chatgpt.com":"chatgpt","perplexity.ai":"perplexity","claude.ai":"claude","substack.com":"substack","linktr.ee":"linktree","intuit.com":"intuit"};
+        const matching = Object.keys(sources).find(domain => host === domain || host.endsWith('.' + domain));
+        query += (query ? '&' : '?') + 'via=' + (sources[matching] || 'other_referral');
+      }
+    }
+    location.replace('/' + query + '#' + (sections.includes(section) ? section : 'more-clients'));
   </script>
   <noscript><meta http-equiv="refresh" content="0;url=/#more-clients"></noscript>
   <style>
